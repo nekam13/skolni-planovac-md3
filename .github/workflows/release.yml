@@ -310,11 +310,11 @@ jobs:
         run: |
           set -euo pipefail
           {
-            printf 'Toto vydani pripravil AI agent (OpenHands) jmenem spravce repozitare.\n\n'
+            printf 'Toto vydání připravil AI agent (OpenHands) jménem správce repozitáře.\n\n'
             if [ -f "RELEASE_NOTES_${VERSION}.md" ]; then
               cat "RELEASE_NOTES_${VERSION}.md"
             else
-              printf '# Skolnicek %s\n\nSestaveno z tagu %s.\n' "$VERSION" "$TAG"
+              printf '# Školníček %s\n\nSestaveno z tagu %s.\n' "$VERSION" "$TAG"
             fi
           } > release-body.md
           ls -la dist
