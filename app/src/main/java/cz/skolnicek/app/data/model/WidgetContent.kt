@@ -54,19 +54,23 @@ data class CompactWidgetContent(
 /** Čistá datová logika widgetů, nezávislá na Glance a Androidu. */
 object WidgetContentBuilder {
 
+    /** Widget nemá kontext vždy k dispozici, proto zůstává český text jako fallback. */
+    private fun text(context: android.content.Context?, id: Int, fallback: String): String =
+        context?.getString(id) ?: fallback
+
     private data class Attachment(
         val id: String,
         val label: String,
     )
 
-    fun compactSafe(state: AppState, now: LocalDateTime): CompactWidgetContent =
+    fun compactSafe(state: AppState, now: LocalDateTime, context: android.content.Context? = null): CompactWidgetContent =
         try {
             compact(state, now)
         } catch (_: Exception) {
             compactFallback(now)
         }
 
-    fun compact(state: AppState, now: LocalDateTime): CompactWidgetContent {
+    fun compact(state: AppState, now: LocalDateTime, context: android.content.Context? = null): CompactWidgetContent {
         val today = now.toLocalDate()
         val schedule = ScheduleEngine.scheduleForDate(state, today)
         val holiday = schedule.holiday
@@ -125,14 +129,14 @@ object WidgetContentBuilder {
         )
     }
 
-    fun daySafe(state: AppState, date: LocalDate): DayWidgetContent =
+    fun daySafe(state: AppState, date: LocalDate, context: android.content.Context? = null): DayWidgetContent =
         try {
             day(state, date)
         } catch (_: Exception) {
             dayFallback(date)
         }
 
-    fun day(state: AppState, date: LocalDate): DayWidgetContent {
+    fun day(state: AppState, date: LocalDate, context: android.content.Context? = null): DayWidgetContent {
         val schedule = ScheduleEngine.scheduleForDate(state, date)
         val groups = ScheduleEngine.groupLessons(schedule.lessons)
         val allExams = state.currentExams.filter { it.date == date.toString() && it.gradeId == null }
@@ -175,28 +179,36 @@ object WidgetContentBuilder {
             lessonCount = schedule.lessons.count { !it.dropped },
             emptyTitle = when {
                 schedule.holiday != null -> null
-                ScheduleEngine.isWeekend(date) -> "Víkend"
-                lessons.isEmpty() -> "Bez výuky"
+                ScheduleEngine.isWeekend(date) -> text(context, cz.skolnicek.app.R.string.vikend, "Víkend")
+                lessons.isEmpty() -> text(context, cz.skolnicek.app.R.string.bez_vyuky, "Bez výuky")
                 else -> null
             },
             nextSchoolDetail = nextSchoolDetail(state, next),
         )
     }
 
-    fun compactFallback(now: LocalDateTime): CompactWidgetContent {
+    fun compactFallback(now: LocalDateTime, context: android.content.Context? = null): CompactWidgetContent {
         val today = now.toLocalDate()
         val weekend = ScheduleEngine.isWeekend(today)
         return CompactWidgetContent(
             kind = if (weekend) CompactKind.WEEKEND else CompactKind.EMPTY,
-            eyebrow = if (weekend) "Víkend" else "Bez výuky",
-            title = if (weekend) "Bez výuky" else "Data nejsou dostupná",
+            eyebrow = if (weekend) {
+                text(context, cz.skolnicek.app.R.string.vikend, "Víkend")
+            } else {
+                text(context, cz.skolnicek.app.R.string.bez_vyuky, "Bez výuky")
+            },
+            title = if (weekend) {
+                text(context, cz.skolnicek.app.R.string.bez_vyuky, "Bez výuky")
+            } else {
+                text(context, cz.skolnicek.app.R.string.data_nejsou_dostupna, "Data nejsou dostupná")
+            },
             time = "${ScheduleEngine.shortDay(today.dayOfWeek.value)} ${ScheduleEngine.formattedDateDayMonth(today)}",
-            detail = "Otevři Školníček pro obnovení dat.",
+            detail = text(context, cz.skolnicek.app.R.string.otevri_skolnicek, "Otevři Školníček pro obnovení dat."),
             notices = emptyList(),
         )
     }
 
-    fun dayFallback(date: LocalDate): DayWidgetContent {
+    fun dayFallback(date: LocalDate, context: android.content.Context? = null): DayWidgetContent {
         val weekend = ScheduleEngine.isWeekend(date)
         return DayWidgetContent(
             date = date,

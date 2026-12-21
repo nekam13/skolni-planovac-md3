@@ -1,5 +1,8 @@
 package cz.skolnicek.app.ui.screens
 
+import cz.skolnicek.app.ui.pluralLessons
+import cz.skolnicek.app.ui.pluralHomework
+import cz.skolnicek.app.ui.pluralActivities
 import cz.skolnicek.app.R
 
 import androidx.activity.compose.BackHandler
@@ -90,7 +93,6 @@ import cz.skolnicek.app.ui.dialogs.GradeDialog
 import cz.skolnicek.app.ui.dialogs.HomeworkDialog
 import cz.skolnicek.app.ui.dialogs.LessonEditorSheet
 import cz.skolnicek.app.ui.dialogs.SubjectDialog
-import cz.skolnicek.app.util.Czech
 import java.time.LocalDate
 import java.time.LocalDateTime
 import kotlinx.coroutines.delay
@@ -581,7 +583,7 @@ private fun DayContent(
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SectionTitle(
             title = stringResource(R.string.vyucovani),
-            trailing = if (lessons.isEmpty()) null else "${lessons.size} ${Czech.lessons(lessons.size)}",
+            trailing = if (lessons.isEmpty()) null else "${lessons.size} ${pluralLessons(lessons.size)}",
         )
         when {
             day.holiday != null && !normal -> SectionCard {
@@ -724,7 +726,7 @@ private fun DayContent(
         if (activities.isNotEmpty()) {
             SectionTitle(
                 title = stringResource(R.string.krouzky_a_aktivity),
-                trailing = "${activities.size} ${Czech.activities(activities.size)}",
+                trailing = "${activities.size} ${pluralActivities(activities.size)}",
                 action = {
                     IconButton(onClick = onAddActivity) {
                         Icon(Icons.Rounded.Groups, contentDescription = stringResource(R.string.pridat_aktivitu))
@@ -759,7 +761,7 @@ private fun DayContent(
         }
         SectionTitle(
             title = stringResource(R.string.domaci_ukoly),
-            trailing = if (homeworkToday.isEmpty()) null else "${homeworkToday.size} ${Czech.homework(homeworkToday.size)}",
+            trailing = if (homeworkToday.isEmpty()) null else "${homeworkToday.size} ${pluralHomework(homeworkToday.size)}",
             action = if (hasSubjects) {
                 {
                     TextButton(onClick = onAddHomework) { Text(stringResource(R.string.pridat_ukol)) }

@@ -1,5 +1,6 @@
 package cz.skolnicek.app.ui.dialogs
 
+import cz.skolnicek.app.ui.slotLabelText
 import cz.skolnicek.app.R
 
 import androidx.compose.ui.res.stringResource
@@ -34,7 +35,6 @@ import cz.skolnicek.app.data.model.ScheduleEngine
 import cz.skolnicek.app.ui.components.DateField
 import cz.skolnicek.app.ui.components.DropdownField
 import java.time.LocalDate
-import cz.skolnicek.app.util.Czech
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -78,7 +78,7 @@ fun PlannedAbsenceDialog(
                 DropdownField(
                     label = "Hodina",
                     selected = slot,
-                    options = listOf<Pair<Int?, String>>(null to stringResource(R.string.vsechny_hodiny)) + (0..9).map { it to Czech.slotLabel(it) },
+                    options = listOf<Pair<Int?, String>>(null to stringResource(R.string.vsechny_hodiny)) + (0..9).map { it to slotLabelText(it) },
                     onSelect = { slot = it },
                 )
                 OutlinedTextField(

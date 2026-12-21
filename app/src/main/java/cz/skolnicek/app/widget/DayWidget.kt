@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
+import androidx.glance.LocalContext
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.action.actionStartActivity
@@ -32,7 +33,7 @@ import cz.skolnicek.app.MainActivity
 import cz.skolnicek.app.data.model.DayWidgetContent
 import cz.skolnicek.app.data.model.WidgetActivityRow
 import cz.skolnicek.app.data.model.WidgetContentBuilder
-import cz.skolnicek.app.util.Czech
+import cz.skolnicek.app.util.Plurals
 import cz.skolnicek.app.data.model.WidgetLessonRow
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -41,20 +42,19 @@ class DayWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val today = LocalDate.now()
         val cached = WidgetSnapshot.day(context)?.takeIf { it.date == today }
+        val fresh = WidgetRefresher.day(context, today)
         provideContent {
             GlanceTheme {
-                DayBody(cached ?: WidgetContentBuilder.dayFallback(today))
+                DayBody(fresh ?: cached ?: WidgetContentBuilder.dayFallback(today, context))
             }
         }
-        val fresh = WidgetRefresher.day(context, today)
         if (fresh != null && fresh != cached) {
             WidgetSnapshot.write(
                 context,
                 fresh,
                 WidgetSnapshot.compact(context)
-                    ?: WidgetContentBuilder.compactFallback(LocalDateTime.now()),
+                    ?: WidgetContentBuilder.compactFallback(LocalDateTime.now(), context),
             )
-            update(context, id)
         }
     }
 }
@@ -86,8 +86,8 @@ private fun DayBody(content: DayWidgetContent) {
                 )
                 Text(
                     when {
-                        content.lessonCount > 0 -> "${content.lessonCount} ${Czech.lessons(content.lessonCount)}"
-                        content.holidayName != null -> "Volno"
+                        content.lessonCount > 0 -> "${content.lessonCount} ${Plurals.lessons(LocalContext.current, content.lessonCount)}"
+                        content.holidayName != null -> LocalContext.current.getString(cz.skolnicek.app.R.string.volno_kratce)
                         content.emptyTitle != null -> content.emptyTitle
                         else -> "Bez výuky"
                     },

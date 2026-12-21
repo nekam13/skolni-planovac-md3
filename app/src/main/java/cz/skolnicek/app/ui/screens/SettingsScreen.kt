@@ -2,9 +2,13 @@
 
 package cz.skolnicek.app.ui.screens
 
+import cz.skolnicek.app.ui.pluralLessons
+import cz.skolnicek.app.ui.pluralGrades
+import cz.skolnicek.app.ui.timeAgoText
 import androidx.annotation.StringRes
 import cz.skolnicek.app.R
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Build
 import android.widget.Toast
@@ -110,7 +114,6 @@ import cz.skolnicek.app.ui.dialogs.HolidayDialog
 import cz.skolnicek.app.ui.dialogs.NewSchoolYearDialog
 import cz.skolnicek.app.ui.dialogs.PlannedAbsenceDialog
 import cz.skolnicek.app.ui.dialogs.SchoolSettingsDialog
-import cz.skolnicek.app.util.Czech
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
@@ -309,7 +312,7 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                 }
                 ui.syncStatus.fileName?.let { name ->
                     val last = if (ui.syncStatus.lastSyncAt > 0) {
-                        " · naposledy ${Czech.timeAgo(ui.syncStatus.lastSyncAt)}"
+                        " · naposledy ${timeAgoText(ui.syncStatus.lastSyncAt)}"
                     } else {
                         ""
                     }
@@ -788,7 +791,7 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                     )
                     archived.forEach { (periodId, grades) ->
                         Text(
-                            stringResource(R.string.t_1_s_2_s_3_s_prumer_4_s, SchoolPeriods.periodLabel(periodId), grades.size, Czech.grades(grades.size), Grades.formatAverage(Grades.weightedAverage(grades))),
+                            stringResource(R.string.t_1_s_2_s_3_s_prumer_4_s, SchoolPeriods.periodLabel(periodId), grades.size, pluralGrades(grades.size), Grades.formatAverage(Grades.weightedAverage(grades))),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 2.dp),
@@ -855,7 +858,7 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    stringResource(R.string.t_1_s_2_s_v_zakladnim_rozvrhu, state.schedule.size, Czech.lessons(state.schedule.size)),
+                    stringResource(R.string.t_1_s_2_s_v_zakladnim_rozvrhu, state.schedule.size, pluralLessons(state.schedule.size)),
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(top = 6.dp),
                 )
@@ -878,7 +881,12 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                     Language.entries.forEach { language ->
                         FilterChip(
                             selected = ui.settings.language == language,
-                            onClick = { viewModel.setLanguage(language) },
+                            onClick = {
+                                if (ui.settings.language != language) {
+                                    viewModel.setLanguage(language)
+                                    (context as? Activity)?.recreate()
+                                }
+                            },
                             label = { Text(languageLabel(language)) },
                             modifier = Modifier.testTag("language-${language.name}"),
                         )

@@ -1,5 +1,6 @@
 package cz.skolnicek.app.ui.screens
 
+import cz.skolnicek.app.ui.pluralGrades
 import cz.skolnicek.app.R
 
 import androidx.compose.ui.res.stringResource
@@ -67,7 +68,6 @@ import cz.skolnicek.app.ui.components.SubjectMark
 import cz.skolnicek.app.ui.components.Tag
 import cz.skolnicek.app.ui.components.tabular
 import cz.skolnicek.app.ui.dialogs.WhatIfDialog
-import cz.skolnicek.app.util.Czech
 
 @Composable
 internal fun SubjectDetail(
@@ -120,7 +120,7 @@ internal fun SubjectDetail(
                     Column(Modifier.weight(1f)) {
                         Text(subject.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
                         Text(
-                            "${grades.size} ${Czech.grades(grades.size)} · ${subject.abbr}",
+                            "${grades.size} ${pluralGrades(grades.size)} · ${subject.abbr}",
                             style = MaterialTheme.typography.bodySmall.tabular(),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -157,7 +157,7 @@ internal fun SubjectDetail(
             }
         }
         item {
-            SectionTitle(stringResource(R.string.znamky), if (grades.isEmpty()) null else "${grades.size} ${Czech.grades(grades.size)}")
+            SectionTitle(stringResource(R.string.znamky), if (grades.isEmpty()) null else "${grades.size} ${pluralGrades(grades.size)}")
         }
         if (grades.isEmpty()) {
             item {

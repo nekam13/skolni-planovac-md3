@@ -25,6 +25,7 @@
     <string name="brzky_1_s">Brzký %1$s</string>
     <string name="casy_jednotlivych_hodin_vcetne_nulte_pouziji_se">Časy jednotlivých hodin včetně nulté. Použijí se jako výchozí při úpravě rozvrhu.</string>
     <string name="ceka_te">Čeká tě</string>
+    <string name="celkem">Celkem</string>
     <string name="celkovy_vazeny_prumer">Celkový vážený průměr</string>
     <string name="cely_den_pritomen">Celý den přítomen</string>
     <string name="cervena">Červená</string>
@@ -32,6 +33,7 @@
     <string name="co_je_potreba_udelat">Co je potřeba udělat?</string>
     <string name="dalsi_tyden">Další týden</string>
     <string name="data_jsou_synchronizovana">Data jsou synchronizovaná.</string>
+    <string name="data_nejsou_dostupna">Data nejsou dostupná</string>
     <string name="data_nejsou_platna">Data nejsou platná.</string>
     <string name="data_se_ulozi_offline_a_kazdy_den_muzes_rucne_up">Data se uloží offline a každý den můžeš ručně upravit.</string>
     <string name="data_z_druheho_zarizeni_byla_nactena">Data z druhého zařízení byla načtena.</string>
@@ -61,6 +63,7 @@
     <string name="fialova">Fialová</string>
     <string name="fotbal_zus_klavir_krouzek_robotiky">Fotbal, ZUŠ – klavír, kroužek robotiky…</string>
     <string name="graf_vyvoje_znamek">Graf vývoje známek: </string>
+    <string name="h0_nulta_hodina">H0 (nultá hodina)</string>
     <string name="hezke_dopoledne">Hezké dopoledne</string>
     <string name="hezke_odpoledne">Hezké odpoledne</string>
     <string name="hezky_vecer">Hezký večer</string>
@@ -115,6 +118,7 @@
     <string name="naplanovat">Naplánovat</string>
     <string name="naplanovat_absenci">Naplánovat absenci</string>
     <string name="naplanovat_pisemku">Naplánovat písemku</string>
+    <string name="naposledy">naposledy</string>
     <string name="napriklad_ctvrtletni_prace">Například Čtvrtletní práce</string>
     <string name="napriklad_pracovni_list_12">Například Pracovní list 12</string>
     <string name="napriklad_ustni_zkouseni_projekt">Například ústní zkoušení, projekt…</string>
@@ -155,6 +159,7 @@
     <string name="opravdu_smazat_predmet_1_s_vcetne_2_s_znamek_3_s">Opravdu smazat předmět %1$s včetně %2$s známek, %3$s písemek, </string>
     <string name="oranzova">Oranžová</string>
     <string name="ostatni">Ostatní</string>
+    <string name="otevri_skolnicek">Otevři Školníček pro obnovení dat.</string>
     <string name="parovaci_kod">Párovací kód</string>
     <string name="parovaci_kod_je_pripraveny">Párovací kód je připravený</string>
     <string name="parovaci_kod_nesouhlasi_s_vybranym_souborem">Párovací kód nesouhlasí s vybraným souborem.</string>
@@ -201,9 +206,14 @@
     <string name="prah_slouzi_jen_k_upozorneni_do_prumeru_znamek_a">Práh slouží jen k upozornění. Do průměru známek absence nevstupuje.</string>
     <string name="praktikum_suplovani">Praktikum / suplování</string>
     <string name="prave_probiha">Právě probíhá</string>
+    <string name="prave_ted">právě teď</string>
     <string name="pravidelna_hodina">Pravidelná hodina</string>
+    <string name="pred_dnem">před 1 dnem</string>
+    <string name="pred_dny">před %1$d dny</string>
+    <string name="pred_hodinami">před %1$d h</string>
     <string name="pred_hodinou_min">Před hodinou (min)</string>
     <string name="pred_hodinou_respektuje_volno_suplovani_i_odpadl">Před hodinou respektuje volno, suplování i odpadlé hodiny.</string>
+    <string name="pred_minutami">před %1$d min</string>
     <string name="predchozi_tyden">Předchozí týden</string>
     <string name="predmet">Předmět</string>
     <string name="predmet_a_jeho_data_byla_smazana">Předmět a jeho data byla smazána.</string>
@@ -369,6 +379,54 @@
     <string name="ulozit_vychozi_rozvrh">Uložit výchozí rozvrh</string>
     <string name="ulozit_zmenu">Uložit změnu</string>
     <string name="ulozit_zmeny">Uložit změny</string>
+    <plurals name="unit_activities">
+        <item quantity="one">aktivita</item>
+        <item quantity="few">aktivity</item>
+        <item quantity="many">aktivit</item>
+        <item quantity="other">aktivit</item>
+    </plurals>
+    <plurals name="unit_days">
+        <item quantity="one">den</item>
+        <item quantity="few">dny</item>
+        <item quantity="many">dní</item>
+        <item quantity="other">dní</item>
+    </plurals>
+    <plurals name="unit_exams">
+        <item quantity="one">písemka</item>
+        <item quantity="few">písemky</item>
+        <item quantity="many">písemek</item>
+        <item quantity="other">písemek</item>
+    </plurals>
+    <plurals name="unit_grades">
+        <item quantity="one">známka</item>
+        <item quantity="few">známky</item>
+        <item quantity="many">známek</item>
+        <item quantity="other">známek</item>
+    </plurals>
+    <plurals name="unit_homework">
+        <item quantity="one">domácí úkol</item>
+        <item quantity="few">domácí úkoly</item>
+        <item quantity="many">domácích úkolů</item>
+        <item quantity="other">domácích úkolů</item>
+    </plurals>
+    <plurals name="unit_lessons">
+        <item quantity="one">hodina</item>
+        <item quantity="few">hodiny</item>
+        <item quantity="many">hodin</item>
+        <item quantity="other">hodin</item>
+    </plurals>
+    <plurals name="unit_records">
+        <item quantity="one">záznam</item>
+        <item quantity="few">záznamy</item>
+        <item quantity="many">záznamů</item>
+        <item quantity="other">záznamů</item>
+    </plurals>
+    <plurals name="unit_subjects">
+        <item quantity="one">předmět</item>
+        <item quantity="few">předměty</item>
+        <item quantity="many">předmětů</item>
+        <item quantity="other">předmětů</item>
+    </plurals>
     <string name="upozorneni">Upozornění</string>
     <string name="upozorneni_jsou_povolena">Upozornění jsou povolena.</string>
     <string name="upozorneni_planuje_system_takze_dorazi_i_kdyz_ap">Upozornění plánuje systém, takže dorazí i když aplikace není otevřená. </string>
@@ -392,13 +450,16 @@
     <string name="vazeny_prumer">vážený průměr</string>
     <string name="ve_spravci_souboru_otevri_slozku_syncup_uloz_do">Ve správci souborů otevři složku SyncUp, ulož do ní soubor skolnicek-sync.json a na druhém zařízení vyber stejný soubor.</string>
     <string name="verze_1_s_offline_first_data_zustavaji_v_zarizen">Verze %1$s · offline-first, data zůstávají v zařízení.</string>
+    <string name="vikend">Víkend</string>
     <string name="vikendovy_klid">Víkendový klid</string>
     <string name="vitej_ve_skolnicku">Vítej ve Školníčku</string>
     <string name="vitej_zpet_1_s">Vítej zpět · %1$s</string>
     <string name="vlevo_je_seznam_predmetu_klepnutim_otevres_znamk">Vlevo je seznam předmětů. Klepnutím otevřeš známky, předvídač a absenci.</string>
     <string name="volitelne_kdyz_sledovani_zapnes_aplikace_bude_po">Volitelné. Když sledování zapneš, aplikace bude počítat odučené hodiny, absence i pozdní příchody přímo z rozvrhu.</string>
     <string name="volno_a_prazdniny">Volno a prázdniny</string>
+    <string name="volno_kratce">volno</string>
     <string name="volno_odstraneno">Volno odstraněno.</string>
+    <string name="volno_prefix">%1$s: %2$s, volno.</string>
     <string name="volno_pridano_do_kalendare">Volno přidáno do kalendáře.</string>
     <string name="volny_prostor_na_nove_vyzvy">Volný prostor na nové výzvy.</string>
     <string name="vratit_vychozi_stav">Vrátit výchozí stav</string>
@@ -460,6 +521,7 @@
     <string name="zapnuto_pocita_se_z_rozvrhu">Zapnuto · počítá se z rozvrhu</string>
     <string name="zapnuto_pripominky_hodin_a_pisemek">Zapnuto · připomínky hodin a písemek</string>
     <string name="zatim_nemas_zadane_zadne_volno">Zatím nemáš zadané žádné volno.</string>
+    <string name="zatim_nikdy">zatím nikdy</string>
     <string name="zatim_zadna_znamka">Zatím žádná známka</string>
     <string name="zatim_zadne_navrhy_napis_hodnotu_rucne">Zatím žádné návrhy – napiš hodnotu ručně.</string>
     <string name="zatim_zadne_zaznamy_po_skonceni_hodiny_ji_muzes">Zatím žádné záznamy. Po skončení hodiny ji můžeš označit přímo v rozvrhu.</string>

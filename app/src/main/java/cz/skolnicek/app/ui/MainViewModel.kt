@@ -32,6 +32,7 @@ import cz.skolnicek.app.data.model.SchoolPeriods
 import cz.skolnicek.app.data.model.Subject
 import cz.skolnicek.app.data.model.SubjectSort
 import cz.skolnicek.app.data.prefs.AccentChoice
+import cz.skolnicek.app.data.prefs.LanguagePreference
 import cz.skolnicek.app.data.prefs.ThemeMode
 import cz.skolnicek.app.data.prefs.UserSettings
 import cz.skolnicek.app.data.sync.PairingFile
@@ -461,6 +462,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // ------------------------------------------------------------------ vzhled
 
     fun setLanguage(language: cz.skolnicek.app.data.model.Language) {
+        LanguagePreference.set(appContext, language)
         viewModelScope.launch { prefs.setLanguage(language) }
     }
 

@@ -3,6 +3,7 @@ package cz.skolnicek.app
 import cz.skolnicek.app.data.model.DemoData
 import cz.skolnicek.app.data.model.Holiday
 import cz.skolnicek.app.ui.ScheduleGreeting
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -64,8 +65,8 @@ class ScheduleGreetingTest {
 
     @Test
     fun `czech plurals are used for homework`() {
-        assertTrue(cz.skolnicek.app.util.Czech.homework(1) == "domácí úkol")
-        assertTrue(cz.skolnicek.app.util.Czech.homework(3) == "domácí úkoly")
-        assertTrue(cz.skolnicek.app.util.Czech.homework(7) == "domácích úkolů")
+        assertEquals("domácí úkol", cz.skolnicek.app.util.Plurals.homework(context, 1))
+        assertEquals("domácí úkoly", cz.skolnicek.app.util.Plurals.homework(context, 3))
+        assertEquals("domácích úkolů", cz.skolnicek.app.util.Plurals.homework(context, 7))
     }
 }

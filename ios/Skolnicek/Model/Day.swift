@@ -73,6 +73,40 @@ struct Day: Hashable, Comparable, Codable, CustomStringConvertible {
     /// Pondělí daného týdne.
     var weekStart: Day { adding(days: -(weekday - 1)) }
 
+    // ------------------------------------------------------------------ časy hodin
+
+    /// `7:55`, `07:55` i `7.55` se čtou jako čas hodiny.
+    static func clock(_ value: String) -> (hour: Int, minute: Int)? {
+        let normalized = value.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ".", with: ":")
+        let parts = normalized.split(separator: ":")
+        guard parts.count == 2,
+              let hour = Int(parts[0]),
+              let minute = Int(parts[1]),
+              (0...23).contains(hour),
+              (0...59).contains(minute) else { return nil }
+        return (hour, minute)
+    }
+
+    static func isClock(_ value: String) -> Bool { clock(value) != nil }
+
+    /// Čas jako `Date` v dnešním dni, aby ho mohl zobrazit `DatePicker`.
+    static func time(_ value: String, on day: Day = .today) -> Date? {
+        guard let parts = clock(value) else { return nil }
+        var components = DateComponents()
+        components.year = day.year
+        components.month = day.month
+        components.day = day.dayOfMonth
+        components.hour = parts.hour
+        components.minute = parts.minute
+        return Day.calendar.date(from: components)
+    }
+
+    /// Naopak `HH:mm` pro uložení do modelu.
+    static func clockString(_ date: Date) -> String {
+        let components = Day.calendar.dateComponents([.hour, .minute], from: date)
+        return String(format: "%02d:%02d", components.hour ?? 0, components.minute ?? 0)
+    }
+
     static func < (lhs: Day, rhs: Day) -> Bool { lhs.date < rhs.date }
 
     func encode(to encoder: Encoder) throws {

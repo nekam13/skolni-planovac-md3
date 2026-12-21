@@ -1,14 +1,28 @@
 package cz.skolnicek.app.data.model
 
+import cz.skolnicek.app.util.AppLocale
 import cz.skolnicek.app.util.Czech
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
 import java.util.Locale
 
 object ScheduleEngine {
 
-    val czechLocale: Locale = Czech.locale
+    val czechLocale: Locale get() = AppLocale.locale
+
+    private fun isCzech(): Boolean = AppLocale.locale.language == "cs"
+
+    private fun localizedDay(dayOfWeek: Int, style: TextStyle, czech: List<String>): String {
+        val index = (dayOfWeek - 1).coerceIn(0, 6)
+        return if (isCzech()) {
+            czech[index]
+        } else {
+            DayOfWeek.of(index + 1).getDisplayName(style, AppLocale.locale)
+        }
+    }
 
     private val dayNamesShort = listOf("Po", "Út", "St", "Čt", "Pá", "So", "Ne")
     private val dayNamesFull = listOf("Pondělí", "Úterý", "Středa", "Čtvrtek", "Pátek", "Sobota", "Neděle")
@@ -16,11 +30,11 @@ object ScheduleEngine {
     private val dayNamesGenitive = listOf("pondělí", "úterý", "středy", "čtvrtka", "pátku", "soboty", "neděle")
     private val dayNamesAccusative = listOf("pondělí", "úterý", "středu", "čtvrtek", "pátek", "sobotu", "neděli")
 
-    fun shortDay(dayOfWeek: Int): String = dayNamesShort[(dayOfWeek - 1).coerceIn(0, 6)]
-    fun fullDay(dayOfWeek: Int): String = dayNamesFull[(dayOfWeek - 1).coerceIn(0, 6)]
-    fun nominativeDay(dayOfWeek: Int): String = dayNamesNominative[(dayOfWeek - 1).coerceIn(0, 6)]
-    fun genitiveDay(dayOfWeek: Int): String = dayNamesGenitive[(dayOfWeek - 1).coerceIn(0, 6)]
-    fun accusativeDay(dayOfWeek: Int): String = dayNamesAccusative[(dayOfWeek - 1).coerceIn(0, 6)]
+    fun shortDay(dayOfWeek: Int): String = localizedDay(dayOfWeek, TextStyle.SHORT, dayNamesShort)
+    fun fullDay(dayOfWeek: Int): String = localizedDay(dayOfWeek, TextStyle.FULL, dayNamesFull)
+    fun nominativeDay(dayOfWeek: Int): String = localizedDay(dayOfWeek, TextStyle.FULL, dayNamesNominative)
+    fun genitiveDay(dayOfWeek: Int): String = localizedDay(dayOfWeek, TextStyle.FULL, dayNamesGenitive)
+    fun accusativeDay(dayOfWeek: Int): String = localizedDay(dayOfWeek, TextStyle.FULL, dayNamesAccusative)
 
     fun isWeekend(date: LocalDate): Boolean = date.dayOfWeek.value > 5
 
@@ -48,20 +62,16 @@ object ScheduleEngine {
         return date.atTime(parsed)
     }
 
-    fun formattedDate(date: LocalDate): String =
-        date.format(DateTimeFormatter.ofPattern("d. MMMM yyyy", czechLocale))
+    fun formattedDate(date: LocalDate): String = Czech.longDate(date)
 
-    fun formattedDateShort(date: LocalDate): String =
-        date.format(DateTimeFormatter.ofPattern("d. M. yyyy", czechLocale))
+    fun formattedDateShort(date: LocalDate): String = Czech.shortDate(date)
 
-    fun formattedDateDayMonth(date: LocalDate): String =
-        date.format(DateTimeFormatter.ofPattern("d. MMMM", czechLocale))
+    fun formattedDateDayMonth(date: LocalDate): String = Czech.dayMonth(date)
 
-    fun monthYear(date: LocalDate): String =
-        date.format(DateTimeFormatter.ofPattern("LLLL yyyy", czechLocale))
+    fun monthYear(date: LocalDate): String = Czech.monthYear(date)
 
     fun weekdayAndDate(date: LocalDate): String =
-        "${nominativeDay(date.dayOfWeek.value)} ${date.format(DateTimeFormatter.ofPattern("d. MMMM", czechLocale))}"
+        "${nominativeDay(date.dayOfWeek.value)} ${Czech.dayMonth(date)}"
 
     fun weekStart(date: LocalDate): LocalDate = date.minusDays((date.dayOfWeek.value - 1).toLong())
 

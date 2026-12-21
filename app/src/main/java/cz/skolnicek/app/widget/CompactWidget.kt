@@ -38,19 +38,20 @@ class CompactWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val now = LocalDateTime.now()
         val cached = WidgetSnapshot.compact(context)
+        val fresh = WidgetRefresher.compact(context, now)
         provideContent {
             GlanceTheme {
-                CompactBody(cached ?: WidgetContentBuilder.compactFallback(now))
+                CompactBody(fresh ?: cached ?: WidgetContentBuilder.compactFallback(now, context))
             }
         }
-        val fresh = WidgetRefresher.compact(context, now)
+        // update() uvnitř provideGlance spouští celý widget znovu a Glance tím pádem
+        // nikdy nedokončí první vykreslení. Snapshot stačí uložit, obnovu řeší plánovač.
         if (fresh != null && fresh != cached) {
             WidgetSnapshot.write(
                 context,
-                WidgetSnapshot.day(context) ?: WidgetContentBuilder.dayFallback(now.toLocalDate()),
+                WidgetSnapshot.day(context) ?: WidgetContentBuilder.dayFallback(now.toLocalDate(), context),
                 fresh,
             )
-            update(context, id)
         }
     }
 }

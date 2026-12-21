@@ -159,6 +159,38 @@ final class ModelTests: XCTestCase {
         XCTAssertTrue(cleared.grades.isEmpty)
     }
 
+    func testClockParsingAcceptsLooseInput() {
+        XCTAssertEqual(Day.clock("7:55")?.hour, 7)
+        XCTAssertEqual(Day.clock("7:55")?.minute, 55)
+        XCTAssertEqual(Day.clock("07.55")?.minute, 55)
+        XCTAssertEqual(Day.clock(" 8:05 ")?.hour, 8)
+        XCTAssertNil(Day.clock("24:00"))
+        XCTAssertNil(Day.clock("7:60"))
+        XCTAssertNil(Day.clock("hodina"))
+        XCTAssertTrue(Day.isClock("13:30"))
+        XCTAssertFalse(Day.isClock("13"))
+    }
+
+    func testClockRoundTripThroughDate() {
+        let day = Day(year: 2026, month: 3, day: 2)
+        guard let date = Day.time("9:05", on: day) else {
+            return XCTFail("Čas se nepodařilo převést")
+        }
+        XCTAssertEqual(Day.clockString(date), "09:05")
+        XCTAssertEqual(Day(date: date), day)
+    }
+
+    func testBellsSortBySlotAndKeepTimes() {
+        var settings = AppSettings()
+        settings.bells = [
+            Bell(slot: 2, start: "08:55", end: "09:40"),
+            Bell(slot: 1, start: "07:55", end: "08:40"),
+        ]
+        let sorted = settings.bells.sorted { $0.slot < $1.slot }
+        XCTAssertEqual(sorted.map(\.slot), [1, 2])
+        XCTAssertEqual(sorted.first?.start, "07:55")
+    }
+
     func testMissingKeyFallsBackToCzech() {
         L10n.language = .en
         XCTAssertEqual(L10n.t("tab.schedule"), "Timetable")
