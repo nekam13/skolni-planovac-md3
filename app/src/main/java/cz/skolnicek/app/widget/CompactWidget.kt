@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
+import androidx.glance.LocalContext
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.action.actionStartActivity
@@ -142,7 +143,7 @@ private fun CompactBody(content: CompactWidgetContent) {
         }
         Spacer(GlanceModifier.defaultWeight())
         Text(
-            "Otevřít Školníček",
+            LocalContext.current.getString(cz.skolnicek.app.R.string.widget_otevrit),
             modifier = GlanceModifier.padding(top = 6.dp),
             style = TextStyle(
                 color = GlanceTheme.colors.primary,

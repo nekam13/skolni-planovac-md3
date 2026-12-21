@@ -6,8 +6,8 @@ struct SettingsView: View {
     @EnvironmentObject private var store: AppStore
 
     private var appVersion: String {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.9"
-        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "10"
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.10"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "11"
         return "\(version) (\(build))"
     }
 

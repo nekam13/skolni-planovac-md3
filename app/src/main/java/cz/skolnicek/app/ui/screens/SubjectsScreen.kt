@@ -316,7 +316,10 @@ fun SubjectsScreen(ui: UiState, viewModel: MainViewModel, wide: Boolean = false)
     deleteGrade?.let { grade ->
         ConfirmDialog(
             title = stringResource(R.string.smazat_znamku),
-            text = "Známka ${grade.value}${if (grade.star) "*" else ""} bude odstraněna. Můžeš ji hned vrátit tlačítkem Zpět.",
+            text = stringResource(
+                R.string.znamka_bude_odstranena,
+                "${grade.value}${if (grade.star) "*" else ""}",
+            ),
             confirmLabel = "Smazat",
             destructive = true,
             onConfirm = {

@@ -12,6 +12,7 @@ import java.time.LocalDate
 data class Country(
     val id: String,
     val label: String,
+    val labelRes: Int,
     val timeZone: String,
     val regions: List<CountryRegion>,
 ) {
@@ -53,12 +54,14 @@ object HolidayCatalog {
     val countries: List<Country> = listOf(
         Country(
             id = "CZ",
+            labelRes = cz.skolnicek.app.R.string.zeme_cz,
             label = "Česká republika",
             timeZone = "Europe/Prague",
             regions = CzechCalendar.regions.map { Country.CountryRegion(it.id, it.label) },
         ),
         Country(
             id = "SK",
+            labelRes = cz.skolnicek.app.R.string.zeme_sk,
             label = "Slovensko",
             timeZone = "Europe/Bratislava",
             regions = listOf(
@@ -74,6 +77,7 @@ object HolidayCatalog {
         ),
         Country(
             id = "PL",
+            labelRes = cz.skolnicek.app.R.string.zeme_pl,
             label = "Polsko",
             timeZone = "Europe/Warsaw",
             regions = listOf(
@@ -87,6 +91,7 @@ object HolidayCatalog {
         ),
         Country(
             id = "DE",
+            labelRes = cz.skolnicek.app.R.string.zeme_de,
             label = "Německo",
             timeZone = "Europe/Berlin",
             regions = listOf(
@@ -110,6 +115,7 @@ object HolidayCatalog {
         ),
         Country(
             id = "AT",
+            labelRes = cz.skolnicek.app.R.string.zeme_at,
             label = "Rakousko",
             timeZone = "Europe/Vienna",
             regions = listOf(
@@ -126,6 +132,7 @@ object HolidayCatalog {
         ),
         Country(
             id = "US",
+            labelRes = cz.skolnicek.app.R.string.zeme_us,
             label = "Spojené státy",
             timeZone = "America/New_York",
             regions = listOf(
@@ -139,6 +146,7 @@ object HolidayCatalog {
         ),
         Country(
             id = "UK",
+            labelRes = cz.skolnicek.app.R.string.zeme_gb,
             label = "Velká Británie",
             timeZone = "Europe/London",
             regions = listOf(

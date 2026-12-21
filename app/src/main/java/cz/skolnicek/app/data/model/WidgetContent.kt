@@ -1,5 +1,7 @@
 package cz.skolnicek.app.data.model
 
+import cz.skolnicek.app.R
+import cz.skolnicek.app.util.Plurals
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -13,12 +15,10 @@ data class WidgetLessonRow(
     val dropped: Boolean,
     val exams: List<String>,
     val homework: List<String>,
+    val notices: List<String> = exams.map { "Písemka: $it" } + homework.map { "DÚ: $it" },
 ) {
     val detail: String
         get() = listOf(teacher, room).filter { it.isNotBlank() }.joinToString(" · ")
-
-    val notices: List<String>
-        get() = exams.map { "Písemka: $it" } + homework.map { "DÚ: $it" }
 }
 
 data class WidgetActivityRow(
@@ -55,8 +55,10 @@ data class CompactWidgetContent(
 object WidgetContentBuilder {
 
     /** Widget nemá kontext vždy k dispozici, proto zůstává český text jako fallback. */
-    private fun text(context: android.content.Context?, id: Int, fallback: String): String =
-        context?.getString(id) ?: fallback
+    private class Strings(val context: android.content.Context?) {
+        fun t(id: Int, fallback: String, vararg args: Any): String =
+            context?.getString(id, *args) ?: fallback
+    }
 
     private data class Attachment(
         val id: String,
@@ -65,12 +67,13 @@ object WidgetContentBuilder {
 
     fun compactSafe(state: AppState, now: LocalDateTime, context: android.content.Context? = null): CompactWidgetContent =
         try {
-            compact(state, now)
+            compact(state, now, context)
         } catch (_: Exception) {
-            compactFallback(now)
+            compactFallback(now, context)
         }
 
     fun compact(state: AppState, now: LocalDateTime, context: android.content.Context? = null): CompactWidgetContent {
+        val strings = Strings(context)
         val today = now.toLocalDate()
         val schedule = ScheduleEngine.scheduleForDate(state, today)
         val holiday = schedule.holiday
@@ -81,8 +84,8 @@ object WidgetContentBuilder {
                 eyebrow = "Volno",
                 title = holiday.name,
                 time = ScheduleEngine.formattedDateDayMonth(today),
-                detail = nextSchoolDetail(state, next),
-                notices = next?.let { noticesForDate(state, it).take(2) }.orEmpty(),
+                detail = nextSchoolDetail(state, next, strings),
+                notices = next?.let { noticesForDate(state, it, strings).take(2) }.orEmpty(),
             )
         }
 
@@ -90,11 +93,11 @@ object WidgetContentBuilder {
             val next = nextSchoolDay(state, today.plusDays(1))
             return CompactWidgetContent(
                 kind = CompactKind.WEEKEND,
-                eyebrow = "Víkend",
-                title = "Bez výuky",
+                eyebrow = strings.t(R.string.vikend, "Víkend"),
+                title = strings.t(R.string.bez_vyuky, "Bez výuky"),
                 time = "${ScheduleEngine.shortDay(today.dayOfWeek.value)} ${ScheduleEngine.formattedDateDayMonth(today)}",
-                detail = nextSchoolDetail(state, next),
-                notices = next?.let { noticesForDate(state, it).take(2) }.orEmpty(),
+                detail = nextSchoolDetail(state, next, strings),
+                notices = next?.let { noticesForDate(state, it, strings).take(2) }.orEmpty(),
             )
         }
 
@@ -105,38 +108,39 @@ object WidgetContentBuilder {
             minutes >= ScheduleEngine.minutesOfDay(it.lesson.start) &&
                 minutes < ScheduleEngine.minutesOfDay(it.end)
         }
-        if (current != null) return lessonContent(state, today, current, "Právě probíhá", CompactKind.CURRENT)
+        if (current != null) return lessonContent(state, today, current, strings.t(R.string.widget_prave_probiha, "Právě probíhá"), CompactKind.CURRENT, strings)
 
         val next = groups.firstOrNull { ScheduleEngine.minutesOfDay(it.lesson.start) > minutes }
-        if (next != null) return lessonContent(state, today, next, "Následující hodina", CompactKind.NEXT)
+        if (next != null) return lessonContent(state, today, next, strings.t(R.string.widget_nasledujici_hodina, "Následující hodina"), CompactKind.NEXT, strings)
 
         val nextDate = nextSchoolDay(state, today.plusDays(1))
             ?: return CompactWidgetContent(
                 kind = CompactKind.EMPTY,
-                eyebrow = "Volno",
-                title = "Prázdniny",
+                eyebrow = strings.t(R.string.widget_volno, "Volno"),
+                title = strings.t(R.string.widget_prazdniny, "Prázdniny"),
                 time = ScheduleEngine.formattedDateDayMonth(today),
-                detail = "Zatím není naplánovaná další výuka.",
+                detail = strings.t(R.string.widget_zatim_bez_vyuky, "Zatím není naplánovaná další výuka."),
                 notices = emptyList(),
             )
         return CompactWidgetContent(
             kind = CompactKind.NEXT_DAY,
-            eyebrow = "Další školní den",
+            eyebrow = strings.t(R.string.widget_dalsi_skolni_den, "Další školní den"),
             title = dayLabel(nextDate),
-            time = lessonCountText(state, nextDate),
-            detail = nextDayDetail(state, nextDate),
-            notices = noticesForDate(state, nextDate).take(2),
+            time = lessonCountText(state, nextDate, strings),
+            detail = nextDayDetail(state, nextDate, strings),
+            notices = noticesForDate(state, nextDate, strings).take(2),
         )
     }
 
     fun daySafe(state: AppState, date: LocalDate, context: android.content.Context? = null): DayWidgetContent =
         try {
-            day(state, date)
+            day(state, date, context)
         } catch (_: Exception) {
-            dayFallback(date)
+            dayFallback(date, context)
         }
 
     fun day(state: AppState, date: LocalDate, context: android.content.Context? = null): DayWidgetContent {
+        val strings = Strings(context)
         val schedule = ScheduleEngine.scheduleForDate(state, date)
         val groups = ScheduleEngine.groupLessons(schedule.lessons)
         val allExams = state.currentExams.filter { it.date == date.toString() && it.gradeId == null }
@@ -179,36 +183,38 @@ object WidgetContentBuilder {
             lessonCount = schedule.lessons.count { !it.dropped },
             emptyTitle = when {
                 schedule.holiday != null -> null
-                ScheduleEngine.isWeekend(date) -> text(context, cz.skolnicek.app.R.string.vikend, "Víkend")
-                lessons.isEmpty() -> text(context, cz.skolnicek.app.R.string.bez_vyuky, "Bez výuky")
+                ScheduleEngine.isWeekend(date) -> strings.t(R.string.vikend, "Víkend")
+                lessons.isEmpty() -> strings.t(R.string.bez_vyuky, "Bez výuky")
                 else -> null
             },
-            nextSchoolDetail = nextSchoolDetail(state, next),
+            nextSchoolDetail = nextSchoolDetail(state, next, strings),
         )
     }
 
     fun compactFallback(now: LocalDateTime, context: android.content.Context? = null): CompactWidgetContent {
+        val strings = Strings(context)
         val today = now.toLocalDate()
         val weekend = ScheduleEngine.isWeekend(today)
         return CompactWidgetContent(
             kind = if (weekend) CompactKind.WEEKEND else CompactKind.EMPTY,
             eyebrow = if (weekend) {
-                text(context, cz.skolnicek.app.R.string.vikend, "Víkend")
+                strings.t(R.string.vikend, "Víkend")
             } else {
-                text(context, cz.skolnicek.app.R.string.bez_vyuky, "Bez výuky")
+                strings.t(R.string.bez_vyuky, "Bez výuky")
             },
             title = if (weekend) {
-                text(context, cz.skolnicek.app.R.string.bez_vyuky, "Bez výuky")
+                strings.t(R.string.bez_vyuky, "Bez výuky")
             } else {
-                text(context, cz.skolnicek.app.R.string.data_nejsou_dostupna, "Data nejsou dostupná")
+                strings.t(R.string.data_nejsou_dostupna, "Data nejsou dostupná")
             },
             time = "${ScheduleEngine.shortDay(today.dayOfWeek.value)} ${ScheduleEngine.formattedDateDayMonth(today)}",
-            detail = text(context, cz.skolnicek.app.R.string.otevri_skolnicek, "Otevři Školníček pro obnovení dat."),
+            detail = strings.t(R.string.otevri_skolnicek, "Otevři Školníček pro obnovení dat."),
             notices = emptyList(),
         )
     }
 
     fun dayFallback(date: LocalDate, context: android.content.Context? = null): DayWidgetContent {
+        val strings = Strings(context)
         val weekend = ScheduleEngine.isWeekend(date)
         return DayWidgetContent(
             date = date,
@@ -218,8 +224,12 @@ object WidgetContentBuilder {
             activities = emptyList(),
             extra = emptyList(),
             lessonCount = 0,
-            emptyTitle = if (weekend) "Víkend" else "Bez výuky",
-            nextSchoolDetail = "Otevři Školníček pro obnovení dat.",
+            emptyTitle = if (weekend) {
+                strings.t(R.string.vikend, "Víkend")
+            } else {
+                strings.t(R.string.bez_vyuky, "Bez výuky")
+            },
+            nextSchoolDetail = strings.t(R.string.otevri_skolnicek, "Otevři Školníček pro obnovení dat."),
         )
     }
 
@@ -229,6 +239,7 @@ object WidgetContentBuilder {
         group: LessonGroup,
         eyebrow: String,
         kind: CompactKind,
+        strings: Strings,
     ): CompactWidgetContent {
         val exams = examsForGroup(state, date, group)
         val homework = homeworkForGroup(state, date, group)
@@ -240,7 +251,8 @@ object WidgetContentBuilder {
             detail = listOf(group.lesson.teacher, group.lesson.room)
                 .filter { it.isNotBlank() }
                 .joinToString(" · "),
-            notices = exams.map { "Písemka: ${it.label}" } + homework.map { "DÚ: ${it.label}" },
+            notices = exams.map { strings.t(R.string.widget_pisemka, "Písemka: ${it.label}", it.label) } +
+                homework.map { strings.t(R.string.widget_du, "DÚ: ${it.label}", it.label) },
         )
     }
 
@@ -268,13 +280,13 @@ object WidgetContentBuilder {
         }
         .map { Attachment(it.id, it.title) }
 
-    private fun noticesForDate(state: AppState, date: LocalDate): List<String> =
+    private fun noticesForDate(state: AppState, date: LocalDate, strings: Strings): List<String> =
         state.currentExams
             .filter { it.date == date.toString() && it.gradeId == null }
-            .map { "Písemka: ${it.title}" } +
+            .map { strings.t(R.string.widget_pisemka, "Písemka: ${it.title}", it.title) } +
             state.currentHomework
                 .filter { it.date == date.toString() && !it.done }
-                .map { "DÚ: ${it.title}" }
+                .map { strings.t(R.string.widget_du, "DÚ: ${it.title}", it.title) }
 
     private fun nextSchoolDay(state: AppState, start: LocalDate): LocalDate? {
         var date = start
@@ -291,26 +303,45 @@ object WidgetContentBuilder {
         return null
     }
 
-    private fun nextDayDetail(state: AppState, date: LocalDate): String {
+    private fun nextDayDetail(state: AppState, date: LocalDate, strings: Strings): String {
         val holiday = ScheduleEngine.holidayFor(state, date)
-        if (holiday != null) return "Volno: ${holiday.name}"
+        if (holiday != null) {
+            return strings.t(R.string.widget_volno_detail, "Volno: ${holiday.name}", holiday.name)
+        }
         val lessons = ScheduleEngine.lessonsForDate(state, date).filter { !it.dropped }
-        val first = lessons.minByOrNull { ScheduleEngine.minutesOfDay(it.start) } ?: return "Bez výuky"
-        return "První: ${state.subjectName(first.subjectId)} · ${first.start}"
+        val first = lessons.minByOrNull { ScheduleEngine.minutesOfDay(it.start) }
+            ?: return strings.t(R.string.bez_vyuky, "Bez výuky")
+        return strings.t(
+            R.string.widget_prvni_hodina,
+            "První: ${state.subjectName(first.subjectId)} · ${first.start}",
+            state.subjectName(first.subjectId),
+            first.start,
+        )
     }
 
-    private fun nextSchoolDetail(state: AppState, date: LocalDate?): String =
-        date?.let { "Další školní den: ${dayLabel(it)} · ${nextDayDetail(state, it)}" }
-            ?: "Prázdniny · zatím není naplánovaná další výuka."
+    private fun nextSchoolDetail(state: AppState, date: LocalDate?, strings: Strings): String =
+        date?.let {
+            strings.t(
+                R.string.widget_dalsi_den_detail,
+                "Další školní den: ${dayLabel(it)} · ${nextDayDetail(state, it, strings)}",
+                dayLabel(it),
+                nextDayDetail(state, it, strings),
+            )
+        } ?: strings.t(
+            R.string.widget_prazdniny_detail,
+            "Prázdniny · zatím není naplánovaná další výuka.",
+        )
 
-    private fun lessonCountText(state: AppState, date: LocalDate): String {
+    private fun lessonCountText(state: AppState, date: LocalDate, strings: Strings): String {
         val count = ScheduleEngine.lessonsForDate(state, date).count { !it.dropped }
-        return when (count) {
-            0 -> "Bez výuky"
-            1 -> "1 hodina"
-            in 2..4 -> "$count hodiny"
-            else -> "$count hodin"
-        }
+        if (count == 0) return strings.t(R.string.bez_vyuky, "Bez výuky")
+        return "$count ${strings.context?.let { Plurals.lessons(it, count) } ?: czechLessons(count)}"
+    }
+
+    private fun czechLessons(count: Int): String = when (count) {
+        1 -> "hodina"
+        in 2..4 -> "hodiny"
+        else -> "hodin"
     }
 
     private fun dayLabel(date: LocalDate): String =

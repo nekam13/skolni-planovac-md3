@@ -84,7 +84,8 @@ fun ExamCard(
                 if (!completed) {
                     if (lesson != null) {
                         Text(
-                            "Navázáno na ${lessonRange ?: "${lesson.start}–${lesson.end}"} · ${lesson.room.ifBlank { "bez místnosti" }}",
+                            stringResource(R.string.navazano_na, lessonRange ?: "${lesson.start}–${lesson.end}") +
+                                " · " + lesson.room.ifBlank { stringResource(R.string.bez_mistnosti) },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary,
                         )

@@ -43,8 +43,9 @@ fun GradeTrendChart(
     val primaryContainer = MaterialTheme.colorScheme.primaryContainer
     val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
     val outlineVariant = MaterialTheme.colorScheme.outlineVariant
+    val noGrade = stringResource(R.string.bez_znamky)
     val description = stringResource(R.string.graf_vyvoje_znamek) + buckets.joinToString(", ") { bucket ->
-        "${bucket.label} ${bucket.average?.let(Grades::formatAverage) ?: "bez známky"}"
+        "${bucket.label} ${bucket.average?.let(Grades::formatAverage) ?: noGrade}"
     }
 
     Column(modifier.fillMaxWidth()) {

@@ -155,11 +155,12 @@ fun LessonEditorSheet(
                             }
                         }
                         Text(
-                            "${subjects.firstOrNull { it.id == lesson.subjectId }?.name ?: "Předmět"} · ${lesson.start}–${lesson.end}",
+                            "${subjects.firstOrNull { it.id == lesson.subjectId }?.name ?: stringResource(R.string.predmet)} · ${lesson.start}–${lesson.end}",
                             style = MaterialTheme.typography.bodyMedium,
                         )
                         Text(
-                            "${lesson.room.ifBlank { "bez místnosti" }} · ${lesson.teacher.ifBlank { "učitel není zadán" }}",
+                            "${lesson.room.ifBlank { stringResource(R.string.bez_mistnosti) }} · " +
+                                lesson.teacher.ifBlank { stringResource(R.string.ucitel_neni_zadan_maly) },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
