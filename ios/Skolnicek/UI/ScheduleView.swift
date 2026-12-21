@@ -312,7 +312,7 @@ struct ScheduleView: View {
                             Spacer(minLength: 4)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .glassCard(padding: 12, tint: Color.purple.opacity(0.08))
+                        .glassCard(tint: Color.purple.opacity(0.08), padding: 12)
                     }
                 }
             }

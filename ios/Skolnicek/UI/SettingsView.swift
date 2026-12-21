@@ -153,10 +153,7 @@ struct SettingsView: View {
             if store.state.settings.attendance.enabled {
                 Picker(L10n.t("settings.attendanceScope"), selection: Binding(
                     get: { store.state.settings.attendance.scope },
-                    set: { scope in
-                        store.state.settings.attendance.scope = scope
-                        store.save()
-                    }
+                    set: { store.setAttendanceScope($0) }
                 )) {
                     Text(L10n.t("period.semester1")).tag(AttendanceScope.semester)
                     Text(L10n.t("settings.schoolYear")).tag(AttendanceScope.schoolYear)

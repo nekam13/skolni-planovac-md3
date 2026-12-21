@@ -390,6 +390,10 @@ final class AppStore: ObservableObject {
         persist { state in state.settings.attendance.enabled = enabled }
     }
 
+    func setAttendanceScope(_ scope: AttendanceScope) {
+        persist { state in state.settings.attendance.scope = scope }
+    }
+
     // ------------------------------------------------------------------ nastavení
 
     func setCountry(_ countryId: String) {

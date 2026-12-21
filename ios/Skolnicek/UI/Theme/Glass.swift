@@ -64,10 +64,10 @@ private struct GlassOverlayModifier<S: Shape>: ViewModifier {
         if #available(iOS 26.0, *) {
             content.glassEffect(.regular, in: shape)
         } else {
-            content.overlay { shape.strokeBorder(Color.white.opacity(0.14), lineWidth: 0.7) }
+            content.overlay { shape.stroke(Color.white.opacity(0.14), lineWidth: 0.7) }
         }
         #else
-        content.overlay { shape.strokeBorder(Color.white.opacity(0.14), lineWidth: 0.7) }
+        content.overlay { shape.stroke(Color.white.opacity(0.14), lineWidth: 0.7) }
         #endif
     }
 }
