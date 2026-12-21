@@ -38,21 +38,29 @@ class OrionMetadataTest {
 
     @Test
     fun releaseNotesMatchVersionAndAsset() {
-        val notes = rootFile("RELEASE_NOTES_1.0.7.md").readText()
-        assertTrue(notes.contains("skolnicek-1.0.7.apk"))
+        val notes = rootFile("RELEASE_NOTES_1.0.8.md").readText()
+        assertTrue(notes.contains("skolnicek-1.0.8.apk"))
+        assertTrue(notes.contains("skolnicek-1.0.8-ios.ipa"))
         assertTrue(notes.contains("cz.skolnicek.app"))
-        assertTrue(notes.contains("1.0.7"))
+        assertTrue(notes.contains("1.0.8"))
         assertTrue(notes.contains("Glance"))
-        assertTrue(notes.contains("Denní citát"))
         assertTrue(notes.contains("turnus"))
         assertTrue(notes.contains("PDF"))
     }
 
     @Test
-    fun buildFileUsesVersion107() {
+    fun buildFileUsesVersion108() {
         val build = rootFile("app/build.gradle.kts").readText()
-        assertTrue(build.contains("versionCode = 8"))
-        assertTrue(build.contains("versionName = \"1.0.7\""))
+        assertTrue(build.contains("versionCode = 9"))
+        assertTrue(build.contains("versionName = \"1.0.8\""))
+    }
+
+    @Test
+    fun appleTargetMatchesAndroidVersion() {
+        val project = rootFile("ios/project.yml").readText()
+        assertTrue(project.contains("MARKETING_VERSION: \"1.0.8\""))
+        assertTrue(project.contains("CURRENT_PROJECT_VERSION: \"9\""))
+        assertTrue(project.contains("cz.skolnicek.app"))
     }
 
     private fun JsonObject.string(key: String): String = this[key]!!.jsonPrimitive.content

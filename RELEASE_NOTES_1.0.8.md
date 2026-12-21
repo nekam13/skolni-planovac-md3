@@ -6,7 +6,7 @@ verzi pro iPhone, iPad a Mac (iPhone aplikace) z issue #9.
 ## Android
 
 ### Widget už nikdy nezůstane na načítání (issue #10)
-- Widget se vykreslí hned z posledního uloženého snapshotu, takže na ploše
+- Widgety Glance se vykreslí hned z posledního uloženého snapshotu, takže na ploše
   nevisí točící se kolečko ani při pomalém startu aplikace.
 - Načítání dat má tvrdý timeout a při chybě se použije konkrétní stav
   (`Víkend`, `Bez výuky`, nejbližší školní den) místo prázdné obrazovky.
@@ -31,7 +31,8 @@ verzi pro iPhone, iPad a Mac (iPhone aplikace) z issue #9.
 - **Angličtina**: celé rozhraní je přeložené, jde přepnout v
   Nastavení → Vzhled → Jazyk rozhraní bez ztráty dat. Čeština zůstává výchozí
   i záložní jazyk a texty se berou ze zdrojů, ne z kódu.
-- **Země a region**: svátky a školní volno se počítají pro Česko, Slovensko,
+- **Země a region**: svátky, školní volno a jarní prázdniny podle turnusu se
+  počítají pro Česko, Slovensko,
   Polsko, Německo (spolkové země), Rakousko, Spojené státy a Velká Británie
   (Anglie, Wales, Skotsko, Severní Irsko).
 - **Pohyblivé svátky** se počítají algoritmicky (Velikonoce, díkůvzdání,
