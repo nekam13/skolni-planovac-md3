@@ -29,3 +29,7 @@ ios/.build/
 ios/.swiftpm/
 *.ipa
 DerivedData/
+
+# Python nástroje
+__pycache__/
+*.pyc
