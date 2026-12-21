@@ -26,13 +26,17 @@ import cz.skolnicek.app.data.model.ResolvedLesson
 import cz.skolnicek.app.data.model.ScheduleEngine
 import cz.skolnicek.app.data.model.SchoolPeriods
 import cz.skolnicek.app.data.model.Subject
+import cz.skolnicek.app.data.model.SubjectSort
 import cz.skolnicek.app.data.prefs.AccentChoice
 import cz.skolnicek.app.data.prefs.ThemeMode
 import cz.skolnicek.app.data.prefs.UserSettings
+import cz.skolnicek.app.data.sync.PairingFile
 import cz.skolnicek.app.data.sync.SyncResult
 import cz.skolnicek.app.data.sync.SyncStatus
 import cz.skolnicek.app.notify.Notifications
 import cz.skolnicek.app.pdf.SchedulePdfExporter
+import cz.skolnicek.app.util.BoundedText
+import cz.skolnicek.app.util.FileTooLargeException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,10 +48,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.jsonObject
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.util.UUID
@@ -442,6 +442,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     // ------------------------------------------------------------------ vzhled
 
+    fun setSubjectSort(sort: SubjectSort) {
+        viewModelScope.launch { prefs.setSubjectSort(sort) }
+    }
+
     fun setThemeMode(mode: ThemeMode) {
         viewModelScope.launch { prefs.setThemeMode(mode) }
     }
@@ -524,20 +528,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun exportPairing(uri: Uri, code: String) = action {
-        val base = Json.parseToJsonElement(BackupCodec.encode(repository.state.value)).jsonObject
-        val withCode = JsonObject(base + ("pairingCode" to JsonPrimitive(code)))
-        writeText(uri, Json.encodeToString(JsonObject.serializer(), withCode))
+        writeText(uri, PairingFile.encode(repository.state.value, code))
         "Párovací soubor uložen."
     }
 
     fun importPairing(uri: Uri, code: String) = action {
         val text = readText(uri)
-        val element = runCatching { Json.parseToJsonElement(text).jsonObject }.getOrNull()
-        val fileCode = (element?.get("pairingCode") as? JsonPrimitive)?.content
-        when {
-            fileCode == null -> "Vybraný soubor neobsahuje párovací kód."
-            fileCode != code -> "Párovací kód nesouhlasí s vybraným souborem."
-            else -> when (val result = BackupCodec.validate(text)) {
+        when (val pairing = PairingFile.verify(text, code)) {
+            PairingFile.Result.MissingCode -> "Vybraný soubor neobsahuje párovací kód."
+            PairingFile.Result.CodeMismatch -> "Párovací kód nesouhlasí s vybraným souborem."
+            PairingFile.Result.Tampered ->
+                "Obsah párovacího souboru byl po uložení změněn. Soubor nepoužívej a vytvoř nový."
+            PairingFile.Result.Invalid -> "Vybraný soubor není platný párovací soubor."
+            is PairingFile.Result.Valid -> when (val result = BackupCodec.validate(pairing.json)) {
                 is BackupValidation.Valid -> {
                     repository.importState(result.state)
                     "Data z druhého zařízení byla načtena."
@@ -609,6 +612,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 android.util.Log.e("Skolnicek", "Akce selhala", error)
                 _messages.emit(
                     when (error) {
+                        is FileTooLargeException -> error.message ?: "Soubor je příliš velký."
                         is SecurityException -> "K souboru nemám potřebné oprávnění."
                         is java.io.IOException -> "Soubor se nepodařilo přečíst nebo zapsat."
                         is IllegalArgumentException ->
@@ -621,9 +625,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private suspend fun readText(uri: Uri): String = withContext(Dispatchers.IO) {
-        appContext.contentResolver.openInputStream(uri)?.use {
-            it.readBytes().toString(Charsets.UTF_8)
-        } ?: throw IllegalStateException("Soubor nelze přečíst.")
+        appContext.contentResolver.openInputStream(uri)?.use { BoundedText.read(it) }
+            ?: throw IllegalStateException("Soubor nelze přečíst.")
     }
 
     private suspend fun writeText(uri: Uri, text: String) = writeBytes(uri, text.toByteArray(Charsets.UTF_8))

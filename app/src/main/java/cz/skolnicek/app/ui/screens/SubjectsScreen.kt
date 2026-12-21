@@ -65,6 +65,8 @@ import cz.skolnicek.app.data.model.Grades
 import cz.skolnicek.app.data.model.ReportGrade
 import cz.skolnicek.app.data.model.SchoolPeriods
 import cz.skolnicek.app.data.model.Subject
+import cz.skolnicek.app.data.model.SubjectSort
+import cz.skolnicek.app.data.model.SubjectSorting
 import cz.skolnicek.app.data.model.TrendBucket
 import cz.skolnicek.app.data.model.TrendPeriod
 import cz.skolnicek.app.ui.MainViewModel
@@ -182,6 +184,8 @@ fun SubjectsScreen(ui: UiState, viewModel: MainViewModel, wide: Boolean = false)
                 SubjectsOverview(
                     state = state,
                     selectedId = selectedId,
+                    sort = ui.settings.subjectSort,
+                    onSortChange = viewModel::setSubjectSort,
                     onSelect = { selectedId = it },
                     onAddSubject = {
                         subjectBeingEdited = null
@@ -216,6 +220,8 @@ fun SubjectsScreen(ui: UiState, viewModel: MainViewModel, wide: Boolean = false)
         SubjectsOverview(
             state = state,
             selectedId = selectedId,
+            sort = ui.settings.subjectSort,
+            onSortChange = viewModel::setSubjectSort,
             onSelect = { selectedId = it },
             onAddSubject = {
                 subjectBeingEdited = null
@@ -338,11 +344,19 @@ fun SubjectsScreen(ui: UiState, viewModel: MainViewModel, wide: Boolean = false)
     }
 }
 
+private fun subjectSortLabel(sort: SubjectSort): String = when (sort) {
+    SubjectSort.NAME -> "Název"
+    SubjectSort.AVERAGE -> "Průměr"
+    SubjectSort.ABSENCE -> "Absence"
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SubjectsOverview(
     state: AppState,
     selectedId: String?,
+    sort: SubjectSort,
+    onSortChange: (SubjectSort) -> Unit,
     onSelect: (String) -> Unit,
     onAddSubject: () -> Unit,
     onAddGrade: (String?) -> Unit,
@@ -360,6 +374,9 @@ private fun SubjectsOverview(
         GradeAnalytics.trend(filteredGrades, period, LocalDate.now(), null)
     }
     val filteredAverage = remember(filteredGrades) { Grades.weightedAverage(filteredGrades) }
+    val sortedSubjects = remember(state.subjects, state.currentGrades, state.currentAttendance, sort) {
+        SubjectSorting.sort(state, sort)
+    }
     val attendanceSummary = remember(state.currentAttendance, state.settings.attendance, state.schedule) {
         if (state.settings.attendance.enabled) AttendanceEngine.summary(state, null) else null
     }
@@ -402,10 +419,26 @@ private fun SubjectsOverview(
                 )
             }
             item {
-                SectionTitle(
-                    title = "Předměty",
-                    trailing = "${state.subjects.size} ${Czech.subjects(state.subjects.size)}",
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SectionTitle(
+                        title = "Předměty",
+                        trailing = "${state.subjects.size} ${Czech.subjects(state.subjects.size)}",
+                    )
+                    if (state.subjects.size > 1) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.testTag("subjects-sort"),
+                        ) {
+                            SubjectSort.entries.forEach { option ->
+                                FilterChip(
+                                    selected = option == sort,
+                                    onClick = { onSortChange(option) },
+                                    label = { Text(subjectSortLabel(option)) },
+                                )
+                            }
+                        }
+                    }
+                }
             }
             if (state.subjects.isEmpty()) {
                 item {
@@ -420,7 +453,7 @@ private fun SubjectsOverview(
                     }
                 }
             } else {
-                items(state.subjects, key = { it.id }) { subject ->
+                items(sortedSubjects, key = { it.id }) { subject ->
                     SubjectSummaryCard(
                         state = state,
                         subject = subject,

@@ -44,10 +44,29 @@ class AppContainer(context: Context) {
 
     fun start() {
         scope.launch {
-            repository.load()
-            syncManager.start()
+            try {
+                repository.load()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (error: Throwable) {
+                android.util.Log.e("Skolnicek", "Načtení dat selhalo", error)
+            }
+            try {
+                syncManager.start()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (error: Throwable) {
+                android.util.Log.e("Skolnicek", "Synchronizace se nespustila", error)
+            }
             val state = repository.snapshot()
-            ReminderScheduler.reschedule(appContext, state)
+            // Widgety a připomínky se obnoví i po chybě načtení, aby nezůstaly viset.
+            try {
+                ReminderScheduler.reschedule(appContext, state)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (error: Throwable) {
+                android.util.Log.e("Skolnicek", "Připomínky se nepodařilo naplánovat", error)
+            }
             WidgetUpdater.updateAll(appContext)
             WidgetUpdateScheduler.schedule(appContext, state)
         }

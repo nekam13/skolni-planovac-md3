@@ -48,6 +48,17 @@ import cz.skolnicek.app.ui.dialogs.GradeDialog
 import cz.skolnicek.app.ui.dialogs.HomeworkDialog
 import cz.skolnicek.app.util.Czech
 
+/**
+ * Klíče v jednom `LazyColumn` musí být unikátní napříč písemkami i úkoly. Bez prefixu
+ * koliduje písemka s ID `homework-x` s úkolem s ID `x` a seznam spadne.
+ */
+internal object ExamListKeys {
+    fun exam(id: String): String = "exam-$id"
+    fun doneExam(id: String): String = "done-exam-$id"
+    fun homework(id: String): String = "homework-$id"
+    fun doneHomework(id: String): String = "done-homework-$id"
+}
+
 @Composable
 fun ExamsScreen(ui: UiState, viewModel: MainViewModel) {
     val state = ui.state
@@ -111,7 +122,7 @@ fun ExamsScreen(ui: UiState, viewModel: MainViewModel) {
                     }
                 }
             } else {
-                items(active, key = { it.id }) { exam ->
+                items(active, key = { ExamListKeys.exam(it.id) }) { exam ->
                     val date = ScheduleEngine.parseDate(exam.date)
                     val lesson = date?.let { day ->
                         ScheduleEngine.attachExams(state, day).firstOrNull { it.exam.id == exam.id }?.lesson
@@ -149,7 +160,7 @@ fun ExamsScreen(ui: UiState, viewModel: MainViewModel) {
                     )
                 }
             } else {
-                items(activeHomework, key = { "homework-${it.id}" }) { item ->
+                items(activeHomework, key = { ExamListKeys.homework(it.id) }) { item ->
                     val date = ScheduleEngine.parseDate(item.date)
                     val attached = date?.let { ScheduleEngine.attachHomework(state, it).firstOrNull { it.homework.id == item.id } }
                     HomeworkCard(
@@ -173,7 +184,7 @@ fun ExamsScreen(ui: UiState, viewModel: MainViewModel) {
                         trailing = "${doneHomework.size} ${Czech.homework(doneHomework.size)}",
                     )
                 }
-                items(doneHomework, key = { "done-homework-${it.id}" }) { item ->
+                items(doneHomework, key = { ExamListKeys.doneHomework(it.id) }) { item ->
                     val date = ScheduleEngine.parseDate(item.date)
                     val attached = date?.let { ScheduleEngine.attachHomework(state, it).firstOrNull { it.homework.id == item.id } }
                     HomeworkCard(
@@ -205,7 +216,7 @@ fun ExamsScreen(ui: UiState, viewModel: MainViewModel) {
                     )
                 }
             } else {
-                items(done, key = { it.id }) { exam ->
+                items(done, key = { ExamListKeys.doneExam(it.id) }) { exam ->
                     ExamCard(
                         exam = exam,
                         subject = state.subject(exam.subjectId),

@@ -35,14 +35,26 @@ import cz.skolnicek.app.data.model.WidgetContentBuilder
 import cz.skolnicek.app.util.Czech
 import cz.skolnicek.app.data.model.WidgetLessonRow
 import java.time.LocalDate
+import java.time.LocalDateTime
 
 class DayWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val content = WidgetContentBuilder.daySafe(WidgetRepository.state(context), LocalDate.now())
+        val today = LocalDate.now()
+        val cached = WidgetSnapshot.day(context)?.takeIf { it.date == today }
         provideContent {
             GlanceTheme {
-                DayBody(content)
+                DayBody(cached ?: WidgetContentBuilder.dayFallback(today))
             }
+        }
+        val fresh = WidgetRefresher.day(context, today)
+        if (fresh != null && fresh != cached) {
+            WidgetSnapshot.write(
+                context,
+                fresh,
+                WidgetSnapshot.compact(context)
+                    ?: WidgetContentBuilder.compactFallback(LocalDateTime.now()),
+            )
+            update(context, id)
         }
     }
 }
