@@ -2,6 +2,7 @@
 
 package cz.skolnicek.app.ui.dialogs
 
+import cz.skolnicek.app.ui.slotLabelText
 import cz.skolnicek.app.R
 
 import androidx.compose.ui.res.stringResource
@@ -50,6 +51,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -83,7 +85,6 @@ import cz.skolnicek.app.ui.components.dropTarget
 import java.time.LocalDate
 import java.util.UUID
 import kotlin.math.roundToInt
-import cz.skolnicek.app.util.Czech
 
 @Composable
 fun LessonEditorSheet(
@@ -174,7 +175,7 @@ fun LessonEditorSheet(
             DropdownField(
                 label = stringResource(R.string.hodina),
                 selected = slot,
-                options = (0..9).map { it to Czech.slotLabel(it) },
+                options = (0..9).map { it to slotLabelText(it) },
                 onSelect = { newSlot ->
                     slot = newSlot
                     bellFor(bells, newSlot)?.let {
@@ -930,7 +931,7 @@ fun SchoolSettingsDialog(
                 )
                 rows.forEachIndexed { index, bell ->
                     HorizontalDivider()
-                    Text(Czech.slotLabel(index), style = MaterialTheme.typography.labelMedium)
+                    Text(slotLabelText(index), style = MaterialTheme.typography.labelMedium)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TimeField(
                             stringResource(R.string.zacatek),
@@ -1040,6 +1041,7 @@ fun DefaultScheduleDialog(
     onDismiss: () -> Unit,
     onSave: (Int, List<Lesson>) -> Unit,
 ) {
+    val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var selectedWeekday by remember { mutableStateOf(weekday) }
     val rows = remember {
@@ -1108,14 +1110,14 @@ fun DefaultScheduleDialog(
                     Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                Czech.slotLabel(slot),
+                                slotLabelText(slot),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.weight(1f),
                             )
                             DragHandle(
                                 state = dragState,
-                                item = DragItem(DragKind.SLOT, "slot:$slot", Czech.slotLabel(slot)),
+                                item = DragItem(DragKind.SLOT, "slot:$slot", slotLabelText(slot)),
                             )
                         }
                         DropdownField(
@@ -1174,7 +1176,9 @@ fun DefaultScheduleDialog(
                             (row.start.isBlank() || row.end.isBlank() || row.start >= row.end)
                     }
                     if (invalid != null) {
-                        error = invalidTime.format(Czech.slotLabel(invalid.index))
+                        error = invalidTime.format(
+                            cz.skolnicek.app.util.Texts.slotLabel(context, invalid.index),
+                        )
                         return@Button
                     }
                     val result = rows.mapIndexedNotNull { index, row ->

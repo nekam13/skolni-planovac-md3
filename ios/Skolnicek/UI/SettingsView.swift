@@ -1,201 +1,92 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Nastavení: vzhled, jazyk, země a oblast, školní rok, docházka a data.
+/// Nastavení: přehled s rychlými přepínači a podstránkami.
 struct SettingsView: View {
     @EnvironmentObject private var store: AppStore
 
-    @State private var showExporter = false
-    @State private var showImporter = false
-    @State private var confirmClearDemo = false
-
     private var appVersion: String {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.8"
-        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "8"
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.9"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "10"
         return "\(version) (\(build))"
     }
 
     var body: some View {
         NavigationStack {
             Form {
-                appearanceSection
-                regionSection
-                schoolYearSection
-                attendanceSection
-                dataSection
+                quickSection
+                navigationSection
                 aboutSection
             }
             .navigationTitle(L10n.t("settings.title"))
-            .fileExporter(
-                isPresented: $showExporter,
-                document: BackupDocument(text: store.exportBackup()),
-                contentType: .json,
-                defaultFilename: "skolnicek-zaloha"
-            ) { _ in }
-            .fileImporter(
-                isPresented: $showImporter,
-                allowedContentTypes: [.json]
-            ) { result in
-                importBackup(result)
-            }
-            .alert(L10n.t("settings.demoClear"), isPresented: $confirmClearDemo) {
-                Button(L10n.t("common.cancel"), role: .cancel) {}
-                Button(L10n.t("common.delete"), role: .destructive) {
-                    store.clearDemoData()
-                }
-            }
         }
     }
 
-    private var appearanceSection: some View {
+    private var quickSection: some View {
         Section {
-            Picker(L10n.t("settings.theme"), selection: $store.theme) {
-                ForEach(ThemeChoice.allCases) { choice in
-                    Text(choice.label).tag(choice)
+            Toggle(L10n.t("settings.notifications"), isOn: Binding(
+                get: { store.state.settings.notifications.enabled },
+                set: { value in
+                    store.setNotifications(
+                        enabled: value,
+                        lessonLead: store.state.settings.notifications.lessonLead,
+                        testReminderHour: store.state.settings.notifications.testReminderHour
+                    )
+                    ReminderScheduler.reschedule(state: store.state)
                 }
-            }
-            Picker(L10n.t("settings.language"), selection: $store.language) {
-                ForEach(AppLanguage.allCases) { language in
-                    Text(language.label).tag(language)
-                }
-            }
-            LabeledContent(L10n.t("settings.glass"), value: glassLabel)
-            Text(L10n.t("settings.glassText"))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        } header: {
-            Text(L10n.t("settings.appearance"))
-        } footer: {
-            Text(L10n.t("settings.languageText"))
-        }
-    }
-
-    private var glassLabel: String {
-        if #available(iOS 26.0, *) {
-            return L10n.t("common.done")
-        }
-        return L10n.t("settings.theme.system")
-    }
-
-    private var regionSection: some View {
-        let country = HolidayCatalog.country(store.state.settings.country)
-        return Section {
-            Picker(L10n.t("settings.country"), selection: Binding(
-                get: { country.id },
-                set: { store.setCountry($0) }
-            )) {
-                ForEach(HolidayCatalog.countries) { item in
-                    Text(item.label).tag(item.id)
-                }
-            }
-            Picker(L10n.t("settings.regionField"), selection: Binding(
-                get: { store.state.settings.region },
-                set: { store.setRegion($0) }
-            )) {
-                Text(L10n.t("common.all")).tag("")
-                ForEach(country.regions) { region in
-                    Text(region.label).tag(region.id)
-                }
-            }
-            Button {
-                store.reloadHolidays()
-                store.message = L10n.t("settings.saved")
-            } label: {
-                Label(L10n.t("settings.reload"), systemImage: "arrow.clockwise")
-            }
-            Text(L10n.t("settings.holidaysText"))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        } header: {
-            Text(L10n.t("settings.region"))
-        } footer: {
-            Text(holidayCountLabel)
-        }
-    }
-
-    private var holidayCountLabel: String {
-        let count = store.state.holidays.count
-        return "\(count) \(L10n.plural("unit.day", count))"
-    }
-
-    private var schoolYearSection: some View {
-        Section {
-            DatePicker(
-                L10n.t("settings.schoolYearEnd"),
-                selection: Binding(
-                    get: {
-                        Day(iso: store.state.settings.schoolYearEnd)?.date ?? Date()
-                    },
-                    set: { store.setSchoolYearEnd(Day(date: $0)) }
-                ),
-                displayedComponents: .date
-            )
-            Picker(L10n.t("settings.semester"), selection: Binding(
-                get: { store.state.settings.semester },
-                set: { store.setSemester($0) }
-            )) {
-                Text(L10n.t("period.semester1")).tag(1)
-                Text(L10n.t("period.semester2")).tag(2)
-            }
-        } header: {
-            Text(L10n.t("settings.schoolYear"))
-        } footer: {
-            Text(SchoolPeriods.label(settings: store.state.settings))
-        }
-    }
-
-    private var attendanceSection: some View {
-        Section {
-            Toggle(L10n.t("settings.attendanceToggle"), isOn: Binding(
+            ))
+            Toggle(L10n.t("settings.attendance"), isOn: Binding(
                 get: { store.state.settings.attendance.enabled },
                 set: { store.setAttendanceEnabled($0) }
             ))
-            if store.state.settings.attendance.enabled {
-                Picker(L10n.t("settings.attendanceScope"), selection: Binding(
-                    get: { store.state.settings.attendance.scope },
-                    set: { store.setAttendanceScope($0) }
-                )) {
-                    Text(L10n.t("period.semester1")).tag(AttendanceScope.semester)
-                    Text(L10n.t("settings.schoolYear")).tag(AttendanceScope.schoolYear)
-                }
-            }
         } header: {
-            Text(L10n.t("settings.attendance"))
+            Text(L10n.t("settings.quickSwitches"))
+        } footer: {
+            Text(L10n.t("settings.overviewText"))
         }
     }
 
-    private var dataSection: some View {
+    private var navigationSection: some View {
         Section {
-            Button {
-                showExporter = true
+            NavigationLink {
+                AppearanceSettingsView()
             } label: {
-                Label(L10n.t("settings.export"), systemImage: "square.and.arrow.up")
+                Label(L10n.t("settings.appearance"), systemImage: "paintpalette")
             }
-            Button {
-                showImporter = true
+            NavigationLink {
+                SyncSettingsView(sync: store.sync)
             } label: {
-                Label(L10n.t("settings.import"), systemImage: "square.and.arrow.down")
+                Label(L10n.t("settings.sync"), systemImage: "arrow.triangle.2.circlepath")
             }
-            if store.demoPresent {
-                Button(role: .destructive) {
-                    confirmClearDemo = true
-                } label: {
-                    Label(L10n.t("settings.demoClear"), systemImage: "trash")
-                }
-            } else {
-                Button {
-                    store.fillDemoData()
-                } label: {
-                    Label(L10n.t("settings.demoFill"), systemImage: "wand.and.stars")
-                }
-            }
-            Button {
-                store.onboardingDone = false
+            NavigationLink {
+                DefaultScheduleSettingsView()
             } label: {
-                Label(L10n.t("settings.onboarding"), systemImage: "sparkles")
+                Label(L10n.t("settings.defaultSchedule"), systemImage: "clock")
+            }
+            NavigationLink {
+                HolidaySettingsView()
+            } label: {
+                Label(L10n.t("settings.holidaysTitle"), systemImage: "sun.max")
+            }
+            NavigationLink {
+                AttendanceSettingsView()
+            } label: {
+                Label(L10n.t("settings.attendance"), systemImage: "checkmark.circle")
+            }
+            NavigationLink {
+                NotificationSettingsView()
+            } label: {
+                Label(L10n.t("settings.notifications"), systemImage: "bell")
+            }
+            NavigationLink {
+                SchoolYearSettingsView()
+            } label: {
+                Label(L10n.t("settings.schoolYear"), systemImage: "calendar")
             }
         } header: {
-            Text(L10n.t("settings.data"))
+            Text(L10n.t("settings.title"))
+        } footer: {
+            Text(SchoolPeriods.label(settings: store.state.settings))
         }
     }
 
@@ -208,24 +99,6 @@ struct SettingsView: View {
                 .foregroundStyle(.secondary)
         } header: {
             Text(L10n.t("settings.about"))
-        }
-    }
-
-    private func importBackup(_ result: Result<URL, Error>) {
-        switch result {
-        case let .success(url):
-            let accessed = url.startAccessingSecurityScopedResource()
-            defer {
-                if accessed { url.stopAccessingSecurityScopedResource() }
-            }
-            guard let data = try? Data(contentsOf: url),
-                  let text = String(data: data, encoding: .utf8) else {
-                store.message = L10n.t("settings.importFailed")
-                return
-            }
-            store.message = store.importBackup(text) ? L10n.t("settings.importDone") : L10n.t("settings.importFailed")
-        case .failure:
-            store.message = L10n.t("settings.importFailed")
         }
     }
 }

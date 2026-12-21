@@ -1,5 +1,7 @@
 package cz.skolnicek.app.ui.screens
 
+import cz.skolnicek.app.ui.pluralExams
+import cz.skolnicek.app.ui.pluralHomework
 import cz.skolnicek.app.R
 
 import androidx.activity.compose.BackHandler
@@ -49,7 +51,6 @@ import cz.skolnicek.app.ui.components.SectionTitle
 import cz.skolnicek.app.ui.dialogs.ExamDialog
 import cz.skolnicek.app.ui.dialogs.GradeDialog
 import cz.skolnicek.app.ui.dialogs.HomeworkDialog
-import cz.skolnicek.app.util.Czech
 
 /**
  * Klíče v jednom `LazyColumn` musí být unikátní napříč písemkami i úkoly. Bez prefixu
@@ -106,7 +107,7 @@ fun ExamsScreen(ui: UiState, viewModel: MainViewModel) {
             item {
                 SectionTitle(
                     title = stringResource(R.string.ceka_te),
-                    trailing = if (active.isEmpty()) null else "${active.size} ${Czech.exams(active.size)}",
+                    trailing = if (active.isEmpty()) null else "${active.size} ${pluralExams(active.size)}",
                 )
             }
             if (active.isEmpty()) {
@@ -151,7 +152,7 @@ fun ExamsScreen(ui: UiState, viewModel: MainViewModel) {
             item {
                 SectionTitle(
                     title = stringResource(R.string.domaci_ukoly),
-                    trailing = if (activeHomework.isEmpty()) null else "${activeHomework.size} ${Czech.homework(activeHomework.size)}",
+                    trailing = if (activeHomework.isEmpty()) null else "${activeHomework.size} ${pluralHomework(activeHomework.size)}",
                 )
             }
             if (activeHomework.isEmpty()) {
@@ -184,7 +185,7 @@ fun ExamsScreen(ui: UiState, viewModel: MainViewModel) {
                 item {
                     SectionTitle(
                         title = stringResource(R.string.splnene_ukoly),
-                        trailing = "${doneHomework.size} ${Czech.homework(doneHomework.size)}",
+                        trailing = "${doneHomework.size} ${pluralHomework(doneHomework.size)}",
                     )
                 }
                 items(doneHomework, key = { ExamListKeys.doneHomework(it.id) }) { item ->
@@ -207,7 +208,7 @@ fun ExamsScreen(ui: UiState, viewModel: MainViewModel) {
             item {
                 SectionTitle(
                     title = stringResource(R.string.dokoncene_pisemky),
-                    trailing = if (done.isEmpty()) null else "${done.size} ${Czech.exams(done.size)}",
+                    trailing = if (done.isEmpty()) null else "${done.size} ${pluralExams(done.size)}",
                 )
             }
             if (done.isEmpty()) {

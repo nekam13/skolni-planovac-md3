@@ -25,6 +25,7 @@
     <string name="brzky_1_s">Early %1$s</string>
     <string name="casy_jednotlivych_hodin_vcetne_nulte_pouziji_se">Times of individual lessons including the zero period. They are used as defaults when editing the schedule.</string>
     <string name="ceka_te">Waiting for you</string>
+    <string name="celkem">Total</string>
     <string name="celkovy_vazeny_prumer">Overall weighted average</string>
     <string name="cely_den_pritomen">Present all day</string>
     <string name="cervena">Red</string>
@@ -32,6 +33,7 @@
     <string name="co_je_potreba_udelat">What needs to be done?</string>
     <string name="dalsi_tyden">Next week</string>
     <string name="data_jsou_synchronizovana">Data is synchronised.</string>
+    <string name="data_nejsou_dostupna">No data available</string>
     <string name="data_nejsou_platna">Data is not valid.</string>
     <string name="data_se_ulozi_offline_a_kazdy_den_muzes_rucne_up">Data is stored offline and you can adjust it manually every day.</string>
     <string name="data_z_druheho_zarizeni_byla_nactena">Data from the other device has been loaded.</string>
@@ -61,6 +63,7 @@
     <string name="fialova">Violet</string>
     <string name="fotbal_zus_klavir_krouzek_robotiky">Football, music school – piano, robotics club…</string>
     <string name="graf_vyvoje_znamek">Grade development chart:</string>
+    <string name="h0_nulta_hodina">H0 (zero period)</string>
     <string name="hezke_dopoledne">Good morning</string>
     <string name="hezke_odpoledne">Good afternoon</string>
     <string name="hezky_vecer">Good evening</string>
@@ -115,6 +118,7 @@
     <string name="naplanovat">Schedule</string>
     <string name="naplanovat_absenci">Plan an absence</string>
     <string name="naplanovat_pisemku">Schedule a test</string>
+    <string name="naposledy">last synced</string>
     <string name="napriklad_ctvrtletni_prace">For example Quarterly paper</string>
     <string name="napriklad_pracovni_list_12">For example Worksheet 12</string>
     <string name="napriklad_ustni_zkouseni_projekt">For example oral exam, project…</string>
@@ -155,6 +159,7 @@
     <string name="opravdu_smazat_predmet_1_s_vcetne_2_s_znamek_3_s">Really delete subject %1$s including %2$s grades, %3$s tests,</string>
     <string name="oranzova">Orange</string>
     <string name="ostatni">Other</string>
+    <string name="otevri_skolnicek">Open Školníček to reload data.</string>
     <string name="parovaci_kod">Pairing code</string>
     <string name="parovaci_kod_je_pripraveny">Pairing code is ready</string>
     <string name="parovaci_kod_nesouhlasi_s_vybranym_souborem">The pairing code does not match the selected file.</string>
@@ -201,9 +206,14 @@
     <string name="prah_slouzi_jen_k_upozorneni_do_prumeru_znamek_a">The threshold is only used for warnings. Absence never affects the grade average.</string>
     <string name="praktikum_suplovani">Practical / substitution</string>
     <string name="prave_probiha">In progress</string>
+    <string name="prave_ted">just now</string>
     <string name="pravidelna_hodina">Regular lesson</string>
+    <string name="pred_dnem">1 day ago</string>
+    <string name="pred_dny">%1$d days ago</string>
+    <string name="pred_hodinami">%1$d h ago</string>
     <string name="pred_hodinou_min">Before the lesson (min)</string>
     <string name="pred_hodinou_respektuje_volno_suplovani_i_odpadl">The reminder respects days off, substitutions and cancelled lessons.</string>
+    <string name="pred_minutami">%1$d min ago</string>
     <string name="predchozi_tyden">Previous week</string>
     <string name="predmet">Subject</string>
     <string name="predmet_a_jeho_data_byla_smazana">Subject and its data were deleted.</string>
@@ -369,6 +379,54 @@
     <string name="ulozit_vychozi_rozvrh">Save the default schedule</string>
     <string name="ulozit_zmenu">Save change</string>
     <string name="ulozit_zmeny">Save changes</string>
+    <plurals name="unit_activities">
+        <item quantity="one">activity</item>
+        <item quantity="few">activities</item>
+        <item quantity="many">activities</item>
+        <item quantity="other">activities</item>
+    </plurals>
+    <plurals name="unit_days">
+        <item quantity="one">day</item>
+        <item quantity="few">days</item>
+        <item quantity="many">days</item>
+        <item quantity="other">days</item>
+    </plurals>
+    <plurals name="unit_exams">
+        <item quantity="one">test</item>
+        <item quantity="few">tests</item>
+        <item quantity="many">tests</item>
+        <item quantity="other">tests</item>
+    </plurals>
+    <plurals name="unit_grades">
+        <item quantity="one">grade</item>
+        <item quantity="few">grades</item>
+        <item quantity="many">grades</item>
+        <item quantity="other">grades</item>
+    </plurals>
+    <plurals name="unit_homework">
+        <item quantity="one">homework</item>
+        <item quantity="few">homework</item>
+        <item quantity="many">homework</item>
+        <item quantity="other">homework</item>
+    </plurals>
+    <plurals name="unit_lessons">
+        <item quantity="one">lesson</item>
+        <item quantity="few">lessons</item>
+        <item quantity="many">lessons</item>
+        <item quantity="other">lessons</item>
+    </plurals>
+    <plurals name="unit_records">
+        <item quantity="one">record</item>
+        <item quantity="few">records</item>
+        <item quantity="many">records</item>
+        <item quantity="other">records</item>
+    </plurals>
+    <plurals name="unit_subjects">
+        <item quantity="one">subject</item>
+        <item quantity="few">subjects</item>
+        <item quantity="many">subjects</item>
+        <item quantity="other">subjects</item>
+    </plurals>
     <string name="upozorneni">Notifications</string>
     <string name="upozorneni_jsou_povolena">Notifications are allowed.</string>
     <string name="upozorneni_planuje_system_takze_dorazi_i_kdyz_ap">Notifications are scheduled by the system, so they arrive even when the app is not open.</string>
@@ -392,13 +450,16 @@
     <string name="vazeny_prumer">weighted average</string>
     <string name="ve_spravci_souboru_otevri_slozku_syncup_uloz_do">In the file manager open the SyncUp folder, save the file skolnicek-sync.json into it and choose the same file on the second device.</string>
     <string name="verze_1_s_offline_first_data_zustavaji_v_zarizen">Version %1$s · offline-first, data stays on the device.</string>
+    <string name="vikend">Weekend</string>
     <string name="vikendovy_klid">Weekend break</string>
     <string name="vitej_ve_skolnicku">Welcome to Školníček</string>
     <string name="vitej_zpet_1_s">Welcome back · %1$s</string>
     <string name="vlevo_je_seznam_predmetu_klepnutim_otevres_znamk">The subject list is on the left. Tap a subject to open grades, the predictor and absence.</string>
     <string name="volitelne_kdyz_sledovani_zapnes_aplikace_bude_po">Optional. When you enable tracking, the app counts taught lessons, absences and late arrivals straight from the schedule.</string>
     <string name="volno_a_prazdniny">Days off and holidays</string>
+    <string name="volno_kratce">day off</string>
     <string name="volno_odstraneno">Day off removed.</string>
+    <string name="volno_prefix">%1$s: %2$s, day off.</string>
     <string name="volno_pridano_do_kalendare">Day off added to the calendar.</string>
     <string name="volny_prostor_na_nove_vyzvy">Free space for new challenges.</string>
     <string name="vratit_vychozi_stav">Restore default state</string>
@@ -460,6 +521,7 @@
     <string name="zapnuto_pocita_se_z_rozvrhu">On · calculated from the schedule</string>
     <string name="zapnuto_pripominky_hodin_a_pisemek">On · lesson and test reminders</string>
     <string name="zatim_nemas_zadane_zadne_volno">You have no days off yet.</string>
+    <string name="zatim_nikdy">not yet</string>
     <string name="zatim_zadna_znamka">No grade yet</string>
     <string name="zatim_zadne_navrhy_napis_hodnotu_rucne">No suggestions yet – type the value manually.</string>
     <string name="zatim_zadne_zaznamy_po_skonceni_hodiny_ji_muzes">No records yet. After the lesson ends you can mark it right in the schedule.</string>

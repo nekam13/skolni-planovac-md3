@@ -1,5 +1,7 @@
 package cz.skolnicek.app.ui.screens
 
+import cz.skolnicek.app.ui.pluralSubjects
+import cz.skolnicek.app.ui.pluralGrades
 import cz.skolnicek.app.R
 
 import androidx.activity.compose.BackHandler
@@ -95,7 +97,6 @@ import cz.skolnicek.app.ui.dialogs.AttendanceRecordDialog
 import cz.skolnicek.app.ui.dialogs.GradeDialog
 import cz.skolnicek.app.ui.dialogs.PlannedAbsenceDialog
 import cz.skolnicek.app.ui.dialogs.SubjectDialog
-import cz.skolnicek.app.util.Czech
 import java.time.LocalDate
 import java.util.UUID
 
@@ -426,7 +427,7 @@ private fun SubjectsOverview(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SectionTitle(
                         title = stringResource(R.string.predmety),
-                        trailing = "${state.subjects.size} ${Czech.subjects(state.subjects.size)}",
+                        trailing = "${state.subjects.size} ${pluralSubjects(state.subjects.size)}",
                     )
                     if (state.subjects.size > 1) {
                         Row(
@@ -520,7 +521,7 @@ private fun OverallAverageCard(
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.celkovy_vazeny_prumer), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "$gradeCount ${Czech.grades(gradeCount)} · $subjectCount ${Czech.subjects(subjectCount)}",
+                    "$gradeCount ${pluralGrades(gradeCount)} · $subjectCount ${pluralSubjects(subjectCount)}",
                     style = MaterialTheme.typography.bodySmall.tabular(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -609,7 +610,7 @@ private fun GradeTrendCard(
                 )
                 Text(
                     if (filterSubjectId == null) {
-                        "Celkem · $gradeCount ${Czech.grades(gradeCount)} · ${Grades.formatAverage(overall)}"
+                        "Celkem · $gradeCount ${pluralGrades(gradeCount)} · ${Grades.formatAverage(overall)}"
                     } else {
                         "${state.subjectName(filterSubjectId)} · ${Grades.formatAverage(filteredAverage)}"
                     },
@@ -796,7 +797,7 @@ private fun SubjectSummaryCard(
                 Column(Modifier.weight(1f)) {
                     Text(subject.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text(
-                        "${grades.size} ${Czech.grades(grades.size)}" +
+                        "${grades.size} ${pluralGrades(grades.size)}" +
                             (report?.value?.let { stringResource(R.string.vysvedceni_1_s, it) } ?: ""),
                         style = MaterialTheme.typography.labelSmall.tabular(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

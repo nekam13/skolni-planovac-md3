@@ -35,7 +35,7 @@ internal object WidgetRefresher {
 
     suspend fun day(context: Context, date: LocalDate): DayWidgetContent? = try {
         withTimeoutOrNull(TIMEOUT_MS) {
-            WidgetContentBuilder.daySafe(WidgetRepository.state(context), date)
+            WidgetContentBuilder.daySafe(WidgetRepository.state(context), date, context)
         }
     } catch (cancelled: CancellationException) {
         throw cancelled
@@ -45,7 +45,7 @@ internal object WidgetRefresher {
 
     suspend fun compact(context: Context, now: LocalDateTime): CompactWidgetContent? = try {
         withTimeoutOrNull(TIMEOUT_MS) {
-            WidgetContentBuilder.compactSafe(WidgetRepository.state(context), now)
+            WidgetContentBuilder.compactSafe(WidgetRepository.state(context), now, context)
         }
     } catch (cancelled: CancellationException) {
         throw cancelled
@@ -79,8 +79,8 @@ object WidgetUpdater {
             val state = WidgetRepository.state(context)
             WidgetSnapshot.write(
                 context,
-                WidgetContentBuilder.daySafe(state, now.toLocalDate()),
-                WidgetContentBuilder.compactSafe(state, now),
+                WidgetContentBuilder.daySafe(state, now.toLocalDate(), context),
+                WidgetContentBuilder.compactSafe(state, now, context),
             )
         } catch (cancelled: CancellationException) {
             throw cancelled

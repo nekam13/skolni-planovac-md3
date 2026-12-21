@@ -181,10 +181,12 @@ struct AttendanceSettings: Codable, Hashable {
     var thresholdPercent: Int = 25
 }
 
-struct Bell: Codable, Hashable {
+struct Bell: Codable, Hashable, Identifiable {
     var slot: Int
     var start: String
     var end: String
+
+    var id: Int { slot }
 }
 
 struct NotificationSettings: Codable, Hashable {

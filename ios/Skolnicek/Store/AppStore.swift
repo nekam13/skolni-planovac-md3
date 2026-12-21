@@ -76,6 +76,9 @@ final class AppStore: ObservableObject {
     }
     @Published var message: String?
 
+    /// Synchronizace přes soubor JSON; obrazovka nastavení ji pozoruje přímo.
+    let sync = SyncManager()
+
     private let defaults = UserDefaults.standard
     private var fileURL: URL { Self.storeURL }
 
@@ -110,6 +113,12 @@ final class AppStore: ObservableObject {
         self.state = initialState
         applyTimeZone()
         if loaded == nil { save() }
+        sync.attach(
+            localText: { [weak self] in self?.exportBackup() ?? "" },
+            localUpdatedAt: { [weak self] in self?.state.updatedAt ?? "" },
+            applyRemote: { [weak self] text in self?.importBackup(text) ?? false }
+        )
+        ReminderScheduler.reschedule(state: state)
     }
 
     // ------------------------------------------------------------------ perzistence
@@ -124,6 +133,7 @@ final class AppStore: ObservableObject {
             let encoder = BackupCodec.encoder(pretty: true)
             let data = try encoder.encode(state)
             try data.write(to: fileURL, options: .atomic)
+            sync.schedulePush()
         } catch {
             message = L10n.t("settings.importFailed")
         }
@@ -484,6 +494,149 @@ final class AppStore: ObservableObject {
         case .invalid:
             return false
         }
+    }
+
+    // ------------------------------------------------------------------ výchozí rozvrh a zvonění
+
+    func bell(slot: Int) -> Bell? {
+        state.settings.bells.first { $0.slot == slot }
+    }
+
+    /// Časy zvonění se ukládají jako `HH:mm`; neplatný zápis se ignoruje.
+    func saveBell(slot: Int, start: String, end: String) {
+        guard slot > 0, Day.isClock(start), Day.isClock(end) else { return }
+        persist { state in
+            if let index = state.settings.bells.firstIndex(where: { $0.slot == slot }) {
+                state.settings.bells[index].start = start
+                state.settings.bells[index].end = end
+            } else {
+                state.settings.bells.append(Bell(slot: slot, start: start, end: end))
+            }
+            state.settings.bells.sort { $0.slot < $1.slot }
+        }
+    }
+
+    func removeBell(slot: Int) {
+        persist { state in state.settings.bells.removeAll { $0.slot == slot } }
+    }
+
+    func addLesson(
+        weekday: Int,
+        slot: Int,
+        subjectId: String,
+        teacher: String,
+        room: String,
+        start: String,
+        end: String
+    ) {
+        guard !subjectId.isEmpty, Day.isClock(start), Day.isClock(end) else { return }
+        persist { state in
+            state.schedule.append(
+                Lesson(
+                    id: UUID().uuidString,
+                    weekday: min(max(weekday, 1), 7),
+                    slot: max(slot, 0),
+                    subjectId: subjectId,
+                    teacher: teacher.trimmingCharacters(in: .whitespacesAndNewlines),
+                    room: room.trimmingCharacters(in: .whitespacesAndNewlines),
+                    start: start,
+                    end: end
+                )
+            )
+        }
+    }
+
+    func updateLesson(
+        _ lesson: Lesson,
+        weekday: Int,
+        slot: Int,
+        subjectId: String,
+        teacher: String,
+        room: String,
+        start: String,
+        end: String
+    ) {
+        guard !subjectId.isEmpty, Day.isClock(start), Day.isClock(end) else { return }
+        persist { state in
+            guard let index = state.schedule.firstIndex(where: { $0.id == lesson.id }) else { return }
+            state.schedule[index].weekday = min(max(weekday, 1), 7)
+            state.schedule[index].slot = max(slot, 0)
+            state.schedule[index].subjectId = subjectId
+            state.schedule[index].teacher = teacher.trimmingCharacters(in: .whitespacesAndNewlines)
+            state.schedule[index].room = room.trimmingCharacters(in: .whitespacesAndNewlines)
+            state.schedule[index].start = start
+            state.schedule[index].end = end
+        }
+    }
+
+    func deleteLesson(_ lesson: Lesson) {
+        persist { state in state.schedule.removeAll { $0.id == lesson.id } }
+    }
+
+    func lessons(weekday: Int) -> [Lesson] {
+        state.schedule
+            .filter { $0.weekday == weekday }
+            .sorted { ($0.slot, $0.start) < ($1.slot, $1.start) }
+    }
+
+    // ------------------------------------------------------------------ prázdniny
+
+    /// Ruční volno má prázdný `source`, takže ho obnovení kalendáře nesmaže.
+    func addHoliday(name: String, from: Day, to: Day) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, from <= to else { return }
+        persist { state in
+            state.holidays.removeAll {
+                $0.source.isEmpty && $0.name == trimmed && $0.from == from.iso && $0.to == to.iso
+            }
+            state.holidays.append(Holiday(name: trimmed, from: from.iso, to: to.iso))
+            state.holidays.sort { $0.from < $1.from }
+        }
+    }
+
+    func deleteHoliday(_ holiday: Holiday) {
+        persist { state in state.holidays.removeAll { $0.id == holiday.id } }
+    }
+
+    func setSpringTurnus(_ turnus: Int) {
+        persist { state in state.settings.springTurnus = min(max(turnus, 0), 6) }
+        reloadHolidays()
+    }
+
+    // ------------------------------------------------------------------ absence a oznámení
+
+    func setAttendanceThreshold(_ percent: Int) {
+        persist { state in state.settings.attendance.thresholdPercent = min(max(percent, 0), 100) }
+    }
+
+    func setNotifications(enabled: Bool, lessonLead: Int, testReminderHour: Int) {
+        persist { state in
+            state.settings.notifications.enabled = enabled
+            state.settings.notifications.lessonLead = min(max(lessonLead, 0), 60)
+            state.settings.notifications.testReminderHour = min(max(testReminderHour, 0), 23)
+        }
+    }
+
+    // ------------------------------------------------------------------ školní rok
+
+    /// Archivuje známky a písemky tím, že je nechá v původním pololetí a posune školní rok.
+    func startNextSchoolYear(keepSubjects: Bool) {
+        persist { state in
+            let end = Day(iso: state.settings.schoolYearEnd) ?? SchoolPeriods.schoolYearEnd(today: .today)
+            let next = SchoolPeriods.nextSchoolYearEnd(end: end)
+            state.settings.schoolYearEnd = next.iso
+            state.settings.schoolYear = SchoolPeriods.schoolYearFor(end: next)
+            state.settings.semesterBreak = SchoolPeriods.semesterBreakFor(end: next).iso
+            state.settings.semester = 1
+            if !keepSubjects {
+                let archivedSubjects = Set(state.grades.map(\.subjectId)).union(state.exams.map(\.subjectId))
+                let scheduled = Set(state.schedule.map(\.subjectId))
+                state.subjects.removeAll { subject in
+                    !archivedSubjects.contains(subject.id) && !scheduled.contains(subject.id)
+                }
+            }
+        }
+        reloadHolidays()
     }
 
     // ------------------------------------------------------------------ odvozené hodnoty

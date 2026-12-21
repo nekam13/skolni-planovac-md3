@@ -1,6 +1,7 @@
 package cz.skolnicek.app
 
 import android.Manifest
+import android.content.Context
 import android.graphics.Color as AndroidColor
 import android.os.Build
 import android.os.Bundle
@@ -16,9 +17,10 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.luminance
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import cz.skolnicek.app.data.prefs.LanguagePreference
 import cz.skolnicek.app.notify.Notifications
 import cz.skolnicek.app.ui.AppRoot
-import cz.skolnicek.app.ui.LocalizedContent
+import cz.skolnicek.app.util.AppLocale
 import cz.skolnicek.app.ui.MainViewModel
 import cz.skolnicek.app.ui.theme.SkolnicekTheme
 
@@ -26,6 +28,11 @@ class MainActivity : ComponentActivity() {
 
     private val viewModel: MainViewModel by viewModels()
     private lateinit var permissionLauncher: ActivityResultLauncher<String>
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LanguagePreference.wrap(newBase))
+        AppLocale.apply(newBase)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,9 +69,7 @@ class MainActivity : ComponentActivity() {
                         },
                     )
                 }
-                LocalizedContent(language = ui.settings.language) {
-                    AppRoot(viewModel)
-                }
+                AppRoot(viewModel)
             }
         }
     }

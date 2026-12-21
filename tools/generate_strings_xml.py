@@ -18,6 +18,21 @@ EXTRA_CS = os.path.join(ROOT, "tools/strings_cs.json")
 
 
 PLACEHOLDER = re.compile(r"%(?!\d+\$[sd])")
+# Hodnota svisle oddělená na tři tvary (jednotné, 2–4, ostatní) se generuje jako <plurals>.
+PLURAL_KEY = re.compile(r"^unit_")
+
+
+def plural_items(value):
+    forms = [part.strip() for part in value.split("|")]
+    if len(forms) != 3:
+        raise SystemExit(f"Plurál musí mít tři tvary (1|2-4|ostatní): {value}")
+    one, few, many = forms
+    return [
+        ("one", one),
+        ("few", few),
+        ("many", many),
+        ("other", many),
+    ]
 
 
 def escape(value):
@@ -31,6 +46,14 @@ def load_extra():
         return {}
     with open(EXTRA_CS, encoding="utf-8") as handle:
         return json.load(handle)
+
+
+def plural_block(key, value):
+    lines = [f'    <plurals name="{key}">']
+    for quantity, text in plural_items(value):
+        lines.append(f'        <item quantity="{quantity}">{escape(text)}</item>')
+    lines.append("    </plurals>")
+    return "\n".join(lines)
 
 
 def main():
@@ -53,6 +76,14 @@ def main():
     en_lines = []
     missing = []
     for key, value in entries.items():
+        if PLURAL_KEY.match(key) and "|" in value:
+            cs_lines.append(plural_block(key, value))
+            translated = translations.get(key)
+            if translated and "|" in translated:
+                en_lines.append(plural_block(key, translated))
+            else:
+                missing.append(key)
+            continue
         cs_lines.append(f'    <string name="{key}">{escape(value)}</string>')
         translated = translations.get(key)
         if translated:

@@ -4,7 +4,7 @@ import android.content.Context
 import cz.skolnicek.app.R
 import cz.skolnicek.app.data.model.AppState
 import cz.skolnicek.app.data.model.ScheduleEngine
-import cz.skolnicek.app.util.Czech
+import cz.skolnicek.app.util.Plurals
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -35,11 +35,11 @@ object ScheduleGreeting {
                 context.getString(R.string.t_1_s_dnes_nemas_zadne_hodiny, greeting)
             }
         }
-        val parts = mutableListOf("$lessons ${Czech.lessons(lessons)}")
+        val parts = mutableListOf("$lessons ${Plurals.lessons(context, lessons)}")
         val exams = examsOn(state, today)
         val homework = homeworkOn(state, today)
-        if (exams > 0) parts += "$exams ${Czech.exams(exams)}"
-        if (homework > 0) parts += "$homework ${Czech.homework(homework)}"
+        if (exams > 0) parts += "$exams ${Plurals.exams(context, exams)}"
+        if (homework > 0) parts += "$homework ${Plurals.homework(context, homework)}"
         return context.getString(R.string.t_1_s_dnes_te_ceka_2_s, greeting, join(parts))
     }
 
@@ -54,11 +54,11 @@ object ScheduleGreeting {
                 context.getString(R.string.t_1_s_zitra_nemas_zadne_hodiny, greeting)
             }
         }
-        val parts = mutableListOf("$lessons ${Czech.lessons(lessons)}")
+        val parts = mutableListOf("$lessons ${Plurals.lessons(context, lessons)}")
         val exams = examsOn(state, tomorrow)
         val homework = homeworkOn(state, tomorrow)
-        if (exams > 0) parts += "$exams ${Czech.exams(exams)}"
-        if (homework > 0) parts += "$homework ${Czech.homework(homework)}"
+        if (exams > 0) parts += "$exams ${Plurals.exams(context, exams)}"
+        if (homework > 0) parts += "$homework ${Plurals.homework(context, homework)}"
         return context.getString(R.string.t_1_s_zitra_te_ceka_2_s, greeting, join(parts))
     }
 
@@ -66,16 +66,16 @@ object ScheduleGreeting {
         val day = ScheduleEngine.scheduleForDate(state, date)
         val prefix = context.getString(R.string.prehled_na_1_s, ScheduleEngine.accusativeDay(date.dayOfWeek.value)) +
             ScheduleEngine.formattedDateDayMonth(date)
-        day.holiday?.let { return "$prefix: ${it.name}, volno." }
+        day.holiday?.let { return context.getString(R.string.volno_prefix, prefix, it.name) }
         val lessons = day.lessons.count { !it.dropped }
         if (lessons == 0) {
             return if (ScheduleEngine.isWeekend(date)) context.getString(R.string.t_1_s_vikend, prefix) else context.getString(R.string.t_1_s_zadne_hodiny, prefix)
         }
-        val parts = mutableListOf("$lessons ${Czech.lessons(lessons)}")
+        val parts = mutableListOf("$lessons ${Plurals.lessons(context, lessons)}")
         val exams = examsOn(state, date)
         val homework = homeworkOn(state, date)
-        if (exams > 0) parts += "$exams ${Czech.exams(exams)}"
-        if (homework > 0) parts += "$homework ${Czech.homework(homework)}"
+        if (exams > 0) parts += "$exams ${Plurals.exams(context, exams)}"
+        if (homework > 0) parts += "$homework ${Plurals.homework(context, homework)}"
         return "$prefix: ${join(parts)}."
     }
 
