@@ -11,6 +11,7 @@ import cz.skolnicek.app.notify.SyncWorker
 import cz.skolnicek.app.data.model.AppState
 import cz.skolnicek.app.data.model.BackupCodec
 import cz.skolnicek.app.data.prefs.UserPrefs
+import cz.skolnicek.app.util.BoundedText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -317,15 +318,13 @@ class SyncManager(
     private data class RemoteFile(val text: String, val modified: Long)
 
     private suspend fun readRemote(uri: Uri): RemoteFile = withContext(Dispatchers.IO) {
-        val text = context.contentResolver.openInputStream(uri)?.use {
-            it.readBytes().toString(Charsets.UTF_8)
-        } ?: ""
+        val text = context.contentResolver.openInputStream(uri)?.use { BoundedText.read(it) } ?: ""
         val modified = DocumentFile.fromSingleUri(context, uri)?.lastModified() ?: 0L
         RemoteFile(text, modified)
     }
 
     private suspend fun readRemoteText(uri: Uri): String = withContext(Dispatchers.IO) {
-        context.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: ""
+        context.contentResolver.openInputStream(uri)?.use { BoundedText.read(it) } ?: ""
     }
 
     private suspend fun writeRemoteText(uri: Uri, text: String) = withContext(Dispatchers.IO) {

@@ -2,6 +2,9 @@
 
 package cz.skolnicek.app.ui.components
 
+import cz.skolnicek.app.R
+
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -344,6 +347,7 @@ fun <T> DropdownField(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val selectedLabel = options.firstOrNull { it.first == selected }?.second.orEmpty()
+    val noneLabel = stringResource(R.string.nic_nevybrano)
     ExposedDropdownMenuBox(
         expanded = expanded,
         onExpandedChange = { expanded = it },
@@ -360,7 +364,7 @@ fun <T> DropdownField(
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                 .semantics {
                     contentDescription = label
-                    stateDescription = selectedLabel.ifBlank { "Nic nevybráno" }
+                    stateDescription = selectedLabel.ifBlank { noneLabel }
                     role = Role.DropdownList
                 }
                 .fillMaxWidth(),
@@ -419,7 +423,7 @@ fun DateField(
                     show = false
                 }) { Text("OK") }
             },
-            dismissButton = { TextButton(onClick = { show = false }) { Text("Zrušit") } },
+            dismissButton = { TextButton(onClick = { show = false }) { Text(stringResource(R.string.zrusit)) } },
         ) {
             DatePicker(state = state)
         }
@@ -461,7 +465,7 @@ fun TimeField(
                     show = false
                 }) { Text("OK") }
             },
-            dismissButton = { TextButton(onClick = { show = false }) { Text("Zrušit") } },
+            dismissButton = { TextButton(onClick = { show = false }) { Text(stringResource(R.string.zrusit)) } },
         )
     }
 }
@@ -494,7 +498,7 @@ fun ConfirmDialog(
                 if (extraLabel != null && onExtra != null) {
                     TextButton(onClick = onExtra) { Text(extraLabel) }
                 }
-                TextButton(onClick = onDismiss) { Text("Zrušit") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.zrusit)) }
             }
         },
     )
@@ -520,7 +524,7 @@ fun SmartSuggestionField(
             leadingIcon = leadingIcon?.let { { Icon(it, contentDescription = null) } },
             trailingIcon = {
                 androidx.compose.material3.IconButton(onClick = { expanded = true }) {
-                    Icon(Icons.Rounded.ArrowDropDown, contentDescription = "Zobrazit návrhy")
+                    Icon(Icons.Rounded.ArrowDropDown, contentDescription = stringResource(R.string.zobrazit_navrhy))
                 }
             },
             modifier = Modifier.fillMaxWidth(),
@@ -528,7 +532,7 @@ fun SmartSuggestionField(
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             if (suggestions.preferred.isNotEmpty()) {
                 DropdownMenuItem(
-                    text = { Text("U tohoto předmětu", style = MaterialTheme.typography.labelSmall) },
+                    text = { Text(stringResource(R.string.u_tohoto_predmetu), style = MaterialTheme.typography.labelSmall) },
                     onClick = {},
                     enabled = false,
                 )
@@ -546,7 +550,7 @@ fun SmartSuggestionField(
             if (suggestions.others.isNotEmpty()) {
                 if (suggestions.preferred.isNotEmpty()) HorizontalDivider()
                 DropdownMenuItem(
-                    text = { Text("Ostatní", style = MaterialTheme.typography.labelSmall) },
+                    text = { Text(stringResource(R.string.ostatni), style = MaterialTheme.typography.labelSmall) },
                     onClick = {},
                     enabled = false,
                 )
@@ -562,7 +566,7 @@ fun SmartSuggestionField(
             }
             if (suggestions.isEmpty) {
                 DropdownMenuItem(
-                    text = { Text("Zatím žádné návrhy – napiš hodnotu ručně.") },
+                    text = { Text(stringResource(R.string.zatim_zadne_navrhy_napis_hodnotu_rucne)) },
                     onClick = {},
                     enabled = false,
                 )

@@ -1,5 +1,7 @@
 package cz.skolnicek.app.ui
 
+import android.content.Context
+import cz.skolnicek.app.R
 import cz.skolnicek.app.data.model.AppState
 import cz.skolnicek.app.data.model.ScheduleEngine
 import cz.skolnicek.app.util.Czech
@@ -9,23 +11,28 @@ import java.time.LocalDateTime
 /** Přirozená uvítací věta podle denní doby a skutečného obsahu dne. */
 object ScheduleGreeting {
 
-    fun message(state: AppState, date: LocalDate, now: LocalDateTime = LocalDateTime.now()): String {
-        return if (date != now.toLocalDate()) overview(state, date) else todayMessage(state, now)
+    fun message(
+        context: Context,
+        state: AppState,
+        date: LocalDate,
+        now: LocalDateTime = LocalDateTime.now(),
+    ): String {
+        return if (date != now.toLocalDate()) overview(context, state, date) else todayMessage(context, state, now)
     }
 
-    private fun todayMessage(state: AppState, now: LocalDateTime): String {
+    private fun todayMessage(context: Context, state: AppState, now: LocalDateTime): String {
         val today = now.toLocalDate()
-        val greeting = greeting(now.hour)
-        if (now.hour >= 12) return tomorrowMessage(state, today.plusDays(1), greeting)
+        val greeting = greeting(context, now.hour)
+        if (now.hour >= 12) return tomorrowMessage(context, state, today.plusDays(1), greeting)
 
         val day = ScheduleEngine.scheduleForDate(state, today)
-        day.holiday?.let { return "$greeting! Dnes je ${it.name}, tak si odpočiň." }
+        day.holiday?.let { return context.getString(R.string.t_1_s_dnes_je_2_s_tak_si_odpocin, greeting, it.name) }
         val lessons = day.lessons.count { !it.dropped }
         if (lessons == 0) {
             return if (ScheduleEngine.isWeekend(today)) {
-                "$greeting! Dnes je víkend, žádné hodiny."
+                context.getString(R.string.t_1_s_dnes_je_vikend_zadne_hodiny, greeting)
             } else {
-                "$greeting! Dnes nemáš žádné hodiny."
+                context.getString(R.string.t_1_s_dnes_nemas_zadne_hodiny, greeting)
             }
         }
         val parts = mutableListOf("$lessons ${Czech.lessons(lessons)}")
@@ -33,18 +40,18 @@ object ScheduleGreeting {
         val homework = homeworkOn(state, today)
         if (exams > 0) parts += "$exams ${Czech.exams(exams)}"
         if (homework > 0) parts += "$homework ${Czech.homework(homework)}"
-        return "$greeting! Dnes tě čeká ${join(parts)}."
+        return context.getString(R.string.t_1_s_dnes_te_ceka_2_s, greeting, join(parts))
     }
 
-    private fun tomorrowMessage(state: AppState, tomorrow: LocalDate, greeting: String): String {
+    private fun tomorrowMessage(context: Context, state: AppState, tomorrow: LocalDate, greeting: String): String {
         val day = ScheduleEngine.scheduleForDate(state, tomorrow)
-        day.holiday?.let { return "$greeting! Zítra je ${it.name}, tak si odpočiň." }
+        day.holiday?.let { return context.getString(R.string.t_1_s_zitra_je_2_s_tak_si_odpocin, greeting, it.name) }
         val lessons = day.lessons.count { !it.dropped }
         if (lessons == 0) {
             return if (ScheduleEngine.isWeekend(tomorrow)) {
-                "$greeting! Zítra je víkend, žádné hodiny."
+                context.getString(R.string.t_1_s_zitra_je_vikend_zadne_hodiny, greeting)
             } else {
-                "$greeting! Zítra nemáš žádné hodiny."
+                context.getString(R.string.t_1_s_zitra_nemas_zadne_hodiny, greeting)
             }
         }
         val parts = mutableListOf("$lessons ${Czech.lessons(lessons)}")
@@ -52,17 +59,17 @@ object ScheduleGreeting {
         val homework = homeworkOn(state, tomorrow)
         if (exams > 0) parts += "$exams ${Czech.exams(exams)}"
         if (homework > 0) parts += "$homework ${Czech.homework(homework)}"
-        return "$greeting! Zítra tě čeká ${join(parts)}."
+        return context.getString(R.string.t_1_s_zitra_te_ceka_2_s, greeting, join(parts))
     }
 
-    private fun overview(state: AppState, date: LocalDate): String {
+    private fun overview(context: Context, state: AppState, date: LocalDate): String {
         val day = ScheduleEngine.scheduleForDate(state, date)
-        val prefix = "Přehled na ${ScheduleEngine.accusativeDay(date.dayOfWeek.value)} " +
+        val prefix = context.getString(R.string.prehled_na_1_s, ScheduleEngine.accusativeDay(date.dayOfWeek.value)) +
             ScheduleEngine.formattedDateDayMonth(date)
         day.holiday?.let { return "$prefix: ${it.name}, volno." }
         val lessons = day.lessons.count { !it.dropped }
         if (lessons == 0) {
-            return if (ScheduleEngine.isWeekend(date)) "$prefix: víkend." else "$prefix: žádné hodiny."
+            return if (ScheduleEngine.isWeekend(date)) context.getString(R.string.t_1_s_vikend, prefix) else context.getString(R.string.t_1_s_zadne_hodiny, prefix)
         }
         val parts = mutableListOf("$lessons ${Czech.lessons(lessons)}")
         val exams = examsOn(state, date)
@@ -78,11 +85,11 @@ object ScheduleGreeting {
     private fun homeworkOn(state: AppState, date: LocalDate): Int =
         state.currentHomework.count { it.date == date.toString() && !it.done }
 
-    private fun greeting(hour: Int): String = when (hour) {
-        in 5..8 -> "Dobré ráno"
-        in 9..11 -> "Hezké dopoledne"
-        in 12..17 -> "Hezké odpoledne"
-        else -> "Hezký večer"
+    private fun greeting(context: Context, hour: Int): String = when (hour) {
+        in 5..8 -> context.getString(R.string.dobre_rano)
+        in 9..11 -> context.getString(R.string.hezke_dopoledne)
+        in 12..17 -> context.getString(R.string.hezke_odpoledne)
+        else -> context.getString(R.string.hezky_vecer)
     }
 
     private fun join(parts: List<String>): String = when (parts.size) {

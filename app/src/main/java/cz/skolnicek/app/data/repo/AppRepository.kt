@@ -32,6 +32,7 @@ import cz.skolnicek.app.data.model.DemoData
 import cz.skolnicek.app.data.model.Exam
 import cz.skolnicek.app.data.model.Grade
 import cz.skolnicek.app.data.model.Holiday
+import cz.skolnicek.app.data.model.HolidayCatalog
 import cz.skolnicek.app.data.model.Homework
 import cz.skolnicek.app.data.model.Lesson
 import cz.skolnicek.app.data.model.LessonChange
@@ -518,22 +519,39 @@ class AppRepository(private val db: AppDatabase) {
      * Načte státní svátky a školní prázdniny pro zvolený kraj a školní rok.
      * Ručně zadané volno zůstává, dřívější data z kalendáře se nahradí.
      */
-    suspend fun applyCzechCalendar(
-        regionId: String,
+    suspend fun applyHolidayCalendar(
+        countryId: String? = null,
+        regionId: String? = null,
         turnus: Int? = null,
         schoolYearEnd: String? = null,
     ): AppState? = update { state ->
         val end = schoolYearEnd ?: state.settings.schoolYearEnd
-        val selectedTurnus = CzechCalendar.validTurnus(turnus) ?: CzechCalendar.defaultTurnus(regionId)
-        val generated = CzechCalendar.holidaysForSchoolYear(end, regionId, selectedTurnus)
-        val manual = state.holidays.filter { it.source != CzechCalendar.SOURCE }
+        val country = HolidayCatalog.country(countryId ?: state.settings.country)
+        val region = regionId ?: state.settings.region
+        val selectedTurnus = when (country.id) {
+            "CZ" -> CzechCalendar.validTurnus(turnus) ?: CzechCalendar.defaultTurnus(region)
+            else -> turnus ?: state.settings.springTurnus
+        }
+        val generated = HolidayCatalog.holidaysForSchoolYear(end, country.id, region, selectedTurnus)
+        val manual = state.holidays.filter { it.source != HolidayCatalog.SOURCE }
         state.copy(
-            settings = state.settings.copy(region = regionId, springTurnus = selectedTurnus),
+            settings = state.settings.copy(
+                country = country.id,
+                region = region,
+                springTurnus = selectedTurnus,
+            ),
             holidays = (manual + generated)
                 .distinctBy { "${it.name}|${it.from}|${it.to}" }
                 .sortedWith(compareBy({ it.from }, { it.to }, { it.name })),
         )
     }
+
+    /** Zpětně kompatibilní varianta pro český kalendář. */
+    suspend fun applyCzechCalendar(
+        regionId: String,
+        turnus: Int? = null,
+        schoolYearEnd: String? = null,
+    ): AppState? = applyHolidayCalendar("CZ", regionId, turnus, schoolYearEnd)
 
     suspend fun deleteHoliday(holiday: Holiday) = update { state ->
         val index = state.holidays.indexOfFirst { it == holiday }
@@ -960,6 +978,7 @@ class AppRepository(private val db: AppDatabase) {
                         .getOrDefault(cz.skolnicek.app.data.model.AttendanceScope.SEMESTER),
                     thresholdPercent = meta.attendanceThreshold.coerceIn(0, 100),
                 ),
+                country = meta.country,
                 region = meta.region,
                 springTurnus = meta.springTurnus,
             ),
@@ -1127,6 +1146,7 @@ class AppRepository(private val db: AppDatabase) {
                     attendanceEnabled = state.settings.attendance.enabled,
                     attendanceScope = state.settings.attendance.scope.name,
                     attendanceThreshold = state.settings.attendance.thresholdPercent,
+                    country = state.settings.country,
                     region = state.settings.region,
                     springTurnus = state.settings.springTurnus,
                     updatedAt = state.updatedAt,

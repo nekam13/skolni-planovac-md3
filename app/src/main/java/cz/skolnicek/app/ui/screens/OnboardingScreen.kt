@@ -2,10 +2,13 @@
 
 package cz.skolnicek.app.ui.screens
 
+import cz.skolnicek.app.R
+
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -130,21 +133,21 @@ fun OnboardingScreen(ui: UiState, viewModel: MainViewModel) {
                 Column(Modifier.fillMaxSize()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "Školníček",
+                            stringResource(R.string.skolnicek),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
                         Spacer(Modifier.weight(1f))
                         TextButton(onClick = { finish() }) {
-                            Text("Přeskočit")
+                            Text(stringResource(R.string.preskocit))
                         }
                     }
                     StepDots(step)
                     Text(
                         text = when (step) {
                             0 -> "Krok 1 ze 3 · Vzhled"
-                            1 -> "Krok 2 ze 3 · Zvonění, rozvrh a oblast"
-                            else -> "Krok 3 ze 3 · Sledování absence"
+                            1 -> stringResource(R.string.krok_2_ze_3_zvoneni_rozvrh_a_oblast)
+                            else -> stringResource(R.string.krok_3_ze_3_sledovani_absence)
                         },
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -190,7 +193,7 @@ fun OnboardingScreen(ui: UiState, viewModel: MainViewModel) {
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (step > 0) {
-                        TextButton(onClick = { step-- }) { Text("Zpět") }
+                        TextButton(onClick = { step-- }) { Text(stringResource(R.string.zpet)) }
                     }
                     Spacer(Modifier.weight(1f))
                     Button(
@@ -198,7 +201,7 @@ fun OnboardingScreen(ui: UiState, viewModel: MainViewModel) {
                             if (step < 2) step++ else finish()
                         },
                     ) {
-                        Text(if (step < 2) "Pokračovat" else "Hotovo")
+                        Text(if (step < 2) stringResource(R.string.pokracovat) else "Hotovo")
                     }
                 }
             }
@@ -208,9 +211,9 @@ fun OnboardingScreen(ui: UiState, viewModel: MainViewModel) {
     }
     if (resetOpen) {
         ConfirmDialog(
-            title = "Začít s čistým rozvrhem?",
-            text = "Odstraní se vzorová i všechna ostatní data. Zůstane jen prázdný rozvrh a výchozí zvonění.",
-            confirmLabel = "Začít čistě",
+            title = stringResource(R.string.zacit_s_cistym_rozvrhem),
+            text = stringResource(R.string.odstrani_se_vzorova_i_vsechna_ostatni_data_zusta),
+            confirmLabel = stringResource(R.string.zacit_ciste),
             destructive = true,
             onConfirm = {
                 viewModel.resetAll()
@@ -258,15 +261,16 @@ private fun StepDots(step: Int) {
     }
 }
 
+@Composable
 private fun summaryText(
     ui: UiState,
     enabled: Boolean,
     scope: AttendanceScope,
     threshold: String,
 ): String {
-    if (!enabled) return "Sledování absence zůstane vypnuté. Můžeš ho zapnout kdykoli v Nastavení."
+    if (!enabled) return stringResource(R.string.sledovani_absence_zustane_vypnute_muzes_ho_zapno)
     val value = threshold.toIntOrNull()?.coerceIn(0, 100) ?: ui.state.settings.attendance.thresholdPercent
-    return "${scope.label} · upozornění nad $value %. Vše se počítá z reálného rozvrhu."
+    return stringResource(R.string.t_1_s_upozorneni_nad_2_s_vse_se_pocita_z_realneho, scope.label, value)
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -310,9 +314,9 @@ private fun AppearanceStep(ui: UiState, viewModel: MainViewModel) {
                 )
             }
             Spacer(Modifier.height(16.dp))
-            Text("Vítej ve Školníčku", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.vitej_ve_skolnicku), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Text(
-                "Nejdřív si sladíme vzhled. Rozvrh, známky, písemky i docházka pak budou vypadat přesně podle tebe.",
+                stringResource(R.string.nejdriv_si_sladime_vzhled_rozvrh_znamky_pisemky),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(top = 6.dp),
@@ -322,7 +326,7 @@ private fun AppearanceStep(ui: UiState, viewModel: MainViewModel) {
     OnboardingCard {
         Text("Krok 1 · Vzhled", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         Text(
-            "Vyber světlý, tmavý nebo systémový režim. Na Androidu 12+ se barvy převezmou z tapety.",
+            stringResource(R.string.vyber_svetly_tmavy_nebo_systemovy_rezim_na_andro),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp),
@@ -342,7 +346,7 @@ private fun AppearanceStep(ui: UiState, viewModel: MainViewModel) {
                 onCheckedChange = { viewModel.setDynamicColor(it) },
                 enabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
             )
-            Text("  Dynamické barvy Material You", style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.dynamicke_barvy_material_you), style = MaterialTheme.typography.bodyMedium)
         }
         val manualAccents = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !ui.settings.dynamicColor
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -379,15 +383,15 @@ private fun SchoolStep(
     onReset: () -> Unit,
 ) {
     val settings = ui.state.settings
-    Text("Krok 2 · Zvonění, rozvrh a oblast", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+    Text(stringResource(R.string.krok_2_zvoneni_rozvrh_a_oblast), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
     Text(
-        "Nastav časy hodin včetně nulté H0, vyber vzorový rozvrh a urči kraj, ze kterého se načtou svátky a prázdniny.",
+        stringResource(R.string.nastav_casy_hodin_vcetne_nulte_h0_vyber_vzorovy),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 6.dp),
     )
     OnboardingCard {
-        Text("Zvonění", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.zvoneni), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         Text(
             SchoolPeriods.label(settings),
             style = MaterialTheme.typography.bodySmall,
@@ -401,13 +405,13 @@ private fun SchoolStep(
             )
         }
         Text(
-            "… a další hodiny. Každá hodina nebo praktikum může mít vlastní čas.",
+            stringResource(R.string.a_dalsi_hodiny_kazda_hodina_nebo_praktikum_muze),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp),
         )
         FilledTonalButton(onClick = onEditBells, modifier = Modifier.padding(top = 8.dp)) {
-            Text("Upravit školní rok a zvonění")
+            Text(stringResource(R.string.upravit_skolni_rok_a_zvoneni))
         }
         FilledTonalButton(
             onClick = { viewModel.requestNotificationPermission?.invoke() },
@@ -415,44 +419,44 @@ private fun SchoolStep(
         ) {
             Icon(Icons.Rounded.NotificationsActive, contentDescription = null)
             Spacer(Modifier.width(6.dp))
-            Text("Povolit upozornění")
+            Text(stringResource(R.string.povolit_upozorneni))
         }
     }
     OnboardingCard {
-        Text("Základní rozvrh", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.zakladni_rozvrh), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         Text(
-            "Můžeš začít se vzorovým rozvrhem, naimportovat JSON zálohu, nebo začít úplně čistě.",
+            stringResource(R.string.muzes_zacit_se_vzorovym_rozvrhem_naimportovat_js),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Button(onClick = { viewModel.seedDemo() }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
             Icon(Icons.Rounded.School, contentDescription = null)
             Spacer(Modifier.width(6.dp))
-            Text("Načíst vzorová data")
+            Text(stringResource(R.string.nacist_vzorova_data))
         }
         FilledTonalButton(onClick = onImport, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
             Icon(Icons.Rounded.Backup, contentDescription = null)
             Spacer(Modifier.width(6.dp))
-            Text("Importovat JSON zálohu")
+            Text(stringResource(R.string.importovat_json_zalohu))
         }
         OutlinedButton(onClick = onReset, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
             Icon(Icons.Rounded.DeleteOutline, contentDescription = null)
             Spacer(Modifier.width(6.dp))
-            Text("Začít s čistým rozvrhem")
+            Text(stringResource(R.string.zacit_s_cistym_rozvrhem_2))
         }
         if (ui.demoPresent) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
                 Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(6.dp))
-                Text("Vzorová data jsou připravená k prohlédnutí.", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.vzorova_data_jsou_pripravena_k_prohlednuti), style = MaterialTheme.typography.bodySmall)
             }
         }
     }
     OnboardingCard {
-        Text("Oblast v ČR", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.oblast_v_cr), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         Text(
-            "Vyber kraj. Aplikace předvyplní státní svátky a školní prázdniny včetně jarních prázdnin podle turnusu. " +
-                "Data se uloží offline a každý den můžeš ručně upravit.",
+            stringResource(R.string.vyber_kraj_aplikace_predvyplni_statni_svatky_a_s) +
+                stringResource(R.string.data_se_ulozi_offline_a_kazdy_den_muzes_rucne_up),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp),
@@ -470,7 +474,7 @@ private fun SchoolStep(
             val selectedTurnus = settings.springTurnus.takeIf { it in 1..6 }
                 ?: CzechCalendar.defaultTurnus(settings.region)
             Text(
-                "Turnus jarních prázdnin",
+                stringResource(R.string.turnus_jarnich_prazdnin),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp),
@@ -485,7 +489,7 @@ private fun SchoolStep(
                 }
             }
             Text(
-                "Načteno pro ${CzechCalendar.regionLabel(settings.region)}, turnus $selectedTurnus. Termíny můžeš kdykoli změnit v Nastavení.",
+                stringResource(R.string.nacteno_pro_1_s_turnus_2_s_terminy_muzes_kdykoli, CzechCalendar.regionLabel(settings.region).orEmpty(), selectedTurnus),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
@@ -504,9 +508,9 @@ private fun AttendanceStep(
     onThresholdChange: (String) -> Unit,
     summary: String,
 ) {
-    Text("Krok 3 · Sledování absence", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+    Text(stringResource(R.string.krok_3_sledovani_absence), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
     Text(
-        "Volitelné. Když sledování zapneš, aplikace bude počítat odučené hodiny, absence i pozdní příchody přímo z rozvrhu.",
+        stringResource(R.string.volitelne_kdyz_sledovani_zapnes_aplikace_bude_po),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 6.dp),
@@ -518,7 +522,7 @@ private fun AttendanceStep(
             Column(Modifier.weight(1f)) {
                 Text("Sledovat absenci", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "Vypnuté sledování nezmění rozvrh ani známky.",
+                    stringResource(R.string.vypnute_sledovani_nezmeni_rozvrh_ani_znamky),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -526,7 +530,7 @@ private fun AttendanceStep(
             Switch(checked = enabled, onCheckedChange = onEnabledChange)
         }
         if (enabled) {
-            Text("Období", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 8.dp))
+            Text(stringResource(R.string.obdobi), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 8.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 AttendanceScope.entries.forEach { option ->
                     FilterChip(
@@ -539,13 +543,13 @@ private fun AttendanceStep(
             OutlinedTextField(
                 value = threshold,
                 onValueChange = { onThresholdChange(it.filter(Char::isDigit).take(3)) },
-                label = { Text("Práh absence v %") },
+                label = { Text(stringResource(R.string.prah_absence_v)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             )
             Text(
-                "Práh slouží jen k upozornění. Do průměru známek absence nevstupuje.",
+                stringResource(R.string.prah_slouzi_jen_k_upozorneni_do_prumeru_znamek_a),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
@@ -559,9 +563,9 @@ private fun AttendanceStep(
         )
     }
     OnboardingCard {
-        Text("Připraveno", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.pripraveno), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         Text(
-            "Průvodce můžeš kdykoli spustit znovu v Nastavení → O aplikaci. Všechna data zůstávají v tomto zařízení.",
+            stringResource(R.string.pruvodce_muzes_kdykoli_spustit_znovu_v_nastaveni),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp),

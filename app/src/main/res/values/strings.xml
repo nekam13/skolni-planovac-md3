@@ -13,4 +13,6 @@
     <string name="widget_compact_description">Následující hodina nebo přehled dalšího školního dne.</string>
     <string name="widget_day_name">Školníček · denní rozvrh</string>
     <string name="widget_day_description">Rozvrh dne s časy, učiteli, učebnami, písemkami, úkoly a kroužky.</string>
+    <string name="widget_placeholder_title">Školníček</string>
+    <string name="widget_placeholder_text">Připravuji rozvrh…</string>
 </resources>

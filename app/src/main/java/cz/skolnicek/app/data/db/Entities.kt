@@ -155,6 +155,7 @@ data class MetaEntity(
     val attendanceEnabled: Boolean,
     val attendanceScope: String,
     val attendanceThreshold: Int,
+    val country: String,
     val region: String,
     val springTurnus: Int,
     val updatedAt: String?,

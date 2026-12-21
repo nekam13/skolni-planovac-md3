@@ -1,6 +1,9 @@
 package cz.skolnicek.app.ui.components
 
+import cz.skolnicek.app.R
+
 import android.graphics.Paint
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -40,7 +43,7 @@ fun GradeTrendChart(
     val primaryContainer = MaterialTheme.colorScheme.primaryContainer
     val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
     val outlineVariant = MaterialTheme.colorScheme.outlineVariant
-    val description = "Graf vývoje známek: " + buckets.joinToString(", ") { bucket ->
+    val description = stringResource(R.string.graf_vyvoje_znamek) + buckets.joinToString(", ") { bucket ->
         "${bucket.label} ${bucket.average?.let(Grades::formatAverage) ?: "bez známky"}"
     }
 
@@ -134,7 +137,7 @@ fun GradeTrendChart(
         }
         if (buckets.all { it.average == null }) {
             Text(
-                "V tomto období zatím nejsou známky. Graf se naplní, jakmile je zapíšeš.",
+                stringResource(R.string.v_tomto_obdobi_zatim_nejsou_znamky_graf_se_napln),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),

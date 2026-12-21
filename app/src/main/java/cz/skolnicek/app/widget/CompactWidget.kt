@@ -36,11 +36,21 @@ import java.time.LocalDateTime
 
 class CompactWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val content = WidgetContentBuilder.compactSafe(WidgetRepository.state(context), LocalDateTime.now())
+        val now = LocalDateTime.now()
+        val cached = WidgetSnapshot.compact(context)
         provideContent {
             GlanceTheme {
-                CompactBody(content)
+                CompactBody(cached ?: WidgetContentBuilder.compactFallback(now))
             }
+        }
+        val fresh = WidgetRefresher.compact(context, now)
+        if (fresh != null && fresh != cached) {
+            WidgetSnapshot.write(
+                context,
+                WidgetSnapshot.day(context) ?: WidgetContentBuilder.dayFallback(now.toLocalDate()),
+                fresh,
+            )
+            update(context, id)
         }
     }
 }

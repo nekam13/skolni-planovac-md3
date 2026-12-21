@@ -1,0 +1,169 @@
+import XCTest
+@testable import SkolnicekModel
+
+final class ModelTests: XCTestCase {
+
+    override func setUp() {
+        super.setUp()
+        Day.timeZone = TimeZone(identifier: "Europe/Prague")!
+        L10n.language = .cs
+    }
+
+    func testDayArithmetic() {
+        let monday = Day(year: 2026, month: 3, day: 2)
+        XCTAssertEqual(monday.weekday, 1)
+        XCTAssertEqual(monday.weekStart, monday)
+        XCTAssertEqual(monday.adding(days: 4).iso, "2026-03-06")
+        XCTAssertEqual(monday.adding(weeks: 1).iso, "2026-03-09")
+        XCTAssertEqual(monday.adding(days: 4).weekday, 5)
+        XCTAssertTrue(monday.adding(days: 5).isWeekend)
+        XCTAssertEqual(Day(iso: "2026-03-02"), monday)
+        XCTAssertNil(Day(iso: "2026-02-30"))
+    }
+
+    func testEasterSunday() {
+        XCTAssertEqual(Easter.sunday(year: 2026).iso, "2026-04-05")
+        XCTAssertEqual(Easter.sunday(year: 2025).iso, "2025-04-20")
+        XCTAssertEqual(Easter.sunday(year: 2024).iso, "2024-03-31")
+    }
+
+    func testCzechPublicHolidays() {
+        let holidays = CzechHolidays().publicHolidays(year: 2026).map { $0.from }
+        XCTAssertTrue(holidays.contains("2026-01-01"))
+        XCTAssertTrue(holidays.contains("2026-04-03"))
+        XCTAssertTrue(holidays.contains("2026-04-06"))
+        XCTAssertTrue(holidays.contains("2026-05-01"))
+        XCTAssertTrue(holidays.contains("2026-05-08"))
+        XCTAssertTrue(holidays.contains("2026-07-05"))
+        XCTAssertTrue(holidays.contains("2026-07-06"))
+        XCTAssertTrue(holidays.contains("2026-09-28"))
+        XCTAssertTrue(holidays.contains("2026-10-28"))
+        XCTAssertTrue(holidays.contains("2026-11-17"))
+        XCTAssertTrue(holidays.contains("2026-12-24"))
+        XCTAssertTrue(holidays.contains("2026-12-25"))
+        XCTAssertTrue(holidays.contains("2026-12-26"))
+        XCTAssertEqual(holidays.count, 13)
+    }
+
+    func testCzechSpringBreakFollowsTurnus() {
+        let turnusOne = CzechHolidays.springBreak(year: 2026, turnus: 1)
+        XCTAssertEqual(turnusOne.from.weekday, 1)
+        XCTAssertEqual(turnusOne.to, turnusOne.from.adding(days: 6))
+        let turnusThree = CzechHolidays.springBreak(year: 2026, turnus: 3)
+        XCTAssertEqual(turnusThree.from, turnusOne.from.adding(weeks: 2))
+    }
+
+    func testSchoolYearNormalization() {
+        var settings = AppSettings()
+        settings.schoolYearEnd = ""
+        let normalized = SchoolPeriods.normalize(settings: settings, today: Day(year: 2026, month: 3, day: 2))
+        XCTAssertEqual(normalized.schoolYearEnd, "2026-06-30")
+        XCTAssertEqual(normalized.schoolYear, "2025/2026")
+        XCTAssertEqual(normalized.semester, 1)
+        XCTAssertEqual(SchoolPeriods.periodId(settings: normalized), "2025/2026-1")
+        XCTAssertEqual(SchoolPeriods.semesterFor(end: Day(iso: normalized.schoolYearEnd)!, today: Day(year: 2026, month: 3, day: 2)), 2)
+    }
+
+    func testGradeAverage() {
+        XCTAssertEqual(Grades.gradeNumber("2-"), 2.5)
+        let grades = [
+            Grade(subjectId: "a", value: "1", weight: 2),
+            Grade(subjectId: "a", value: "2-", weight: 1),
+            Grade(subjectId: "a", value: "5", weight: 5, star: true),
+        ]
+        XCTAssertEqual(Grades.weightedAverage(grades), 1.5)
+        XCTAssertNil(Grades.weightedAverage([Grade(subjectId: "a", value: "1", weight: 1, star: true)]))
+    }
+
+    func testDoubleLessonGroupsOnlyMatchingLessons() {
+        let state = DemoData.create(week: Day(year: 2026, month: 3, day: 2))
+        let wednesday = Day(year: 2026, month: 3, day: 4)
+        let groups = ScheduleEngine.groupLessons(ScheduleEngine.lessonsForDate(state, day: wednesday))
+        let double = groups.first { $0.combined }
+        XCTAssertNotNil(double)
+        XCTAssertEqual(double?.lesson.subjectId, "demo-mat")
+        XCTAssertEqual(double?.secondSlot, 2)
+    }
+
+    func testHolidayBlocksLessons() {
+        var state = DemoData.create(week: Day(year: 2026, month: 3, day: 2))
+        state.holidays = [Holiday(name: "Podzimní prázdniny", from: "2026-03-02", to: "2026-03-02")]
+        let schedule = ScheduleEngine.scheduleForDate(state, day: Day(year: 2026, month: 3, day: 2))
+        XCTAssertEqual(schedule.holiday?.name, "Podzimní prázdniny")
+        XCTAssertTrue(schedule.lessons.isEmpty)
+    }
+
+    func testAttendanceCountsOnlyPastLessons() {
+        var state = DemoData.create(week: Day(year: 2026, month: 3, day: 2))
+        let monday = Day(year: 2026, month: 3, day: 2)
+        state.attendance = [
+            AttendanceRecord(
+                id: "a1",
+                date: monday.iso,
+                subjectId: "demo-mat",
+                lessonId: nil,
+                slot: 1,
+                status: .absent,
+                schoolYear: state.settings.schoolYear
+            )
+        ]
+        let summary = AttendanceEngine.summary(state, subjectId: "demo-mat", scope: .semester, today: monday)
+        XCTAssertEqual(summary.missed, 1)
+        XCTAssertGreaterThan(summary.totalLessons, 1)
+        XCTAssertEqual(summary.percent, 100 / Double(summary.totalLessons), accuracy: 0.001)
+
+        let noRecords = AttendanceEngine.summary(state, subjectId: "demo-mat", scope: .semester, today: monday.adding(days: -30))
+        XCTAssertEqual(noRecords.missed, 0)
+    }
+
+    func testBackupRoundTrip() throws {
+        let state = DemoData.create(week: Day(year: 2026, month: 3, day: 2))
+        let text = BackupCodec.encode(state)
+        let decoded = try BackupCodec.decode(text)
+        XCTAssertEqual(decoded.subjects.count, state.subjects.count)
+        XCTAssertEqual(decoded.schedule.count, state.schedule.count)
+        guard case .valid = BackupCodec.validate(text) else {
+            return XCTFail("Záloha musí projít validací.")
+        }
+    }
+
+    func testInvalidBackupIsRejected() {
+        guard case .invalid = BackupCodec.validate("{not json") else {
+            return XCTFail("Neplatný JSON musí být odmítnut.")
+        }
+    }
+
+    func testUnknownCountryFallsBackToCzechia() {
+        XCTAssertEqual(HolidayCatalog.country("XX").id, "CZ")
+        let holidays = HolidayCatalog.holidays(
+            schoolYearEnd: Day(year: 2026, month: 6, day: 30),
+            countryId: "XX",
+            regionId: nil
+        )
+        XCTAssertTrue(holidays.contains { $0.name == "Den vzniku samostatného československého státu" })
+    }
+
+    func testOtherCountriesHaveHolidays() {
+        let end = Day(year: 2026, month: 6, day: 30)
+        for id in ["SK", "PL", "DE", "AT", "US", "UK"] {
+            let holidays = HolidayCatalog.holidays(schoolYearEnd: end, countryId: id, regionId: nil)
+            XCTAssertGreaterThan(holidays.count, 5, "Země \(id) musí mít svátky")
+        }
+    }
+
+    func testDemoDataClearKeepsUserData() {
+        var state = DemoData.create(week: Day(year: 2026, month: 3, day: 2))
+        state.subjects.append(Subject(id: "user-1", name: "Volitelný seminář", abbr: "VS"))
+        let cleared = DemoData.clear(state)
+        XCTAssertEqual(cleared.subjects.map { $0.id }, ["user-1"])
+        XCTAssertTrue(cleared.grades.isEmpty)
+    }
+
+    func testMissingKeyFallsBackToCzech() {
+        L10n.language = .en
+        XCTAssertEqual(L10n.t("tab.schedule"), "Timetable")
+        XCTAssertEqual(L10n.t("unit.percent"), "%")
+        XCTAssertEqual(L10n.t("neexistuje"), "neexistuje")
+        L10n.language = .cs
+    }
+}

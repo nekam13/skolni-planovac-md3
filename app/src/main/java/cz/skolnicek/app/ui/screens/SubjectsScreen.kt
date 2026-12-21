@@ -1,6 +1,9 @@
 package cz.skolnicek.app.ui.screens
 
+import cz.skolnicek.app.R
+
 import androidx.activity.compose.BackHandler
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
@@ -65,6 +68,8 @@ import cz.skolnicek.app.data.model.Grades
 import cz.skolnicek.app.data.model.ReportGrade
 import cz.skolnicek.app.data.model.SchoolPeriods
 import cz.skolnicek.app.data.model.Subject
+import cz.skolnicek.app.data.model.SubjectSort
+import cz.skolnicek.app.data.model.SubjectSorting
 import cz.skolnicek.app.data.model.TrendBucket
 import cz.skolnicek.app.data.model.TrendPeriod
 import cz.skolnicek.app.ui.MainViewModel
@@ -182,6 +187,8 @@ fun SubjectsScreen(ui: UiState, viewModel: MainViewModel, wide: Boolean = false)
                 SubjectsOverview(
                     state = state,
                     selectedId = selectedId,
+                    sort = ui.settings.subjectSort,
+                    onSortChange = viewModel::setSubjectSort,
                     onSelect = { selectedId = it },
                     onAddSubject = {
                         subjectBeingEdited = null
@@ -216,6 +223,8 @@ fun SubjectsScreen(ui: UiState, viewModel: MainViewModel, wide: Boolean = false)
         SubjectsOverview(
             state = state,
             selectedId = selectedId,
+            sort = ui.settings.subjectSort,
+            onSortChange = viewModel::setSubjectSort,
             onSelect = { selectedId = it },
             onAddSubject = {
                 subjectBeingEdited = null
@@ -305,7 +314,7 @@ fun SubjectsScreen(ui: UiState, viewModel: MainViewModel, wide: Boolean = false)
 
     deleteGrade?.let { grade ->
         ConfirmDialog(
-            title = "Smazat známku?",
+            title = stringResource(R.string.smazat_znamku),
             text = "Známka ${grade.value}${if (grade.star) "*" else ""} bude odstraněna. Můžeš ji hned vrátit tlačítkem Zpět.",
             confirmLabel = "Smazat",
             destructive = true,
@@ -323,10 +332,10 @@ fun SubjectsScreen(ui: UiState, viewModel: MainViewModel, wide: Boolean = false)
         val homework = state.homework.count { it.subjectId == subject.id }
         val attendance = state.attendance.count { it.subjectId == subject.id }
         ConfirmDialog(
-            title = "Smazat předmět?",
-            text = "Opravdu smazat předmět ${subject.name} včetně $grades známek, $exams písemek, " +
-                "$homework domácích úkolů a $attendance záznamů docházky?",
-            confirmLabel = "Smazat předmět",
+            title = stringResource(R.string.smazat_predmet_2),
+            text = stringResource(R.string.opravdu_smazat_predmet_1_s_vcetne_2_s_znamek_3_s, subject.name, grades, exams) +
+                stringResource(R.string.t_1_s_domacich_ukolu_a_2_s_zaznamu_dochazky, homework, attendance),
+            confirmLabel = stringResource(R.string.smazat_predmet),
             destructive = true,
             onConfirm = {
                 viewModel.deleteSubject(subject)
@@ -338,11 +347,20 @@ fun SubjectsScreen(ui: UiState, viewModel: MainViewModel, wide: Boolean = false)
     }
 }
 
+@Composable
+private fun subjectSortLabel(sort: SubjectSort): String = when (sort) {
+    SubjectSort.NAME -> stringResource(R.string.nazev)
+    SubjectSort.AVERAGE -> stringResource(R.string.prumer)
+    SubjectSort.ABSENCE -> stringResource(R.string.absence)
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SubjectsOverview(
     state: AppState,
     selectedId: String?,
+    sort: SubjectSort,
+    onSortChange: (SubjectSort) -> Unit,
     onSelect: (String) -> Unit,
     onAddSubject: () -> Unit,
     onAddGrade: (String?) -> Unit,
@@ -360,6 +378,9 @@ private fun SubjectsOverview(
         GradeAnalytics.trend(filteredGrades, period, LocalDate.now(), null)
     }
     val filteredAverage = remember(filteredGrades) { Grades.weightedAverage(filteredGrades) }
+    val sortedSubjects = remember(state.subjects, state.currentGrades, state.currentAttendance, sort) {
+        SubjectSorting.sort(state, sort)
+    }
     val attendanceSummary = remember(state.currentAttendance, state.settings.attendance, state.schedule) {
         if (state.settings.attendance.enabled) AttendanceEngine.summary(state, null) else null
     }
@@ -374,9 +395,9 @@ private fun SubjectsOverview(
         ) {
             item {
                 PageHeader(
-                    title = "Předměty",
+                    title = stringResource(R.string.predmety),
                     eyebrow = SchoolPeriods.label(state.settings),
-                    subtitle = "Průměry, vývoj a absence na jednom místě.",
+                    subtitle = stringResource(R.string.prumery_vyvoj_a_absence_na_jednom_miste),
                     compact = true,
                 )
             }
@@ -402,25 +423,41 @@ private fun SubjectsOverview(
                 )
             }
             item {
-                SectionTitle(
-                    title = "Předměty",
-                    trailing = "${state.subjects.size} ${Czech.subjects(state.subjects.size)}",
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SectionTitle(
+                        title = stringResource(R.string.predmety),
+                        trailing = "${state.subjects.size} ${Czech.subjects(state.subjects.size)}",
+                    )
+                    if (state.subjects.size > 1) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.testTag("subjects-sort"),
+                        ) {
+                            SubjectSort.entries.forEach { option ->
+                                FilterChip(
+                                    selected = option == sort,
+                                    onClick = { onSortChange(option) },
+                                    label = { Text(subjectSortLabel(option)) },
+                                )
+                            }
+                        }
+                    }
+                }
             }
             if (state.subjects.isEmpty()) {
                 item {
                     SectionCard {
                         EmptyState(
                             icon = Icons.AutoMirrored.Rounded.MenuBook,
-                            title = "Přidej první předmět",
-                            text = "Ke každému předmětu můžeš psát známky s váhou 1 až 10 a sledovat průměr.",
-                            actionLabel = "Přidat předmět",
+                            title = stringResource(R.string.pridej_prvni_predmet),
+                            text = stringResource(R.string.ke_kazdemu_predmetu_muzes_psat_znamky_s_vahou_1),
+                            actionLabel = stringResource(R.string.pridat_predmet),
                             onAction = onAddSubject,
                         )
                     }
                 }
             } else {
-                items(state.subjects, key = { it.id }) { subject ->
+                items(sortedSubjects, key = { it.id }) { subject ->
                     SubjectSummaryCard(
                         state = state,
                         subject = subject,
@@ -439,17 +476,17 @@ private fun SubjectsOverview(
         ExpandableFabMenu(
             expanded = fabExpanded,
             onExpandedChange = { fabExpanded = it },
-            contentDescription = "Přidat známku nebo absenci",
+            contentDescription = stringResource(R.string.pridat_znamku_nebo_absenci),
             actions = listOf(
                 FabMenuAction(
-                    label = "Přidat známku",
+                    label = stringResource(R.string.pridat_znamku),
                     icon = Icons.Rounded.Grade,
                     onClick = {
                         if (state.subjects.isEmpty()) onAddSubject() else onAddGrade(null)
                     },
                 ),
                 FabMenuAction(
-                    label = "Přidat absenci",
+                    label = stringResource(R.string.pridat_absenci),
                     icon = Icons.Rounded.EventBusy,
                     onClick = onAddAbsence,
                 ),
@@ -481,7 +518,7 @@ private fun OverallAverageCard(
                 )
             }
             Column(Modifier.weight(1f)) {
-                Text("Celkový vážený průměr", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.celkovy_vazeny_prumer), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(
                     "$gradeCount ${Czech.grades(gradeCount)} · $subjectCount ${Czech.subjects(subjectCount)}",
                     style = MaterialTheme.typography.bodySmall.tabular(),
@@ -566,7 +603,7 @@ private fun GradeTrendCard(
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    "Vývoj známek",
+                    stringResource(R.string.vyvoj_znamek),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -602,7 +639,7 @@ private fun GradeTrendCard(
             FilterChip(
                 selected = filterSubjectId == null,
                 onClick = { onFilterChange(null) },
-                label = { Text("Vše") },
+                label = { Text(stringResource(R.string.vse)) },
             )
             state.subjects.forEach { subject ->
                 FilterChip(
@@ -614,7 +651,7 @@ private fun GradeTrendCard(
         }
         if (gradeCount < 2) {
             Text(
-                "Pro graf vývoje potřebuješ alespoň dvě známky.",
+                stringResource(R.string.pro_graf_vyvoje_potrebujes_alespon_dve_znamky),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp),
@@ -640,12 +677,12 @@ private fun AttendanceOverviewCard(
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    "Přehled absence",
+                    stringResource(R.string.prehled_absence),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    "Odučené hodiny, absence a posledních 30 dní",
+                    stringResource(R.string.oducene_hodiny_absence_a_poslednich_30_dni),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -713,9 +750,9 @@ private fun AddSubjectCard(onClick: () -> Unit) {
                 seed = 31,
             )
             Column(Modifier.weight(1f)) {
-                Text("Přidat předmět", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.pridat_predmet), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "Nový předmět, známky a vážený průměr",
+                    stringResource(R.string.novy_predmet_znamky_a_vazeny_prumer),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -760,7 +797,7 @@ private fun SubjectSummaryCard(
                     Text(subject.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text(
                         "${grades.size} ${Czech.grades(grades.size)}" +
-                            (report?.value?.let { " · vysvědčení $it" } ?: ""),
+                            (report?.value?.let { stringResource(R.string.vysvedceni_1_s, it) } ?: ""),
                         style = MaterialTheme.typography.labelSmall.tabular(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -772,7 +809,7 @@ private fun SubjectSummaryCard(
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
-                        if (average == null) "bez průměru" else "vážený průměr",
+                        if (average == null) stringResource(R.string.bez_prumeru) else stringResource(R.string.vazeny_prumer),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

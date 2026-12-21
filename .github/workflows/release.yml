@@ -1,4 +1,4 @@
-name: Release APK
+name: Release
 
 on:
   push:
@@ -19,7 +19,75 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build-and-release:
+  meta:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      version_code: ${{ steps.version.outputs.version_code }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: version
+        env:
+          DISPATCH_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+
+          GRADLE_VERSION=$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)"/\1/p' app/build.gradle.kts)
+          GRADLE_CODE=$(sed -n 's/^[[:space:]]*versionCode = \([0-9][0-9]*\)/\1/p' app/build.gradle.kts)
+          IOS_VERSION=$(sed -n 's/^[[:space:]]*MARKETING_VERSION: "\([^"]*\)"/\1/p' ios/project.yml)
+          IOS_CODE=$(sed -n 's/^[[:space:]]*CURRENT_PROJECT_VERSION: "\([^"]*\)"/\1/p' ios/project.yml)
+          if [ -z "$GRADLE_VERSION" ] || [ -z "$GRADLE_CODE" ]; then
+            echo "::error::Nepodarilo se precist versionName/versionCode z app/build.gradle.kts."
+            exit 1
+          fi
+
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ -n "$DISPATCH_VERSION" ]; then
+              VERSION="${DISPATCH_VERSION#v}"
+            else
+              VERSION="$GRADLE_VERSION"
+            fi
+          else
+            VERSION="${GITHUB_REF_NAME#v}"
+          fi
+
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Neplatna verze '$VERSION'. Ocekavam napriklad 1.0.8."
+            exit 1
+          fi
+
+          if [ "$GRADLE_VERSION" != "$VERSION" ]; then
+            echo "::error::Verze '$VERSION' neodpovida versionName '$GRADLE_VERSION' v app/build.gradle.kts."
+            exit 1
+          fi
+
+          if [ "$IOS_VERSION" != "$VERSION" ]; then
+            echo "::error::Verze '$VERSION' neodpovida MARKETING_VERSION '$IOS_VERSION' v ios/project.yml."
+            exit 1
+          fi
+
+          if [ "$IOS_CODE" != "$GRADLE_CODE" ]; then
+            echo "::error::CURRENT_PROJECT_VERSION '$IOS_CODE' nesouhlasi s versionCode '$GRADLE_CODE'."
+            exit 1
+          fi
+
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="v$VERSION"
+          else
+            TAG="$GITHUB_REF_NAME"
+          fi
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "version_code=$GRADLE_CODE" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Verze: $VERSION ($GRADLE_CODE), tag: $TAG"
+
+  build-android:
+    needs: meta
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -48,51 +116,6 @@ jobs:
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager --install "platforms;android-37.1" "build-tools;36.0.0"
 
-      - name: Resolve version
-        id: version
-        env:
-          DISPATCH_VERSION: ${{ inputs.version }}
-        run: |
-          set -euo pipefail
-
-          GRADLE_VERSION=$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)"/\1/p' app/build.gradle.kts)
-          GRADLE_CODE=$(sed -n 's/^[[:space:]]*versionCode = \([0-9][0-9]*\)/\1/p' app/build.gradle.kts)
-          if [ -z "$GRADLE_VERSION" ] || [ -z "$GRADLE_CODE" ]; then
-            echo "::error::Nepodařilo se přečíst versionName/versionCode z app/build.gradle.kts."
-            exit 1
-          fi
-
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
-            if [ -n "$DISPATCH_VERSION" ]; then
-              VERSION="${DISPATCH_VERSION#v}"
-            else
-              VERSION="$GRADLE_VERSION"
-            fi
-          else
-            VERSION="${GITHUB_REF_NAME#v}"
-          fi
-
-          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
-            echo "::error::Neplatná verze '$VERSION'. Očekávám například 1.0.7."
-            exit 1
-          fi
-
-          if [ "$GRADLE_VERSION" != "$VERSION" ]; then
-            echo "::error::Verze '$VERSION' neodpovídá versionName '$GRADLE_VERSION' v app/build.gradle.kts."
-            exit 1
-          fi
-
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
-            TAG="v$VERSION"
-          else
-            TAG="$GITHUB_REF_NAME"
-          fi
-
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "version_code=$GRADLE_CODE" >> "$GITHUB_OUTPUT"
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "Verze: $VERSION ($GRADLE_CODE), tag: $TAG"
-
       - name: Decode signing keystore
         env:
           SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
@@ -105,7 +128,7 @@ jobs:
 
           for name in SIGNING_KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
             if [ -z "${!name:-}" ]; then
-              echo "::error::Chybí repository secret $name."
+              echo "::error::Chybi repository secret $name."
               exit 1
             fi
           done
@@ -131,7 +154,7 @@ jobs:
 
       - name: Rename APK
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ needs.meta.outputs.version }}
         run: |
           set -euo pipefail
           SOURCE_APK=app/build/outputs/apk/release/app-release.apk
@@ -140,8 +163,8 @@ jobs:
 
       - name: Verify APK signing and version
         env:
-          VERSION: ${{ steps.version.outputs.version }}
-          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+          VERSION: ${{ needs.meta.outputs.version }}
+          VERSION_CODE: ${{ needs.meta.outputs.version_code }}
         run: |
           set -euo pipefail
 
@@ -154,7 +177,7 @@ jobs:
           CERTS=$("$BUILD_TOOLS/apksigner" verify --print-certs "$APK")
           case "$CERTS" in
             *"CN=Android Debug"*)
-              echo "::error::APK je podepsané debug klíčem. Zkontroluj signing secrets."
+              echo "::error::APK je podepsane debug klicem. Zkontroluj signing secrets."
               exit 1
               ;;
           esac
@@ -164,7 +187,7 @@ jobs:
           case "$BADGING" in
             *"package: name='cz.skolnicek.app' versionCode='${VERSION_CODE}' versionName='${VERSION}'"*) ;;
             *)
-              echo "::error::Metadata APK nesouhlasí s verzí ${VERSION} (${VERSION_CODE})."
+              echo "::error::Metadata APK nesouhlasi s verzi ${VERSION} (${VERSION_CODE})."
               exit 1
               ;;
           esac
@@ -172,33 +195,144 @@ jobs:
           printf '%s\n' "$CERTS"
           sha256sum "$APK"
 
-      - name: Prepare release body
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-          TAG: ${{ steps.version.outputs.tag }}
-        run: |
-          set -euo pipefail
-          {
-            printf 'Toto vydání připravil AI agent (OpenHands) jménem správce repozitáře.\n\n'
-            if [ -f "RELEASE_NOTES_${VERSION}.md" ]; then
-              cat "RELEASE_NOTES_${VERSION}.md"
-            else
-              printf '# Školníček %s\n\nAPK sestavené z tagu %s.\n' "$VERSION" "$TAG"
-            fi
-          } > release-body.md
-
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ steps.version.outputs.tag }}
-          target_commitish: ${{ github.sha }}
-          name: Školníček ${{ steps.version.outputs.version }}
-          body_path: release-body.md
-          files: skolnicek-${{ steps.version.outputs.version }}.apk
-          fail_on_unmatched_files: true
-          make_latest: true
+          name: android-apk
+          path: skolnicek-${{ needs.meta.outputs.version }}.apk
+          if-no-files-found: error
 
       - name: Remove signing files
         if: always()
         run: |
-          rm -f skolnicek-release.keystore keystore.properties release-body.md
+          rm -f skolnicek-release.keystore keystore.properties
+
+  build-ios:
+    needs: meta
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select newest Xcode
+        run: |
+          set -euo pipefail
+          LATEST=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
+          sudo xcode-select -s "$LATEST"
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Run iOS model tests
+        working-directory: ios
+        run: swift test
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build iOS app
+        working-directory: ios
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project Skolnicek.xcodeproj \
+            -scheme Skolnicek \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            build
+
+      - name: Package unsigned IPA
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          APP=$(find ios/build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          test -n "$APP"
+          rm -rf Payload
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry "skolnicek-${VERSION}-ios.ipa" Payload
+          rm -rf Payload
+          ls -la "skolnicek-${VERSION}-ios.ipa"
+
+      - name: Verify IPA contents
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+          VERSION_CODE: ${{ needs.meta.outputs.version_code }}
+        run: |
+          set -euo pipefail
+          IPA="skolnicek-${VERSION}-ios.ipa"
+          unzip -l "$IPA" | sed -n '1,10p'
+          unzip -p "$IPA" "Payload/Skolnicek.app/Info.plist" > Info.plist
+          PLIST_BUDDY=/usr/libexec/PlistBuddy
+          test -x "$PLIST_BUDDY"
+          BUNDLE_ID=$("$PLIST_BUDDY" -c "Print :CFBundleIdentifier" Info.plist)
+          SHORT_VERSION=$("$PLIST_BUDDY" -c "Print :CFBundleShortVersionString" Info.plist)
+          BUILD_VERSION=$("$PLIST_BUDDY" -c "Print :CFBundleVersion" Info.plist)
+          echo "Bundle: $BUNDLE_ID $SHORT_VERSION ($BUILD_VERSION)"
+          test "$BUNDLE_ID" = "cz.skolnicek.app"
+          test "$SHORT_VERSION" = "$VERSION"
+          test "$BUILD_VERSION" = "$VERSION_CODE"
+          rm -f Info.plist
+          shasum -a 256 "$IPA"
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa
+          path: skolnicek-${{ needs.meta.outputs.version }}-ios.ipa
+          if-no-files-found: error
+
+  publish:
+    needs: [meta, build-android, build-ios]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Prepare release body
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+          TAG: ${{ needs.meta.outputs.tag }}
+        run: |
+          set -euo pipefail
+          {
+            printf 'Toto vydani pripravil AI agent (OpenHands) jmenem spravce repozitare.\n\n'
+            if [ -f "RELEASE_NOTES_${VERSION}.md" ]; then
+              cat "RELEASE_NOTES_${VERSION}.md"
+            else
+              printf '# Skolnicek %s\n\nSestaveno z tagu %s.\n' "$VERSION" "$TAG"
+            fi
+          } > release-body.md
+          ls -la dist
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.meta.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Školníček ${{ needs.meta.outputs.version }}
+          body_path: release-body.md
+          files: |
+            dist/skolnicek-${{ needs.meta.outputs.version }}.apk
+            dist/skolnicek-${{ needs.meta.outputs.version }}-ios.ipa
+          fail_on_unmatched_files: true
+          make_latest: true
+
+      - name: Remove helper files
+        if: always()
+        run: |
+          rm -f release-body.md

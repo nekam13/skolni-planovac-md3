@@ -2,6 +2,9 @@
 
 package cz.skolnicek.app.ui.dialogs
 
+import cz.skolnicek.app.R
+
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -123,12 +126,12 @@ fun LessonEditorSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                if (isNew) "Mimořádná hodina" else "Úprava hodiny · jen tento den",
+                if (isNew) stringResource(R.string.mimoradna_hodina) else stringResource(R.string.uprava_hodiny_jen_tento_den),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                "${ScheduleEngine.formattedDate(date)} · výchozí rozvrh zůstane beze změny.",
+                stringResource(R.string.t_1_s_vychozi_rozvrh_zustane_beze_zmeny, ScheduleEngine.formattedDate(date)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -141,13 +144,13 @@ fun LessonEditorSheet(
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             if (lesson.dropped) {
-                                Text("Odpadá", style = MaterialTheme.typography.labelMedium)
+                                Text(stringResource(R.string.odpada), style = MaterialTheme.typography.labelMedium)
                             } else if (lesson.note.isNotBlank()) {
-                                Text("Praktikum / suplování", style = MaterialTheme.typography.labelMedium)
+                                Text(stringResource(R.string.praktikum_suplovani), style = MaterialTheme.typography.labelMedium)
                             } else if (lesson.changed) {
-                                Text("Suplování", style = MaterialTheme.typography.labelMedium)
+                                Text(stringResource(R.string.suplovani), style = MaterialTheme.typography.labelMedium)
                             } else {
-                                Text("Pravidelná hodina", style = MaterialTheme.typography.labelMedium)
+                                Text(stringResource(R.string.pravidelna_hodina), style = MaterialTheme.typography.labelMedium)
                             }
                         }
                         Text(
@@ -163,13 +166,13 @@ fun LessonEditorSheet(
                 }
             }
             DropdownField(
-                label = "Předmět",
+                label = stringResource(R.string.predmet),
                 selected = subjectId,
                 options = subjects.map { it.id to "${it.name} (${it.abbr})" },
                 onSelect = { subjectId = it },
             )
             DropdownField(
-                label = "Hodina",
+                label = stringResource(R.string.hodina),
                 selected = slot,
                 options = (0..9).map { it to Czech.slotLabel(it) },
                 onSelect = { newSlot ->
@@ -181,19 +184,19 @@ fun LessonEditorSheet(
                 },
             )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TimeField("Začátek", start, { start = it }, Modifier.weight(1f))
+                TimeField(stringResource(R.string.zacatek), start, { start = it }, Modifier.weight(1f))
                 TimeField("Konec", end, { end = it }, Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 SmartSuggestionField(
-                    label = "Učitel",
+                    label = stringResource(R.string.ucitel),
                     value = teacher,
                     onValueChange = { teacher = it },
                     suggestions = teacherSuggestions,
                     modifier = Modifier.weight(1f),
                 )
                 SmartSuggestionField(
-                    label = "Místnost",
+                    label = stringResource(R.string.mistnost),
                     value = room,
                     onValueChange = { room = it },
                     suggestions = roomSuggestions,
@@ -203,19 +206,19 @@ fun LessonEditorSheet(
             OutlinedTextField(
                 value = note,
                 onValueChange = { note = it.take(200) },
-                label = { Text("Poznámka (např. praktikum)") },
+                label = { Text(stringResource(R.string.poznamka_napr_praktikum)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             if (!isNew) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Switch(checked = dropped, onCheckedChange = { dropped = it })
-                    Text("  Tato hodina odpadá", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.tato_hodina_odpada), style = MaterialTheme.typography.bodyMedium)
                 }
             }
             if (!valid) {
                 Text(
-                    "Zkontroluj čas – začátek musí být před koncem.",
+                    stringResource(R.string.zkontroluj_cas_zacatek_musi_byt_pred_koncem),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -241,16 +244,16 @@ fun LessonEditorSheet(
                 enabled = valid,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(if (isNew) "Přidat hodinu" else "Uložit změnu")
+                Text(if (isNew) stringResource(R.string.pridat_hodinu) else stringResource(R.string.ulozit_zmenu))
             }
             if (!isNew && lesson != null) {
                 if (lesson.extra) {
                     OutlinedButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
-                        Text("Smazat mimořádnou hodinu")
+                        Text(stringResource(R.string.smazat_mimoradnou_hodinu))
                     }
                 } else {
                     OutlinedButton(onClick = onReset, modifier = Modifier.fillMaxWidth()) {
-                        Text("Vrátit výchozí stav")
+                        Text(stringResource(R.string.vratit_vychozi_stav))
                     }
                 }
             }
@@ -288,7 +291,7 @@ fun ExamDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (exam == null) "Nová písemka" else "Upravit písemku") },
+        title = { Text(if (exam == null) stringResource(R.string.nova_pisemka) else stringResource(R.string.upravit_pisemku)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -297,35 +300,35 @@ fun ExamDialog(
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it.take(100) },
-                    label = { Text("Název písemky") },
-                    placeholder = { Text("Například Čtvrtletní práce") },
+                    label = { Text(stringResource(R.string.nazev_pisemky)) },
+                    placeholder = { Text(stringResource(R.string.napriklad_ctvrtletni_prace)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 DateField("Datum", date, { date = it })
                 DropdownField(
-                    label = "Předmět",
+                    label = stringResource(R.string.predmet),
                     selected = subjectId,
                     options = subjects.map { it.id to "${it.name} (${it.abbr})" },
                     onSelect = { subjectId = it },
                 )
                 if (state != null && choices.isNotEmpty()) {
                     DropdownField(
-                        label = "Hodina, ve které se píše",
+                        label = stringResource(R.string.hodina_ve_ktere_se_pise),
                         selected = lessonId,
                         options = choices.map { it.lessonId to it.label },
                         onSelect = { lessonId = it },
                     )
                     if (choices.size > 1) {
                         Text(
-                            "Předmět má v tento den více hodin. Vyber konkrétní hodinu, aby bylo jasné, kdy se píše.",
+                            stringResource(R.string.predmet_ma_v_tento_den_vice_hodin_vyber_konkretn),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary,
                         )
                     }
                 } else if (state != null) {
                     Text(
-                        "Předmět v tento den nemá hodinu. Písemka zůstane bez vazby na rozvrh.",
+                        stringResource(R.string.predmet_v_tento_den_nema_hodinu_pisemka_zustane),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -333,7 +336,7 @@ fun ExamDialog(
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it.take(1000) },
-                    label = { Text("Popis nebo poznámka") },
+                    label = { Text(stringResource(R.string.popis_nebo_poznamka)) },
                     placeholder = { Text("Co si zopakovat?") },
                     minLines = 2,
                     modifier = Modifier.fillMaxWidth(),
@@ -357,7 +360,7 @@ fun ExamDialog(
                         ),
                     )
                 },
-            ) { Text(if (exam == null) "Naplánovat" else "Uložit změny") }
+            ) { Text(if (exam == null) stringResource(R.string.naplanovat) else stringResource(R.string.ulozit_zmeny)) }
         },
         dismissButton = {
             Row {
@@ -366,7 +369,7 @@ fun ExamDialog(
                         Text("Smazat", color = MaterialTheme.colorScheme.error)
                     }
                 }
-                TextButton(onClick = onDismiss) { Text("Zrušit") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.zrusit)) }
             }
         },
     )
@@ -401,7 +404,7 @@ fun HomeworkDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (homework == null) "Nový domácí úkol" else "Upravit domácí úkol") },
+        title = { Text(if (homework == null) stringResource(R.string.novy_domaci_ukol) else stringResource(R.string.upravit_domaci_ukol)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -410,35 +413,35 @@ fun HomeworkDialog(
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it.take(100) },
-                    label = { Text("Název úkolu") },
-                    placeholder = { Text("Například Pracovní list 12") },
+                    label = { Text(stringResource(R.string.nazev_ukolu)) },
+                    placeholder = { Text(stringResource(R.string.napriklad_pracovni_list_12)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                DateField("Termín", date, { date = it })
+                DateField(stringResource(R.string.termin), date, { date = it })
                 DropdownField(
-                    label = "Předmět",
+                    label = stringResource(R.string.predmet),
                     selected = subjectId,
                     options = subjects.map { it.id to "${it.name} (${it.abbr})" },
                     onSelect = { subjectId = it },
                 )
                 if (choices.isNotEmpty()) {
                     DropdownField(
-                        label = "Hodina, ke které se úkol váže",
+                        label = stringResource(R.string.hodina_ke_ktere_se_ukol_vaze),
                         selected = lessonId,
                         options = choices.map { it.lessonId to it.label },
                         onSelect = { lessonId = it },
                     )
                     if (choices.size > 1) {
                         Text(
-                            "Předmět má v tento den více hodin. Vyber konkrétní hodinu, aby bylo jasné, kdy úkol odevzdat.",
+                            stringResource(R.string.predmet_ma_v_tento_den_vice_hodin_vyber_konkretn_2),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary,
                         )
                     }
                 } else {
                     Text(
-                        "Předmět v tento den nemá hodinu. Úkol uložíme bez vazby na rozvrh.",
+                        stringResource(R.string.predmet_v_tento_den_nema_hodinu_ukol_ulozime_bez),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -446,14 +449,14 @@ fun HomeworkDialog(
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it.take(1000) },
-                    label = { Text("Popis úkolu") },
-                    placeholder = { Text("Co je potřeba udělat?") },
+                    label = { Text(stringResource(R.string.popis_ukolu)) },
+                    placeholder = { Text(stringResource(R.string.co_je_potreba_udelat)) },
                     minLines = 2,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = done, onCheckedChange = { done = it })
-                    Text("  Úkol je splněný", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.ukol_je_splneny), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         },
@@ -474,7 +477,7 @@ fun HomeworkDialog(
                         ),
                     )
                 },
-            ) { Text(if (homework == null) "Přidat úkol" else "Uložit změny") }
+            ) { Text(if (homework == null) stringResource(R.string.pridat_ukol) else stringResource(R.string.ulozit_zmeny)) }
         },
         dismissButton = {
             Row {
@@ -483,7 +486,7 @@ fun HomeworkDialog(
                         Text("Smazat", color = MaterialTheme.colorScheme.error)
                     }
                 }
-                TextButton(onClick = onDismiss) { Text("Zrušit") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.zrusit)) }
             }
         },
     )
@@ -516,9 +519,9 @@ fun GradeDialog(
         title = {
             Text(
                 when {
-                    exam != null -> "Výsledek písemky"
-                    grade != null -> "Upravit známku"
-                    else -> "Přidat známku"
+                    exam != null -> stringResource(R.string.vysledek_pisemky)
+                    grade != null -> stringResource(R.string.upravit_znamku)
+                    else -> stringResource(R.string.pridat_znamku)
                 },
             )
         },
@@ -529,18 +532,18 @@ fun GradeDialog(
             ) {
                 if (exam != null) {
                     Text(
-                        "${exam.title} · známka se zapíše k předmětu a písemka se uzavře.",
+                        stringResource(R.string.t_1_s_znamka_se_zapise_k_predmetu_a_pisemka_se_uza, exam.title),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 DropdownField(
-                    label = "Předmět",
+                    label = stringResource(R.string.predmet),
                     selected = subjectId,
                     options = subjects.map { it.id to "${it.name} (${it.abbr})" },
                     onSelect = { subjectId = it },
                 )
-                Text("Známka", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.znamka), style = MaterialTheme.typography.labelMedium)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Grades.values.forEach { option ->
                         FilterChip(
@@ -550,7 +553,7 @@ fun GradeDialog(
                         )
                     }
                 }
-                Text("Váha ${weight.roundToInt()} (1–10)", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.vaha_1_s_1_10, weight.roundToInt()), style = MaterialTheme.typography.labelMedium)
                 Slider(
                     value = weight,
                     onValueChange = { weight = it },
@@ -560,18 +563,18 @@ fun GradeDialog(
                 DateField("Datum", date, { date = it })
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Switch(checked = star, onCheckedChange = { star = it })
-                    Text("  Přidat hvězdičku *", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.pridat_hvezdicku), style = MaterialTheme.typography.bodyMedium)
                 }
                 Text(
-                    "Hvězdička je jen pro radost, výpočet průměru nemění.",
+                    stringResource(R.string.hvezdicka_je_jen_pro_radost_vypocet_prumeru_neme),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it.take(200) },
-                    label = { Text("Poznámka") },
-                    placeholder = { Text("Například ústní zkoušení, projekt…") },
+                    label = { Text(stringResource(R.string.poznamka)) },
+                    placeholder = { Text(stringResource(R.string.napriklad_ustni_zkouseni_projekt)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -597,9 +600,9 @@ fun GradeDialog(
             ) {
                 Text(
                     when {
-                        exam != null -> "Uzavřít písemku"
-                        grade != null -> "Uložit změny"
-                        else -> "Přidat známku"
+                        exam != null -> stringResource(R.string.uzavrit_pisemku)
+                        grade != null -> stringResource(R.string.ulozit_zmeny)
+                        else -> stringResource(R.string.pridat_znamku)
                     },
                 )
             }
@@ -611,7 +614,7 @@ fun GradeDialog(
                         Text("Smazat", color = MaterialTheme.colorScheme.error)
                     }
                 }
-                TextButton(onClick = onDismiss) { Text("Zrušit") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.zrusit)) }
             }
         },
     )
@@ -654,26 +657,26 @@ fun ActivityDialog(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                if (activity == null) "Nová mimoškolní aktivita" else "Úprava aktivity",
+                if (activity == null) stringResource(R.string.nova_mimoskolni_aktivita) else stringResource(R.string.uprava_aktivity),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                "Kroužky, ZUŠ, tréninky a další aktivity se zobrazí v rozvrhu dne. Do docházky do školy se nepočítají.",
+                stringResource(R.string.krouzky_zus_treninky_a_dalsi_aktivity_se_zobrazi),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it.take(60) },
-                label = { Text("Název aktivity") },
-                placeholder = { Text("Fotbal, ZUŠ – klavír, kroužek robotiky…") },
+                label = { Text(stringResource(R.string.nazev_aktivity)) },
+                placeholder = { Text(stringResource(R.string.fotbal_zus_klavir_krouzek_robotiky)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Switch(checked = weekly, onCheckedChange = { weekly = it })
-                Text("  Opakovat každý týden", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.opakovat_kazdy_tyden), style = MaterialTheme.typography.bodyMedium)
             }
             if (weekly) {
                 Text("Den", style = MaterialTheme.typography.labelMedium)
@@ -690,20 +693,20 @@ fun ActivityDialog(
                 DateField("Datum", date, { date = it })
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TimeField("Začátek", start, { start = it }, Modifier.weight(1f))
+                TimeField(stringResource(R.string.zacatek), start, { start = it }, Modifier.weight(1f))
                 TimeField("Konec", end, { end = it }, Modifier.weight(1f))
             }
             OutlinedTextField(
                 value = place,
                 onValueChange = { place = it.take(60) },
-                label = { Text("Místo (volitelné)") },
+                label = { Text(stringResource(R.string.misto_volitelne)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = note,
                 onValueChange = { note = it.take(120) },
-                label = { Text("Poznámka (volitelné)") },
+                label = { Text(stringResource(R.string.poznamka_volitelne)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -722,7 +725,7 @@ fun ActivityDialog(
             }
             Text("Barva", style = MaterialTheme.typography.labelMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                activityColors.forEach { (hue, label) ->
+                activityColors.forEach { (hue, labelRes) ->
                     FilterChip(
                         selected = color == hue,
                         onClick = { color = hue },
@@ -734,7 +737,7 @@ fun ActivityDialog(
                                         .background(Color(SubjectColors.hsl(hue, 0.55, 0.45)), CircleShape),
                                 )
                                 Spacer(Modifier.size(6.dp))
-                                Text(label)
+                                Text(stringResource(labelRes))
                             }
                         },
                     )
@@ -742,7 +745,7 @@ fun ActivityDialog(
             }
             if (!valid) {
                 Text(
-                    "Zkontroluj název a čas – začátek musí být před koncem.",
+                    stringResource(R.string.zkontroluj_nazev_a_cas_zacatek_musi_byt_pred_kon),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -767,7 +770,7 @@ fun ActivityDialog(
                 enabled = valid,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(if (activity == null) "Přidat aktivitu" else "Uložit aktivitu")
+                Text(if (activity == null) stringResource(R.string.pridat_aktivitu) else stringResource(R.string.ulozit_aktivitu))
             }
             if (onDelete != null) {
                 OutlinedButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
@@ -779,14 +782,14 @@ fun ActivityDialog(
 }
 
 private val activityColors = listOf(
-    210 to "Modrá",
-    150 to "Zelená",
-    30 to "Oranžová",
-    280 to "Fialová",
-    340 to "Růžová",
-    100 to "Olivová",
-    0 to "Červená",
-    250 to "Indigo",
+    210 to R.string.modra,
+    150 to R.string.zelena,
+    30 to R.string.oranzova,
+    280 to R.string.fialova,
+    340 to R.string.ruzova,
+    100 to R.string.olivova,
+    0 to R.string.cervena,
+    250 to R.string.indigo,
 )
 
 @Composable
@@ -801,13 +804,13 @@ fun SubjectDialog(
     val valid = name.isNotBlank() && abbr.isNotBlank()
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (subject == null) "Nový předmět" else "Upravit předmět") },
+        title = { Text(if (subject == null) stringResource(R.string.novy_predmet) else stringResource(R.string.upravit_predmet)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(60) },
-                    label = { Text("Název") },
+                    label = { Text(stringResource(R.string.nazev)) },
                     singleLine = true,
                 )
                 OutlinedTextField(
@@ -817,7 +820,7 @@ fun SubjectDialog(
                     singleLine = true,
                 )
                 Text(
-                    "Barva předmětu se počítá z celého názvu, takže je vždy stejná.",
+                    stringResource(R.string.barva_predmetu_se_pocita_z_celeho_nazvu_takze_je),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -835,7 +838,7 @@ fun SubjectDialog(
                         ),
                     )
                 },
-            ) { Text("Uložit") }
+            ) { Text(stringResource(R.string.ulozit)) }
         },
         dismissButton = {
             Row {
@@ -844,7 +847,7 @@ fun SubjectDialog(
                         Text("Smazat", color = MaterialTheme.colorScheme.error)
                     }
                 }
-                TextButton(onClick = onDismiss) { Text("Zrušit") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.zrusit)) }
             }
         },
     )
@@ -862,21 +865,21 @@ fun HolidayDialog(
     val valid = name.isNotBlank() && from.isNotBlank() && to.isNotBlank() && from <= to
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Přidat volno nebo prázdniny") },
+        title = { Text(stringResource(R.string.pridat_volno_nebo_prazdniny)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(80) },
-                    label = { Text("Název") },
-                    placeholder = { Text("Jarní prázdniny") },
+                    label = { Text(stringResource(R.string.nazev)) },
+                    placeholder = { Text(stringResource(R.string.jarni_prazdniny)) },
                     singleLine = true,
                 )
                 DateField("Od", from, { from = it })
                 DateField("Do", to, { to = it })
                 if (from > to) {
                     Text(
-                        "Datum „od“ nemůže být po datu „do“.",
+                        stringResource(R.string.datum_od_nemuze_byt_po_datu_do),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.labelSmall,
                     )
@@ -887,9 +890,9 @@ fun HolidayDialog(
             TextButton(
                 enabled = valid,
                 onClick = { onSave(Holiday(name.trim(), from, to)) },
-            ) { Text("Přidat volno") }
+            ) { Text(stringResource(R.string.pridat_volno)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Zrušit") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.zrusit)) } },
     )
 }
 
@@ -912,16 +915,16 @@ fun SchoolSettingsDialog(
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Zvonění, školní rok a pololetí") },
+        title = { Text(stringResource(R.string.zvoneni_skolni_rok_a_pololeti)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                DateField("Konec školního roku", yearEnd, { yearEnd = it })
-                DateField("Konec 1. pololetí", breakDate, { breakDate = it })
+                DateField(stringResource(R.string.konec_skolniho_roku), yearEnd, { yearEnd = it })
+                DateField(stringResource(R.string.konec_1_pololeti), breakDate, { breakDate = it })
                 Text(
-                    "Časy jednotlivých hodin včetně nulté. Použijí se jako výchozí při úpravě rozvrhu.",
+                    stringResource(R.string.casy_jednotlivych_hodin_vcetne_nulte_pouziji_se),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -930,7 +933,7 @@ fun SchoolSettingsDialog(
                     Text(Czech.slotLabel(index), style = MaterialTheme.typography.labelMedium)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TimeField(
-                            "Začátek",
+                            stringResource(R.string.zacatek),
                             bell.start,
                             { rows[index] = rows[index].copy(start = it) },
                             Modifier.weight(1f),
@@ -961,9 +964,9 @@ fun SchoolSettingsDialog(
                         },
                     )
                 },
-            ) { Text("Uložit nastavení") }
+            ) { Text(stringResource(R.string.ulozit_nastaveni)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Zrušit") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.zrusit)) } },
     )
 }
 
@@ -979,34 +982,34 @@ fun NewSchoolYearDialog(
     var carrySchedule by remember { mutableStateOf(true) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Zahájit nový školní rok") },
+        title = { Text(stringResource(R.string.zahajit_novy_skolni_rok)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "Školní rok $currentYear se uzavře a začne $nextYear.",
+                    stringResource(R.string.skolni_rok_1_s_se_uzavre_a_zacne_2_s, currentYear, nextYear),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Text(
-                    "Známky a písemky zůstanou v archivu. Nový rok začne 1. pololetím s čistým průměrem. Prázdniny a suplování se vyčistí, protože patří k předchozímu roku.",
+                    stringResource(R.string.znamky_a_pisemky_zustanou_v_archivu_novy_rok_zac),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                CheckRow("Přenést předměty", carrySubjects) {
+                CheckRow(stringResource(R.string.prenest_predmety), carrySubjects) {
                     carrySubjects = it
                     if (!it) carrySchedule = false
                 }
-                CheckRow("Přenést zvonění", carryBells) { carryBells = it }
-                CheckRow("Přenést výchozí rozvrh", carrySchedule && carrySubjects, enabled = carrySubjects) {
+                CheckRow(stringResource(R.string.prenest_zvoneni), carryBells) { carryBells = it }
+                CheckRow(stringResource(R.string.prenest_vychozi_rozvrh), carrySchedule && carrySubjects, enabled = carrySubjects) {
                     carrySchedule = it
                 }
             }
         },
         confirmButton = {
             TextButton(onClick = { onConfirm(carrySubjects, carryBells, carrySchedule && carrySubjects) }) {
-                Text("Zahájit nový rok")
+                Text(stringResource(R.string.zahajit_novy_rok))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Zrušit") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.zrusit)) } },
     )
 }
 
@@ -1073,17 +1076,17 @@ fun DefaultScheduleDialog(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                "Výchozí rozvrh",
+                stringResource(R.string.vychozi_rozvrh),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                "Předmět i údaje hodiny přetáhni za úchyt na jinou hodinu. Suplování výchozí rozvrh nikdy nepřepíše.",
+                stringResource(R.string.predmet_i_udaje_hodiny_pretahni_za_uchyt_na_jino),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             DropdownField(
-                label = "Den v týdnu",
+                label = stringResource(R.string.den_v_tydnu),
                 selected = selectedWeekday,
                 options = (1..5).map { it to ScheduleEngine.fullDay(it) },
                 onSelect = { day ->
@@ -1116,7 +1119,7 @@ fun DefaultScheduleDialog(
                             )
                         }
                         DropdownField(
-                            label = "Předmět",
+                            label = stringResource(R.string.predmet),
                             selected = row.subjectId,
                             options = listOf("" to "Bez hodiny") + subjects.map { it.id to "${it.name} (${it.abbr})" },
                             onSelect = { rows[index] = rows[index].copy(subjectId = it) },
@@ -1143,14 +1146,14 @@ fun DefaultScheduleDialog(
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             SmartSuggestionField(
-                                label = "Učitel",
+                                label = stringResource(R.string.ucitel),
                                 value = row.teacher,
                                 onValueChange = { rows[index] = rows[index].copy(teacher = it) },
                                 suggestions = teacherSuggestions,
                                 modifier = Modifier.weight(1f),
                             )
                             SmartSuggestionField(
-                                label = "Místnost",
+                                label = stringResource(R.string.mistnost),
                                 value = row.room,
                                 onValueChange = { rows[index] = rows[index].copy(room = it) },
                                 suggestions = roomSuggestions,
@@ -1163,6 +1166,7 @@ fun DefaultScheduleDialog(
             error?.let {
                 Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
+            val invalidTime = stringResource(R.string.zkontroluj_cas_1_s)
             Button(
                 onClick = {
                     val invalid = rows.withIndex().firstOrNull { (_, row) ->
@@ -1170,7 +1174,7 @@ fun DefaultScheduleDialog(
                             (row.start.isBlank() || row.end.isBlank() || row.start >= row.end)
                     }
                     if (invalid != null) {
-                        error = "Zkontroluj čas: ${Czech.slotLabel(invalid.index)}."
+                        error = invalidTime.format(Czech.slotLabel(invalid.index))
                         return@Button
                     }
                     val result = rows.mapIndexedNotNull { index, row ->
@@ -1192,7 +1196,7 @@ fun DefaultScheduleDialog(
                     onSave(selectedWeekday, result)
                 },
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Uložit výchozí rozvrh") }
+            ) { Text(stringResource(R.string.ulozit_vychozi_rozvrh)) }
             Spacer(Modifier.height(8.dp))
         }
     }
@@ -1227,15 +1231,15 @@ fun WhatIfDialog(
     var weight by remember { mutableStateOf(1f) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Zkušební známka") },
+        title = { Text(stringResource(R.string.zkusebni_znamka)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    "$subjectName · simulace se neuloží do skutečného průměru.",
+                    stringResource(R.string.t_1_s_simulace_se_neulozi_do_skutecneho_prumeru, subjectName),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text("Známka", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.znamka), style = MaterialTheme.typography.labelMedium)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Grades.values.forEach { option ->
                         FilterChip(
@@ -1245,7 +1249,7 @@ fun WhatIfDialog(
                         )
                     }
                 }
-                Text("Váha ${weight.roundToInt()} (1–10)", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.vaha_1_s_1_10, weight.roundToInt()), style = MaterialTheme.typography.labelMedium)
                 Slider(
                     value = weight,
                     onValueChange = { weight = it },
@@ -1256,9 +1260,9 @@ fun WhatIfDialog(
         },
         confirmButton = {
             TextButton(onClick = { onAdd(cz.skolnicek.app.data.model.SimulatedGrade(value, weight.roundToInt())) }) {
-                Text("Přidat do simulace")
+                Text(stringResource(R.string.pridat_do_simulace))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Zrušit") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.zrusit)) } },
     )
 }

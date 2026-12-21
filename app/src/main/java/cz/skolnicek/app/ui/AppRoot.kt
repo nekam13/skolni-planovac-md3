@@ -2,8 +2,12 @@
 
 package cz.skolnicek.app.ui
 
+import cz.skolnicek.app.R
+
 import android.content.Intent
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
@@ -76,11 +80,11 @@ import cz.skolnicek.app.ui.screens.SubjectsScreen
 import cz.skolnicek.app.pdf.SchedulePdfExporter
 import kotlinx.coroutines.launch
 
-enum class Screen(val label: String, val icon: ImageVector) {
-    SCHEDULE("Rozvrh", Icons.Rounded.CalendarMonth),
-    EXAMS("Písemky", Icons.Rounded.EditNote),
-    SUBJECTS("Předměty", Icons.AutoMirrored.Rounded.MenuBook),
-    SETTINGS("Nastavení", Icons.Rounded.Settings),
+enum class Screen(@StringRes val labelRes: Int, val icon: ImageVector) {
+    SCHEDULE(R.string.rozvrh, Icons.Rounded.CalendarMonth),
+    EXAMS(R.string.pisemky, Icons.Rounded.EditNote),
+    SUBJECTS(R.string.predmety, Icons.AutoMirrored.Rounded.MenuBook),
+    SETTINGS(R.string.nastaveni, Icons.Rounded.Settings),
 }
 
 @Composable
@@ -109,11 +113,12 @@ fun AppRoot(viewModel: MainViewModel) {
     LaunchedEffect(Unit) {
         viewModel.messages.collect { message -> snackbar.showSnackbar(message) }
     }
+    val undoLabel = stringResource(R.string.zpet)
     LaunchedEffect(Unit) {
         viewModel.undoEvents.collect { event ->
             val result = snackbar.showSnackbar(
                 message = event.message,
-                actionLabel = event.actionLabel,
+                actionLabel = event.actionLabel ?: undoLabel,
                 withDismissAction = true,
                 duration = SnackbarDuration.Long,
             )
@@ -144,7 +149,7 @@ fun AppRoot(viewModel: MainViewModel) {
                         }
                         Spacer(Modifier.width(10.dp))
                         Text(
-                            "Školníček",
+                            stringResource(R.string.skolnicek),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                         )
@@ -152,6 +157,8 @@ fun AppRoot(viewModel: MainViewModel) {
                 },
                 actions = {
                     if (screen == Screen.SCHEDULE) {
+                        val shareTitle = stringResource(R.string.sdilet_rozvrh)
+                        val shareError = stringResource(R.string.sdileni_pdf_se_nepodarilo_otevrit)
                         IconButton(onClick = {
                             scope.launch {
                                 val uri = viewModel.prepareSchedulePdf(ui.weekStart) ?: return@launch
@@ -161,13 +168,13 @@ fun AppRoot(viewModel: MainViewModel) {
                                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                 }
                                 runCatching {
-                                    context.startActivity(Intent.createChooser(intent, "Sdílet rozvrh"))
+                                    context.startActivity(Intent.createChooser(intent, shareTitle))
                                 }.onFailure {
-                                    snackbar.showSnackbar("Sdílení PDF se nepodařilo otevřít.")
+                                    snackbar.showSnackbar(shareError)
                                 }
                             }
                         }) {
-                            Icon(Icons.Rounded.PictureAsPdf, contentDescription = "Sdílet rozvrh do PDF")
+                            Icon(Icons.Rounded.PictureAsPdf, contentDescription = stringResource(R.string.sdilet_rozvrh_do_pdf))
                         }
                     }
                     if (ui.syncStatus.state == SyncState.PENDING) {
@@ -199,7 +206,7 @@ fun AppRoot(viewModel: MainViewModel) {
                             selected = screen == item,
                             onClick = { screenName = item.name },
                             icon = { Icon(item.icon, contentDescription = null) },
-                            label = { Text(item.label) },
+                            label = { Text(stringResource(item.labelRes)) },
                         )
                     }
                 }
@@ -216,7 +223,7 @@ fun AppRoot(viewModel: MainViewModel) {
                             selected = screen == item,
                             onClick = { screenName = item.name },
                             icon = { Icon(item.icon, contentDescription = null) },
-                            label = { Text(item.label) },
+                            label = { Text(stringResource(item.labelRes)) },
                         )
                     }
                 }

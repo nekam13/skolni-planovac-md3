@@ -1,5 +1,8 @@
 package cz.skolnicek.app.ui.components
 
+import cz.skolnicek.app.R
+
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -95,7 +98,7 @@ fun ExamCard(
                             )
                             Spacer(Modifier.width(4.dp))
                             Text(
-                                "Předmět ten den nemá hodinu",
+                                stringResource(R.string.predmet_ten_den_nema_hodinu),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.error,
                             )
@@ -103,7 +106,7 @@ fun ExamCard(
                     }
                 } else {
                     Text(
-                        "Hotovo · známka zapsána",
+                        stringResource(R.string.hotovo_znamka_zapsana),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -128,19 +131,19 @@ fun ExamCard(
                     IconButton(onClick = onGrade) {
                         Icon(
                             Icons.Rounded.CheckCircle,
-                            contentDescription = "Uzavřít známkou",
+                            contentDescription = stringResource(R.string.uzavrit_znamkou),
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     }
                 }
                 if (onEdit != null) {
                     IconButton(onClick = onEdit) {
-                        Icon(Icons.Rounded.Edit, contentDescription = "Upravit písemku")
+                        Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.upravit_pisemku))
                     }
                 }
                 if (onDelete != null) {
                     IconButton(onClick = onDelete) {
-                        Icon(Icons.Rounded.DeleteOutline, contentDescription = "Smazat písemku")
+                        Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(R.string.smazat_pisemku_2))
                     }
                 }
                 if (dragState != null) {
