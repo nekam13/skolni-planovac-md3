@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Školníček</string>
+    <string name="channel_lessons">Lesson reminders</string>
+    <string name="channel_lessons_desc">A reminder before a lesson starts.</string>
+    <string name="channel_exams">Tests</string>
+    <string name="channel_exams_desc">A test reminder at the weekend and the day before.</string>
+    <string name="channel_sync">Synchronisation</string>
+    <string name="channel_sync_desc">Updates about synchronisation with the shared file.</string>
+    <string name="notification_test_title">Školníček works</string>
+    <string name="notification_test_body">This is how your notifications will look.</string>
+    <string name="widget_compact_name">Školníček · next lesson</string>
+    <string name="widget_compact_description">The next lesson or an overview of the next school day.</string>
+    <string name="widget_day_name">Školníček · day schedule</string>
+    <string name="widget_day_description">The day schedule with times, teachers, rooms, tests, homework and clubs.</string>
+    <string name="widget_placeholder_title">Školníček</string>
+    <string name="widget_placeholder_text">Preparing the schedule…</string>
+</resources>
