@@ -1,6 +1,8 @@
 # Školníček
 
-Nativní česká aplikace pro Android pro rozvrh, suplování, známky, písemky, domácí úkoly, docházku a widgety na domovské obrazovce. Postavená na Kotlinu, Jetpack Compose a Material Design 3 Expressive. Funguje offline, data drží v místní Room databázi a umí se synchronizovat přes JSON soubor ve složce SyncUp (Syncthing).
+Nativní aplikace pro Android, iPhone a iPad pro rozvrh, suplování, známky, písemky, domácí úkoly, docházku a widgety na domovské obrazovce. Android je postavený na Kotlinu, Jetpack Compose a Material Design 3 Expressive, Apple verze na Swiftu a SwiftUI. Funguje offline, data drží v místní databázi a umí se synchronizovat přes JSON soubor ve složce SyncUp (Syncthing).
+
+Aplikace mluví česky i anglicky (Nastavení → Vzhled → Jazyk rozhraní) a svátky i školní volno počítá pro Česko, Slovensko, Polsko, Německo, Rakousko, Spojené státy a Velkou Británii.
 
 Původní webový/PWA prototyp zůstává v `legacy-web/` jako referenční implementace a zdroj formátu dat.
 
@@ -10,6 +12,8 @@ Původní webový/PWA prototyp zůstává v `legacy-web/` jako referenční impl
 
 <p align="center">
   <a href="https://github.com/nekam13/skolni-planovac-md3/releases/latest"><strong>Stáhnout APK</strong></a>
+  ·
+  <a href="https://github.com/nekam13/skolni-planovac-md3/releases/latest"><strong>Stáhnout iOS IPA</strong></a>
 </p>
 
 <p align="center">
@@ -122,6 +126,17 @@ Původní webový/PWA prototyp zůstává v `legacy-web/` jako referenční impl
 | --- | --- |
 | ![Citát dne](assets/screenshots/15-citat-dne.png) | |
 
+## Apple platformy
+
+V adresáři `ios/` je nativní aplikace pro iPhone a iPad (iOS/iPadOS 17 a novější) ve Swiftu a SwiftUI. S Androidem sdílí datový formát – JSON zálohu a párovací soubor – takže data lze mezi platformami přenést.
+
+- `ios/Skolnicek/Model/` obsahuje datový model, rozvrh, docházku, známky, prázdniny pro sedm zemí a lokalizaci (`cs`/`en`).
+- `ios/Skolnicek/UI/` a `ios/Skolnicek/App/` obsahují SwiftUI obrazovky. Na iOS 26 používají Liquid Glass, na starších systémech materiály SwiftUI.
+- `ios/project.yml` je specifikace pro [XcodeGen](https://github.com/yonaskolb/XcodeGen). Projekt se generuje příkazem `xcodegen generate` a nevkládá se do gitu.
+- `ios/SkolnicekTests/` pokrývá modelové výpočty a běží i na Linuxu přes `swift test`.
+
+Postup sestavení a podepsání je v [`docs/IOS.md`](docs/IOS.md).
+
 ## Architektura
 
 ```
@@ -174,11 +189,13 @@ Lokální build bez `keystore.properties` použije debug podpis jen pro vývoj. 
 
 ## Testy
 
-- 153 JVM a Robolectric testů: výpočty známek a simulovaný průměr, barvy předmětů, rozvrh a suplování, zálohy, vzorová data, domácí úkoly, docházka, doporučování učitelů a místností, trendy známek, Room repository přes Robolectric, Compose smoke testy obrazovek, generování screenshotů a týdenní PDF model.
+- 178 JVM a Robolectric testů: výpočty známek a simulovaný průměr, barvy předmětů, rozvrh a suplování, zálohy, vzorová data, domácí úkoly, docházka, doporučování učitelů a místností, trendy známek, Room repository přes Robolectric, Compose smoke testy obrazovek, generování screenshotů a týdenní PDF model.
+- Testy pokrývají i svátky a prázdniny všech sedmi zemí (`HolidayProvidersTest`), včetně regrese českého kalendáře pro roky 2024–2027 proti `CzechCalendar`.
 - Testy pokrývají import webového JSON, mazání vzorových dat, vazbu písemek a úkolů na hodiny, výběr konkrétní hodiny, chování při volnu, turnusy jarních prázdnin, výběr citátu dne a obsah obou widgetů.
 
 ## Omezení
 
+- Apple verze je nová a vychází ze stejného modelu jako Android; pokrývá rozvrh, písemky, předměty, známky, nastavení a onboarding. Widgety, upozornění a PDF export jsou zatím jen na Androidu.
 - Aplikace neobsahuje vlastní server ani cloud. Synchronizace stojí na souboru, který přenáší SyncUp/Syncthing.
 - Upozornění plánuje systém. Přesný čas doručení může ovlivnit úsporný režim baterie.
 - Repozitář neobsahuje emulátor; APK je ověřené sestavením, jednotkovými testy, Robolectric testy a Compose testy.

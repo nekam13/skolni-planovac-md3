@@ -1,5 +1,8 @@
 package cz.skolnicek.app.ui.components
 
+import cz.skolnicek.app.R
+
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -63,18 +66,18 @@ fun AttendanceSummaryBlock(
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            AttendanceMetric("Odučeno", summary.totalLessons.toString(), Modifier.weight(1f))
+            AttendanceMetric(stringResource(R.string.oduceno), summary.totalLessons.toString(), Modifier.weight(1f))
             AttendanceMetric("Absence", summary.missed.toString(), Modifier.weight(1f))
             AttendanceMetric("Procenta", cz.skolnicek.app.data.model.Formatters.percent(summary.percent), Modifier.weight(1f))
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Tag("Pozdní ${summary.late}")
-            Tag("Brzký ${summary.early}")
-            if (summary.planned > 0) Tag("Plánováno ${summary.planned}")
+            Tag(stringResource(R.string.pozdni_1_s, summary.late))
+            Tag(stringResource(R.string.brzky_1_s, summary.early))
+            if (summary.planned > 0) Tag(stringResource(R.string.planovano_1_s, summary.planned))
         }
         if (showThreshold && summary.overThreshold) {
             Text(
-                "Absence překročila zvolený práh ${summary.thresholdPercent} %.",
+                stringResource(R.string.absence_prekrocila_zvoleny_prah_1_s, summary.thresholdPercent),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.error,
             )
@@ -117,7 +120,7 @@ fun AttendanceHeatmap(
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            "Posledních $days dní",
+            stringResource(R.string.poslednich_1_s_dni, days),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -180,10 +183,10 @@ private fun HeatmapCell(day: AttendanceDay, cellSize: Dp, onClick: () -> Unit) {
 private fun AttendanceLegend() {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         LegendItem(Icons.Rounded.Check, "Bez absence")
-        LegendItem(Icons.Rounded.Schedule, "Pozdní / brzký")
+        LegendItem(Icons.Rounded.Schedule, stringResource(R.string.pozdni_brzky))
         LegendItem(Icons.Rounded.EventBusy, "Absence")
-        LegendItem(Icons.Rounded.Event, "Plánovaná")
-        LegendItem(Icons.Rounded.Remove, "Bez výuky")
+        LegendItem(Icons.Rounded.Event, stringResource(R.string.planovana))
+        LegendItem(Icons.Rounded.Remove, stringResource(R.string.bez_vyuky))
     }
 }
 
@@ -287,11 +290,12 @@ private fun AttendanceFooterButton(
 }
 
 
+@Composable
 private fun AttendanceStatus.shortLabel(): String = when (this) {
-    AttendanceStatus.PRESENT -> "Přítomen"
-    AttendanceStatus.LATE -> "Pozdní"
-    AttendanceStatus.ABSENT -> "Absence"
-    AttendanceStatus.EARLY -> "Brzký"
+    AttendanceStatus.PRESENT -> stringResource(R.string.pritomen)
+    AttendanceStatus.LATE -> stringResource(R.string.pozdni)
+    AttendanceStatus.ABSENT -> stringResource(R.string.absence)
+    AttendanceStatus.EARLY -> stringResource(R.string.brzky)
 }
 
 private fun AttendanceStatus.icon(): ImageVector = when (this) {

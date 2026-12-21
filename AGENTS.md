@@ -35,6 +35,9 @@ Wrapper `./gradlew` používá Gradle 9.9.4. V tomto prostředí je spolehlivěj
 - Widgety jsou Glance (`CompactWidget`, `DayWidget`) a čtou data přes `WidgetContentBuilder` z repository. Obnovují se při uložení, v 15minutovém intervalu a na hranicích hodin; mimoškolní aktivity se do počtu školních hodin nezapočítávají. O víkendu, o svátku a při prázdném rozvrhu musí vždy zobrazit konkrétní stav (`Víkend` / `Bez výuky` + nejbližší školní den), nikdy nesmí zůstat na loading layoutu; `compactSafe` / `daySafe` vrací fallback i při chybě dat.
 - `DailyQuotes` vybírá stabilní citát dne: 10 na každý den v týdnu, 20 na prázdniny a 5 na státní svátky 28. 10. a 17. 11.
 - Nastavení je rozdělené na přehled a podstránky; `springTurnus` (0 = výchozí podle kraje, 1–6 = ruční volba) se ukládá v `AppSettings`.
+- `AppSettings.country` (prázdné = `CZ`) určuje zemi svátků; `HolidayCatalog` v `data/model/Holidays.kt` drží providery pro CZ, SK, PL, DE, AT, US, UK. Pro Česko musí vracet přesně stejná data jako `CzechCalendar` (regresní test `HolidayProvidersTest`). Neznámá země padá na Česko.
+- `Language` (`SYSTEM`/`CS`/`EN`) je v `UserPrefs` a `LocalizedContent` v `MainActivity` přebíjí locale celého Compose stromu; změna jazyka nesmí vyžadovat restart ani ztrátu dat.
+- Texty v UI výhradně přes `stringResource(R.string.*)`; zdroj pravdy je `tools/strings_cs.json` + `tools/translations_en.json` a `python3 tools/generate_strings_xml.py`. Chybějící překlad padá na češtinu. Literální `%` v textu musí být `%%`, jinak `String.format` spadne.
 
 ## UI konvence
 
@@ -51,7 +54,13 @@ Wrapper `./gradlew` používá Gradle 9.9.4. V tomto prostředí je spolehlivěj
 
 ## Testy
 
-`app/src/test` obsahuje 148 JVM testů, Robolectric repository testy a Compose smoke testy (včetně `MainActivity`). Při změně modelu nebo repository spusť celou sadu. `ScreenshotTest` generuje reálné screenshoty do `app/build/screenshots`; po změně UI je zkopíruj do `assets/screenshots/`.
+`app/src/test` obsahuje 178 JVM testů, Robolectric repository testy a Compose smoke testy (včetně `MainActivity`). Při změně modelu nebo repository spusť celou sadu. `ScreenshotTest` generuje reálné screenshoty do `app/build/screenshots`; po změně UI je zkopíruj do `assets/screenshots/`.
+
+## Apple platformy
+
+- `ios/` je nativní SwiftUI aplikace pro iPhone a iPad (iOS/iPadOS 17+), zdroj projektu `ios/project.yml` pro XcodeGen, modelové testy `swift test` (běží i na Linuxu).
+- Model musí zůstat kompatibilní s Androidem: stejné JSON zálohy, stejné výpočty rozvrhu, docházky i známek, stejné `periodId` a stejné chování svátků.
+- Texty v `ios/Skolnicek/Localization/` (`CsStrings`, `EnStrings`), chybějící klíč se bere z češtiny. Postup sestavení a podepsání je v `docs/IOS.md`.
 
 ## Release a Orion Store
 
@@ -60,7 +69,8 @@ Wrapper `./gradlew` používá Gradle 9.9.4. V tomto prostředí je spolehlivěj
 - Repository secrets pro podpis: `SIGNING_KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
 - Workflow dekóduje keystore do dočasného `skolnicek-release.keystore`, vytvoří dočasný `keystore.properties`, ověří, že tag/input odpovídá `versionName` a že výsledné APK není podepsané debug certifikátem. APK přejmenuje na `skolnicek-<verze>.apk` a přiloží ho k GitHub Release. Keystore, properties i pomocný release body vždy smaže přes `if: always()`.
 - Před vydáním zvyš `versionCode` a `versionName` v `app/build.gradle.kts`, aktualizuj `RELEASE_NOTES_<verze>.md`, screenshoty a metadata. Workflow odmítne tag, jehož verze neodpovídá `versionName`.
-- Vydání se provádí pushnutím tagu, např. `git tag -a v1.0.7 -m "Školníček 1.0.7" && git push origin v1.0.7`.
+- Workflow staví i Apple verzi: `build-ios` na `macos-15` spustí `swift test`, vygeneruje projekt přes XcodeGen a sestaví nepodepsanou IPA `dist/skolnicek-<verze>-ios.ipa`, kterou job `publish` přiloží ke stejnému GitHub Release jako APK.
+- Vydání se provádí pushnutím tagu, např. `git tag -a v1.0.8 -m "Školníček 1.0.8" && git push origin v1.0.8`.
 - `.gitignore` musí vždy obsahovat `*.keystore`, `*.jks` a `keystore.properties`; žádný klíč ani properties se nesmí commitnout.
 - Lokální build bez `keystore.properties` používá debug podpis jen pro vývoj a testování, nikdy pro publikaci.
 - Release tag má tvar `v<verze>` a asset `skolnicek-<verze>.apk` (musí obsahovat `skolnicek` kvůli `releaseKeyword`).

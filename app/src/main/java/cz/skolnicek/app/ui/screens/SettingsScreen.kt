@@ -2,12 +2,16 @@
 
 package cz.skolnicek.app.ui.screens
 
+import androidx.annotation.StringRes
+import cz.skolnicek.app.R
+
 import android.content.Intent
 import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -81,6 +85,8 @@ import cz.skolnicek.app.BuildConfig
 import cz.skolnicek.app.data.model.AttendanceEngine
 import cz.skolnicek.app.data.model.AttendanceScope
 import cz.skolnicek.app.data.model.CzechCalendar
+import cz.skolnicek.app.data.model.HolidayCatalog
+import cz.skolnicek.app.data.model.Language
 import cz.skolnicek.app.data.model.Grades
 import cz.skolnicek.app.data.model.Holiday
 import cz.skolnicek.app.data.model.ScheduleEngine
@@ -108,12 +114,19 @@ import cz.skolnicek.app.util.Czech
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
-private enum class SettingsPage(val title: String, val subtitle: String) {
-    OVERVIEW("Nastavení", "Vše důležité na jednom místě."),
-    APPEARANCE("Vzhled a zvonění", "Motiv, akcent, zvuk zvonění a výchozí rozvrh."),
-    ATTENDANCE("Docházka a prázdniny", "Sledování absence, kraj a turnus jarních prázdnin."),
-    SYNC("Synchronizace a záloha", "SyncUp, párování a obnova dat."),
-    SCHOOL("Školní rok a aplikace", "Pololetí, nový rok a průvodce."),
+@Composable
+private fun languageLabel(language: Language): String = when (language) {
+    Language.SYSTEM -> stringResource(R.string.jazyk_system)
+    Language.CS -> stringResource(R.string.jazyk_cs)
+    Language.EN -> stringResource(R.string.jazyk_en)
+}
+
+private enum class SettingsPage(@StringRes val titleRes: Int, @StringRes val subtitleRes: Int) {
+    OVERVIEW(R.string.nastaveni, R.string.vse_dulezite_na_jednom_miste),
+    APPEARANCE(R.string.vzhled_a_zvoneni, R.string.motiv_akcent_zvuk_zvoneni_a_vychozi_rozvrh),
+    ATTENDANCE(R.string.dochazka_a_prazdniny, R.string.sledovani_absence_kraj_a_turnus_jarnich_prazdnin),
+    SYNC(R.string.synchronizace_a_zaloha, R.string.syncup_parovani_a_obnova_dat),
+    SCHOOL(R.string.skolni_rok_a_aplikace, R.string.pololeti_novy_rok_a_pruvodce),
 }
 
 @Composable
@@ -202,26 +215,26 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
         item {
             if (page == SettingsPage.OVERVIEW) {
                 PageHeader(
-                    title = page.title,
-                    eyebrow = "Podle tebe",
-                    subtitle = "Tvá data zůstávají na tomto zařízení.",
+                    title = stringResource(page.titleRes),
+                    eyebrow = stringResource(R.string.podle_tebe),
+                    subtitle = stringResource(R.string.tva_data_zustavaji_na_tomto_zarizeni),
                 )
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { pageName = SettingsPage.OVERVIEW.name }) {
                         Icon(
                             Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Zpět do nastavení",
+                            contentDescription = stringResource(R.string.zpet_do_nastaveni),
                         )
                     }
                     Column(Modifier.padding(start = 4.dp)) {
                         Text(
-                            page.title,
+                            stringResource(page.titleRes),
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            page.subtitle,
+                            stringResource(page.subtitleRes),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -258,12 +271,12 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
             SectionCard {
                 CardTitle(
                     icon = Icons.Rounded.Sync,
-                    title = "Synchronizace zařízení",
+                    title = stringResource(R.string.synchronizace_zarizeni),
                     trailing = { SyncStatusChip(ui.syncStatus.state) },
                 )
                 Text(
-                    "Bez cizího cloudu. Vyber JSON soubor ve složce, kterou spravuje SyncUp (Syncthing). " +
-                        "Změny se do souboru zapisují automaticky a novější verze z jiného zařízení se načtou.",
+                    stringResource(R.string.bez_ciziho_cloudu_vyber_json_soubor_ve_slozce_kt) +
+                        stringResource(R.string.zmeny_se_do_souboru_zapisuji_automaticky_a_novej),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 6.dp),
@@ -275,19 +288,19 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                     FilledTonalButton(onClick = { openSyncFolder.launch(null) }) {
                         Icon(Icons.Rounded.FolderOpen, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
-                        Text("Vybrat složku")
+                        Text(stringResource(R.string.vybrat_slozku))
                     }
                     FilledTonalButton(onClick = { openSyncFile.launch(arrayOf("*/*")) }) {
                         Text("Vybrat soubor")
                     }
                     FilledTonalButton(onClick = { createSyncFile.launch("skolnicek-sync.json") }) {
-                        Text("Vytvořit soubor")
+                        Text(stringResource(R.string.vytvorit_soubor))
                     }
                     if (ui.settings.syncUri != null) {
                         Button(onClick = { viewModel.syncNow() }) {
                             Icon(Icons.Rounded.Sync, contentDescription = null)
                             Spacer(Modifier.width(6.dp))
-                            Text("Synchronizovat nyní")
+                            Text(stringResource(R.string.synchronizovat_nyni))
                         }
                         FilledTonalButton(onClick = { detachOpen = true }) {
                             Text("Odpojit")
@@ -326,7 +339,7 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                         trackColor = MaterialTheme.colorScheme.surfaceVariant,
                     )
                     Text(
-                        "Zapisuji změny do souboru…",
+                        stringResource(R.string.zapisuji_zmeny_do_souboru),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 4.dp),
@@ -337,18 +350,18 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.padding(top = 8.dp),
                     ) {
-                        Button(onClick = { viewModel.loadRemote() }) { Text("Načíst soubor") }
-                        FilledTonalButton(onClick = { viewModel.keepLocal() }) { Text("Ponechat zařízení") }
+                        Button(onClick = { viewModel.loadRemote() }) { Text(stringResource(R.string.nacist_soubor)) }
+                        FilledTonalButton(onClick = { viewModel.keepLocal() }) { Text(stringResource(R.string.ponechat_zarizeni)) }
                     }
                 }
                 HorizontalDivider(Modifier.padding(vertical = 12.dp))
                 Text(
-                    "Párování a jednorázový přenos",
+                    stringResource(R.string.parovani_a_jednorazovy_prenos),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    "Vygeneruj kód, přenes JSON soubor na druhé zařízení a tam data přijmi stejným kódem.",
+                    stringResource(R.string.vygeneruj_kod_prenes_json_soubor_na_druhe_zarize),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp),
@@ -361,14 +374,14 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                         val code = viewModel.newPairingCode()
                         pendingPairCode = code
                         createPairing.launch("skolnicek-parovani.json")
-                    }) { Text("Vygenerovat párovací kód") }
+                    }) { Text(stringResource(R.string.vygenerovat_parovaci_kod)) }
                     FilledTonalButton(onClick = {
                         receiveCode = ""
                         receiveOpen = true
-                    }) { Text("Přijmout data z kódu") }
+                    }) { Text(stringResource(R.string.prijmout_data_z_kodu)) }
                 }
                 Text(
-                    "Ve správci souborů otevři složku SyncUp, ulož do ní soubor skolnicek-sync.json a na druhém zařízení vyber stejný soubor.",
+                    stringResource(R.string.ve_spravci_souboru_otevri_slozku_syncup_uloz_do),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 10.dp),
@@ -381,7 +394,7 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
         if (page == SettingsPage.APPEARANCE) {
         item {
             SectionCard {
-                CardTitle(Icons.Rounded.NotificationsActive, "Upozornění")
+                CardTitle(Icons.Rounded.NotificationsActive, stringResource(R.string.upozorneni))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(top = 6.dp),
@@ -390,11 +403,11 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                         checked = notificationsEnabled,
                         onCheckedChange = { notificationsEnabled = it },
                     )
-                    Text("  Povolit upozornění", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.povolit_upozorneni_2), style = MaterialTheme.typography.bodyMedium)
                 }
                 Text(
-                    "Upozornění plánuje systém, takže dorazí i když aplikace není otevřená. " +
-                        "Před hodinou respektuje volno, suplování i odpadlé hodiny.",
+                    stringResource(R.string.upozorneni_planuje_system_takze_dorazi_i_kdyz_ap) +
+                        stringResource(R.string.pred_hodinou_respektuje_volno_suplovani_i_odpadl),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -405,7 +418,7 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                     OutlinedTextField(
                         value = lead,
                         onValueChange = { lead = it.filter(Char::isDigit).take(2) },
-                        label = { Text("Před hodinou (min)") },
+                        label = { Text(stringResource(R.string.pred_hodinou_min)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f),
@@ -413,7 +426,7 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                     OutlinedTextField(
                         value = reminderHour,
                         onValueChange = { reminderHour = it.filter(Char::isDigit).take(2) },
-                        label = { Text("Písemka den předem (h)") },
+                        label = { Text(stringResource(R.string.pisemka_den_predem_h)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f),
@@ -429,11 +442,11 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                             lead = lead.toIntOrNull() ?: 5,
                             hour = reminderHour.toIntOrNull() ?: 18,
                         )
-                    }) { Text("Uložit upozornění") }
-                    FilledTonalButton(onClick = { viewModel.testNotification() }) { Text("Vyzkoušet") }
+                    }) { Text(stringResource(R.string.ulozit_upozorneni)) }
+                    FilledTonalButton(onClick = { viewModel.testNotification() }) { Text(stringResource(R.string.vyzkouset)) }
                 }
                 Text(
-                    "Písemka připomene dvakrát: o předcházejícím víkendu a znovu den předem.",
+                    stringResource(R.string.pisemka_pripomene_dvakrat_o_predchazejicim_viken),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 6.dp),
@@ -446,7 +459,7 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
         if (page == SettingsPage.ATTENDANCE) {
         item {
             SectionCard {
-                CardTitle(Icons.Rounded.Event, "Docházka a absence")
+                CardTitle(Icons.Rounded.Event, stringResource(R.string.dochazka_a_absence))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(top = 6.dp),
@@ -455,12 +468,12 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                     Text("  Sledovat absenci", style = MaterialTheme.typography.bodyMedium)
                 }
                 Text(
-                    "Rychlé označení po hodině najdeš přímo v rozvrhu. Přehled a teplá mapa jsou u předmětů.",
+                    stringResource(R.string.rychle_oznaceni_po_hodine_najdes_primo_v_rozvrhu),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    "Rozsah výpočtu",
+                    stringResource(R.string.rozsah_vypoctu),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp),
@@ -482,7 +495,7 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                     OutlinedTextField(
                         value = attendanceThreshold,
                         onValueChange = { attendanceThreshold = it.filter(Char::isDigit).take(3) },
-                        label = { Text("Práh absence (%)") },
+                        label = { Text(stringResource(R.string.prah_absence)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f),
@@ -493,7 +506,7 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                             scope = attendanceScope,
                             threshold = attendanceThreshold.toIntOrNull() ?: 20,
                         )
-                    }) { Text("Uložit") }
+                    }) { Text(stringResource(R.string.ulozit)) }
                 }
                 if (attendance.enabled) {
                     AttendanceSummaryBlock(
@@ -507,7 +520,7 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                 ) {
                     Icon(Icons.Rounded.Event, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text("Naplánovat absenci")
+                    Text(stringResource(R.string.naplanovat_absenci))
                 }
             }
         }
@@ -519,27 +532,44 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
             SectionCard {
                 CardTitle(
                     icon = Icons.Rounded.BeachAccess,
-                    title = "Volno a prázdniny",
+                    title = stringResource(R.string.volno_a_prazdniny),
                     trailing = {
-                        TextButton(onClick = { holidayOpen = true }) { Text("Přidat") }
+                        TextButton(onClick = { holidayOpen = true }) { Text(stringResource(R.string.pridat)) }
                     },
                 )
                 Text(
-                    "Přidej datum nebo rozsah dní bez výuky. Běžný rozvrh se tím nepřepíše.",
+                    stringResource(R.string.pridej_datum_nebo_rozsah_dni_bez_vyuky_bezny_roz),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    "Oblast pro svátky a prázdniny",
+                    stringResource(R.string.oblast_pro_svatky_a_prazdniny),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 10.dp),
                 )
+                val country = HolidayCatalog.country(state.settings.country)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    CzechCalendar.regions.forEach { region ->
+                    HolidayCatalog.countries.forEach { item ->
+                        FilterChip(
+                            selected = country.id == item.id,
+                            onClick = { viewModel.applyHolidayCalendar(countryId = item.id, regionId = "") },
+                            label = { Text(item.label) },
+                            modifier = Modifier.testTag("country-${item.id}"),
+                        )
+                    }
+                }
+                Text(
+                    stringResource(R.string.region_v_zemi),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    country.regions.forEach { region ->
                         FilterChip(
                             selected = state.settings.region == region.id,
-                            onClick = { viewModel.applyCzechCalendar(region.id) },
+                            onClick = { viewModel.applyHolidayCalendar(country.id, region.id) },
                             label = { Text(region.label) },
                         )
                     }
@@ -548,7 +578,7 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                     val selectedTurnus = state.settings.springTurnus.takeIf { it in 1..6 }
                         ?: CzechCalendar.defaultTurnus(state.settings.region)
                     Text(
-                        "Turnus jarních prázdnin",
+                        stringResource(R.string.turnus_jarnich_prazdnin),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 8.dp),
@@ -560,7 +590,7 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                         (1..6).forEach { turnus ->
                             FilterChip(
                                 selected = selectedTurnus == turnus,
-                                onClick = { viewModel.applyCzechCalendar(state.settings.region, turnus) },
+                                onClick = { viewModel.applyHolidayCalendar(country.id, state.settings.region, turnus) },
                                 label = { Text("$turnus.") },
                             )
                         }
@@ -577,8 +607,8 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                     }
                 }
                 Text(
-                    "Svátky, podzimní, vánoční, pololetní, velikonoční i jarní prázdniny podle kraje se uloží offline. " +
-                        "Každý den pak můžeš ručně upravit nebo doplnit.",
+                    stringResource(R.string.svatky_podzimni_vanocni_pololetni_velikonocni_i) +
+                        stringResource(R.string.kazdy_den_pak_muzes_rucne_upravit_nebo_doplnit),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp),
@@ -586,17 +616,17 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                 if (state.settings.region.isNotBlank()) {
                     val regionLabel = CzechCalendar.regionLabel(state.settings.region).orEmpty()
                     FilledTonalButton(
-                        onClick = { viewModel.applyCzechCalendar(state.settings.region) },
+                        onClick = { viewModel.applyHolidayCalendar(country.id, state.settings.region) },
                         modifier = Modifier.padding(top = 6.dp),
                     ) {
                         Icon(Icons.Rounded.BeachAccess, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
-                        Text("Aktualizovat pro $regionLabel")
+                        Text(stringResource(R.string.aktualizovat_pro_1_s, regionLabel))
                     }
                 }
                 if (state.holidays.isEmpty()) {
                     Text(
-                        "Zatím nemáš zadané žádné volno.",
+                        stringResource(R.string.zatim_nemas_zadane_zadne_volno),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 8.dp),
@@ -622,7 +652,7 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             if (holiday.source == CzechCalendar.SOURCE) {
-                                Tag("Z kalendáře oblasti")
+                                Tag(stringResource(R.string.z_kalendare_oblasti))
                             }
                         }
                         IconButton(onClick = { holidayToDelete = holiday }) {
@@ -644,7 +674,7 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
             SectionCard {
                 CardTitle(Icons.Rounded.PictureAsPdf, "Rozvrh do PDF")
                 Text(
-                    "Ulož nebo sdílej celý týden pondělí–pátek jako přehlednou mřížku na šířku. Týden odpovídá aktuálně zvolenému dni v Rozvrhu.",
+                    stringResource(R.string.uloz_nebo_sdilej_cely_tyden_pondeli_patek_jako_p),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -655,8 +685,10 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                     Button(onClick = { createSchedulePdf.launch(SchedulePdfExporter.fileName(ui.weekStart)) }) {
                         Icon(Icons.Rounded.PictureAsPdf, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
-                        Text("Uložit PDF")
+                        Text(stringResource(R.string.ulozit_pdf))
                     }
+                    val shareTitle = stringResource(R.string.sdilet_rozvrh)
+                    val shareError = stringResource(R.string.sdileni_pdf_se_nepodarilo_otevrit)
                     FilledTonalButton(onClick = {
                         scope.launch {
                             val uri = viewModel.prepareSchedulePdf(ui.weekStart)
@@ -667,20 +699,20 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                 }
                                 runCatching {
-                                    context.startActivity(Intent.createChooser(intent, "Sdílet rozvrh"))
+                                    context.startActivity(Intent.createChooser(intent, shareTitle))
                                 }.onFailure {
-                                    Toast.makeText(context, "Sdílení PDF se nepodařilo otevřít.", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, shareError, Toast.LENGTH_SHORT).show()
                                 }
                             }
                         }
                     }) {
                         Icon(Icons.Rounded.Share, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
-                        Text("Sdílet PDF")
+                        Text(stringResource(R.string.sdilet_pdf))
                     }
                 }
                 Text(
-                    "PDF obsahuje časy hodin, předměty, učitele, místnosti, suplování i odpadlé hodiny a stručnou legendu.",
+                    stringResource(R.string.pdf_obsahuje_casy_hodin_predmety_ucitele_mistnos),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 6.dp),
@@ -692,7 +724,7 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
         if (page == SettingsPage.SCHOOL) {
         item {
             SectionCard {
-                CardTitle(Icons.Rounded.CalendarMonth, "Školní rok a pololetí")
+                CardTitle(Icons.Rounded.CalendarMonth, stringResource(R.string.skolni_rok_a_pololeti))
                 Text(
                     SchoolPeriods.label(state.settings),
                     style = MaterialTheme.typography.titleMedium,
@@ -714,12 +746,12 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                             onClick = {
                                 if (state.settings.semester != semester) semesterSwitchTarget = semester
                             },
-                            label = { Text("${semester}. pololetí") },
+                            label = { Text(stringResource(R.string.t_1_s_pololeti, semester)) },
                         )
                     }
                 }
                 Text(
-                    "Přepnutím se známky a písemky aktuálního pololetí uloží do archivu a nové pololetí začne s čistým průměrem. Rozvrh, suplování, prázdniny a zvonění zůstanou beze změny.",
+                    stringResource(R.string.prepnutim_se_znamky_a_pisemky_aktualniho_pololet),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp),
@@ -727,7 +759,7 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                 val breakDate = ScheduleEngine.parseDate(state.settings.semesterBreak)
                 if (state.settings.semester == 1 && breakDate != null && LocalDate.now().isAfter(breakDate)) {
                     Text(
-                        "Přelom 1. pololetí už nastal. Přepni na 2. pololetí, až budeš chtít začít novou sadu známek.",
+                        stringResource(R.string.prelom_1_pololeti_uz_nastal_prepni_na_2_pololeti),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(top = 4.dp),
@@ -736,7 +768,7 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                 val yearEnd = ScheduleEngine.parseDate(state.settings.schoolYearEnd)
                 if (yearEnd != null && LocalDate.now().isAfter(yearEnd)) {
                     Text(
-                        "Konec školního roku už nastal. Tlačítkem níže zahájíš nový rok a staré známky zůstanou v archivu.",
+                        stringResource(R.string.konec_skolniho_roku_uz_nastal_tlacitkem_nize_zah),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(top = 4.dp),
@@ -750,13 +782,13 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                 if (archived.isNotEmpty()) {
                     HorizontalDivider(Modifier.padding(vertical = 10.dp))
                     Text(
-                        "Archiv známek",
+                        stringResource(R.string.archiv_znamek),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                     )
                     archived.forEach { (periodId, grades) ->
                         Text(
-                            "${SchoolPeriods.periodLabel(periodId)} · ${grades.size} ${Czech.grades(grades.size)} · průměr ${Grades.formatAverage(Grades.weightedAverage(grades))}",
+                            stringResource(R.string.t_1_s_2_s_3_s_prumer_4_s, SchoolPeriods.periodLabel(periodId), grades.size, Czech.grades(grades.size), Grades.formatAverage(Grades.weightedAverage(grades))),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 2.dp),
@@ -767,7 +799,7 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                     onClick = { newYearOpen = true },
                     modifier = Modifier.padding(top = 10.dp),
                 ) {
-                    Text("Zahájit nový školní rok")
+                    Text(stringResource(R.string.zahajit_novy_skolni_rok))
                 }
             }
         }
@@ -779,13 +811,13 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
             SectionCard {
                 CardTitle(
                     icon = Icons.Rounded.Schedule,
-                    title = "Zvonění a školní rok",
+                    title = stringResource(R.string.zvoneni_a_skolni_rok),
                     trailing = {
                         TextButton(onClick = { schoolOpen = true }) { Text("Upravit") }
                     },
                 )
                 Text(
-                    "Výchozí časy hodin včetně nulté, konec školního roku a přelom pololetí.",
+                    stringResource(R.string.vychozi_casy_hodin_vcetne_nulte_konec_skolniho_r),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -812,18 +844,18 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
             SectionCard {
                 CardTitle(
                     icon = Icons.Rounded.CalendarMonth,
-                    title = "Výchozí rozvrh",
+                    title = stringResource(R.string.vychozi_rozvrh),
                     trailing = {
                         TextButton(onClick = { defaultScheduleOpen = true }) { Text("Upravit") }
                     },
                 )
                 Text(
-                    "Rozvrh pro všední dny od pondělí do pátku. Suplování a praktika ho nikdy nepřepíšou.",
+                    stringResource(R.string.rozvrh_pro_vsedni_dny_od_pondeli_do_patku_suplov),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    "${state.schedule.size} ${Czech.lessons(state.schedule.size)} v základním rozvrhu",
+                    stringResource(R.string.t_1_s_2_s_v_zakladnim_rozvrhu, state.schedule.size, Czech.lessons(state.schedule.size)),
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(top = 6.dp),
                 )
@@ -835,9 +867,25 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
         if (page == SettingsPage.APPEARANCE) {
         item {
             SectionCard {
-                CardTitle(Icons.Rounded.Palette, "Vzhled")
+                CardTitle(Icons.Rounded.Palette, stringResource(R.string.vzhled))
                 Text(
-                    "Režim motivu",
+                    stringResource(R.string.jazyk_rozhrani),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Language.entries.forEach { language ->
+                        FilterChip(
+                            selected = ui.settings.language == language,
+                            onClick = { viewModel.setLanguage(language) },
+                            label = { Text(languageLabel(language)) },
+                            modifier = Modifier.testTag("language-${language.name}"),
+                        )
+                    }
+                }
+                Text(
+                    stringResource(R.string.rezim_motivu),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp),
@@ -852,7 +900,7 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                     }
                 }
                 Text(
-                    "Akcentová barva",
+                    stringResource(R.string.akcentova_barva),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp),
@@ -891,15 +939,15 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                         enabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
                     )
                     Text(
-                        "  Dynamické barvy systému (Material You)",
+                        stringResource(R.string.dynamicke_barvy_systemu_material_you),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
                 Text(
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        "Výchozí volba. Na Androidu 12 a novějším aplikace převezme barvy z tapety. Vlastní akcent zapneš až po vypnutí tohoto přepínače."
+                        stringResource(R.string.vychozi_volba_na_androidu_12_a_novejsim_aplikace)
                     } else {
-                        "Dynamické barvy jsou dostupné od Androidu 12. Na starším systému se používá čistá výchozí M3 paleta nebo zvolený akcent."
+                        stringResource(R.string.dynamicke_barvy_jsou_dostupne_od_androidu_12_na)
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -912,9 +960,9 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
         if (page == SettingsPage.SYNC) {
         item {
             SectionCard {
-                CardTitle(Icons.Rounded.Backup, "Záloha a vzorová data")
+                CardTitle(Icons.Rounded.Backup, stringResource(R.string.zaloha_a_vzorova_data))
                 Text(
-                    "Exportuj čitelný JSON a ulož ho třeba do složky synchronizované přes SyncUp. Import rozvrhu zachová známky a písemky; obnovení celé zálohy nahradí všechna data.",
+                    stringResource(R.string.exportuj_citelny_json_a_uloz_ho_treba_do_slozky),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -923,29 +971,29 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                     modifier = Modifier.padding(top = 8.dp),
                 ) {
                     Button(onClick = { createBackup.launch("skolnicek-backup.json") }) {
-                        Text("Stáhnout zálohu")
+                        Text(stringResource(R.string.stahnout_zalohu))
                     }
                     FilledTonalButton(onClick = { openScheduleImport.launch(arrayOf("*/*")) }) {
                         Text("Importovat rozvrh")
                     }
                     FilledTonalButton(onClick = { openBackup.launch(arrayOf("*/*")) }) {
-                        Text("Obnovit celou zálohu")
+                        Text(stringResource(R.string.obnovit_celou_zalohu))
                     }
                 }
                 Text(
-                    "Import rozvrhu sloučí předměty a hodiny z JSONu. Prázdné položky v souboru nic nesmažou a známky zůstanou.",
+                    stringResource(R.string.import_rozvrhu_slouci_predmety_a_hodiny_z_jsonu),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 6.dp),
                 )
                 HorizontalDivider(Modifier.padding(vertical = 12.dp))
                 Text(
-                    "Vzorová data",
+                    stringResource(R.string.vzorova_data),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    "Ukázkový rozvrh, známky, písemky a volno můžeš jedním krokem smazat a začít s čistým prostorem pro vlastní data.",
+                    stringResource(R.string.ukazkovy_rozvrh_znamky_pisemky_a_volno_muzes_jed),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp),
@@ -962,10 +1010,10 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                         }
                     }
                     FilledTonalButton(onClick = { viewModel.seedDemo() }) {
-                        Text("Načíst ukázková data")
+                        Text(stringResource(R.string.nacist_ukazkova_data))
                     }
                     TextButton(onClick = { resetAllOpen = true }) {
-                        Text("Smazat vše", color = MaterialTheme.colorScheme.error)
+                        Text(stringResource(R.string.smazat_vse), color = MaterialTheme.colorScheme.error)
                     }
                 }
             }
@@ -978,17 +1026,17 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
             SectionCard {
                 CardTitle(Icons.Rounded.Info, "O aplikaci")
                 Text(
-                    "Školníček · nativní aplikace pro Android",
+                    stringResource(R.string.skolnicek_nativni_aplikace_pro_android),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    "Verze ${BuildConfig.VERSION_NAME} · offline-first, data zůstávají v zařízení.",
+                    stringResource(R.string.verze_1_s_offline_first_data_zustavaji_v_zarizen, BuildConfig.VERSION_NAME),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    "Rozvrh se suplováním, dvojhodinovky, známky s váhou, písemky navázané na hodiny a upozornění na pozadí. Bez reklam a bez účtu.",
+                    stringResource(R.string.rozvrh_se_suplovanim_dvojhodinovky_znamky_s_vaho),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp),
@@ -999,7 +1047,7 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                 ) {
                     Icon(Icons.Rounded.School, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text("Spustit průvodce znovu")
+                    Text(stringResource(R.string.spustit_pruvodce_znovu))
                 }
             }
         }
@@ -1047,9 +1095,9 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
 
     semesterSwitchTarget?.let { target ->
         ConfirmDialog(
-            title = "Přepnout na ${target}. pololetí?",
-            text = "Známky a písemky aktuálního pololetí zůstanou v archivu. Nové pololetí začne s čistým průměrem. Rozvrh, suplování, prázdniny a zvonění zůstanou beze změny.",
-            confirmLabel = "Přepnout pololetí",
+            title = stringResource(R.string.prepnout_na_1_s_pololeti, target),
+            text = stringResource(R.string.znamky_a_pisemky_aktualniho_pololeti_zustanou_v),
+            confirmLabel = stringResource(R.string.prepnout_pololeti),
             onConfirm = {
                 viewModel.switchSemester(target)
                 semesterSwitchTarget = null
@@ -1088,7 +1136,7 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
     holidayToDelete?.let { holiday ->
         ConfirmDialog(
             title = "Smazat volno?",
-            text = "${holiday.name} (${holiday.from} – ${holiday.to}) bude odstraněno a rozvrh se pro tyto dny vrátí k běžnému režimu.",
+            text = stringResource(R.string.t_1_s_2_s_3_s_bude_odstraneno_a_rozvrh_se_pro_tyto, holiday.name, holiday.from, holiday.to),
             confirmLabel = "Smazat",
             destructive = true,
             onConfirm = {
@@ -1102,7 +1150,7 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
     if (detachOpen) {
         ConfirmDialog(
             title = "Odpojit synchronizaci?",
-            text = "Soubor zůstane na místě, ale aplikace do něj přestane zapisovat. Data v zařízení zůstanou zachována.",
+            text = stringResource(R.string.soubor_zustane_na_miste_ale_aplikace_do_nej_pres),
             confirmLabel = "Odpojit",
             onConfirm = {
                 viewModel.disconnectSync()
@@ -1114,11 +1162,11 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
 
     if (clearDemoOpen) {
         ConfirmDialog(
-            title = "Smazat vzorová data?",
-            text = "Odstraní se ukázkové předměty, hodiny, známky, písemky, domácí úkoly, docházka, výsledné známky a volno. Tvoje vlastní data zůstanou.",
+            title = stringResource(R.string.smazat_vzorova_data),
+            text = stringResource(R.string.odstrani_se_ukazkove_predmety_hodiny_znamky_pise),
             confirmLabel = "Smazat vzor",
             destructive = true,
-            extraLabel = "Smazat vše",
+            extraLabel = stringResource(R.string.smazat_vse),
             onExtra = {
                 viewModel.resetAll()
                 clearDemoOpen = false
@@ -1133,9 +1181,9 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
 
     if (resetAllOpen) {
         ConfirmDialog(
-            title = "Smazat všechna data?",
-            text = "Tato akce nevratně odstraní celý rozvrh, známky, písemky i nastavení. Zůstane jen prázdný Školníček.",
-            confirmLabel = "Smazat vše",
+            title = stringResource(R.string.smazat_vsechna_data),
+            text = stringResource(R.string.tato_akce_nevratne_odstrani_cely_rozvrh_znamky_p),
+            confirmLabel = stringResource(R.string.smazat_vse),
             destructive = true,
             onConfirm = {
                 viewModel.resetAll()
@@ -1148,11 +1196,11 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
     pairingCode?.let { code ->
         AlertDialog(
             onDismissRequest = { pairingCode = null },
-            title = { Text("Párovací kód je připravený") },
+            title = { Text(stringResource(R.string.parovaci_kod_je_pripraveny)) },
             text = {
                 Column {
                     Text(
-                        "Soubor skolnicek-parovani.json se uložil. Přenes ho na druhé zařízení a tam zvol „Přijmout data z kódu“.",
+                        stringResource(R.string.soubor_skolnicek_parovani_json_se_ulozil_prenes),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Text(
@@ -1165,7 +1213,7 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { pairingCode = null }) { Text("Rozumím") }
+                TextButton(onClick = { pairingCode = null }) { Text(stringResource(R.string.rozumim)) }
             },
         )
     }
@@ -1173,17 +1221,17 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
     if (receiveOpen) {
         AlertDialog(
             onDismissRequest = { receiveOpen = false },
-            title = { Text("Přijmout data z kódu") },
+            title = { Text(stringResource(R.string.prijmout_data_z_kodu)) },
             text = {
                 Column {
                     Text(
-                        "Zadej šestimístný kód z druhého zařízení a vyber jeho soubor skolnicek-parovani.json.",
+                        stringResource(R.string.zadej_sestimistny_kod_z_druheho_zarizeni_a_vyber),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     OutlinedTextField(
                         value = receiveCode,
                         onValueChange = { receiveCode = it.filter(Char::isDigit).take(6) },
-                        label = { Text("Párovací kód") },
+                        label = { Text(stringResource(R.string.parovaci_kod)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.padding(top = 10.dp),
@@ -1201,7 +1249,7 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                 ) { Text("Vybrat soubor") }
             },
             dismissButton = {
-                TextButton(onClick = { receiveOpen = false }) { Text("Zrušit") }
+                TextButton(onClick = { receiveOpen = false }) { Text(stringResource(R.string.zrusit)) }
             },
         )
     }
@@ -1220,29 +1268,29 @@ private fun SettingsOverview(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionCard(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
-            CardTitle(Icons.Rounded.Tune, "Rychlé přepínače")
+            CardTitle(Icons.Rounded.Tune, stringResource(R.string.rychle_prepinace))
             QuickToggleRow(
-                title = "Upozornění",
-                subtitle = if (notificationsEnabled) "Zapnuto · připomínky hodin a písemek" else "Vypnuto",
+                title = stringResource(R.string.upozorneni),
+                subtitle = if (notificationsEnabled) stringResource(R.string.zapnuto_pripominky_hodin_a_pisemek) else "Vypnuto",
                 checked = notificationsEnabled,
                 onCheckedChange = onToggleNotifications,
             )
             QuickToggleRow(
-                title = "Sledování absence",
-                subtitle = if (attendanceEnabled) "Zapnuto · počítá se z rozvrhu" else "Vypnuto",
+                title = stringResource(R.string.sledovani_absence),
+                subtitle = if (attendanceEnabled) stringResource(R.string.zapnuto_pocita_se_z_rozvrhu) else "Vypnuto",
                 checked = attendanceEnabled,
                 onCheckedChange = onToggleAttendance,
             )
         }
         SettingsNavCard(
             icon = Icons.Rounded.Palette,
-            title = "Vzhled a zvonění",
-            subtitle = "$themeLabel · ${state.settings.bells.size} hodin zvonění · výchozí rozvrh",
+            title = stringResource(R.string.vzhled_a_zvoneni),
+            subtitle = stringResource(R.string.t_1_s_2_s_hodin_zvoneni_vychozi_rozvrh, themeLabel, state.settings.bells.size),
             onClick = { onOpen(SettingsPage.APPEARANCE) },
         )
         SettingsNavCard(
             icon = Icons.Rounded.Event,
-            title = "Docházka a prázdniny",
+            title = stringResource(R.string.dochazka_a_prazdniny),
             subtitle = if (state.settings.attendance.enabled) {
                 "Zapnuto · ${CzechCalendar.regionLabel(state.settings.region) ?: "bez oblasti"}"
             } else {
@@ -1252,13 +1300,13 @@ private fun SettingsOverview(
         )
         SettingsNavCard(
             icon = Icons.Rounded.Sync,
-            title = "Synchronizace a záloha",
-            subtitle = "Lokální data · $syncLabel · JSON záloha",
+            title = stringResource(R.string.synchronizace_a_zaloha),
+            subtitle = stringResource(R.string.lokalni_data_1_s_json_zaloha, syncLabel),
             onClick = { onOpen(SettingsPage.SYNC) },
         )
         SettingsNavCard(
             icon = Icons.Rounded.CalendarMonth,
-            title = "Školní rok a aplikace",
+            title = stringResource(R.string.skolni_rok_a_aplikace),
             subtitle = SchoolPeriods.label(state.settings),
             onClick = { onOpen(SettingsPage.SCHOOL) },
         )

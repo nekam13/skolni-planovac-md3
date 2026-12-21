@@ -1,5 +1,8 @@
 package cz.skolnicek.app.ui.components
 
+import cz.skolnicek.app.R
+
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -58,20 +61,23 @@ fun CalendarStrip(
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    "Týden ${weekStart.dayOfMonth}.–${weekStart.plusDays(6).dayOfMonth}.",
+                    stringResource(R.string.tyden_1_s_2_s, weekStart.dayOfMonth, weekStart.plusDays(6).dayOfMonth),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             IconButton(onClick = onPreviousWeek) {
-                Icon(Icons.Rounded.ChevronLeft, contentDescription = "Předchozí týden")
+                Icon(Icons.Rounded.ChevronLeft, contentDescription = stringResource(R.string.predchozi_tyden))
             }
-            TextButton(onClick = onToday) { Text("Dnes") }
+            TextButton(onClick = onToday) { Text(stringResource(R.string.dnes)) }
             IconButton(onClick = onNextWeek) {
-                Icon(Icons.Rounded.ChevronRight, contentDescription = "Další týden")
+                Icon(Icons.Rounded.ChevronRight, contentDescription = stringResource(R.string.dalsi_tyden))
             }
         }
         Spacer(Modifier.height(10.dp))
+        val selectedLabel = stringResource(R.string.vybrany)
+        val todaySelectedLabel = stringResource(R.string.dnes_vybrany)
+        val todayLabel = stringResource(R.string.dnes)
         Row(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -90,9 +96,9 @@ fun CalendarStrip(
                         .semantics {
                             this.selected = date == selectedDate
                             stateDescription = when {
-                                date == selectedDate && date == today -> "Dnes, vybraný"
-                                date == selectedDate -> "Vybraný"
-                                date == today -> "Dnes"
+                                date == selectedDate && date == today -> todaySelectedLabel
+                                date == selectedDate -> selectedLabel
+                                date == today -> todayLabel
                                 else -> ""
                             }
                             contentDescription = ScheduleEngine.formattedDate(date)

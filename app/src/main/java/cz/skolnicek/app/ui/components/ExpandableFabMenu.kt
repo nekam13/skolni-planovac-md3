@@ -1,5 +1,8 @@
 package cz.skolnicek.app.ui.components
 
+import cz.skolnicek.app.R
+
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -43,7 +46,7 @@ fun FabScrim(onDismiss: () -> Unit) {
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
-                onClickLabel = "Zavřít nabídku",
+                onClickLabel = stringResource(R.string.zavrit_nabidku),
                 onClick = onDismiss,
             )
             .testTag("fab-scrim"),

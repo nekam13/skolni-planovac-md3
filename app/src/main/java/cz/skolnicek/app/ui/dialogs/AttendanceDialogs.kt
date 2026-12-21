@@ -1,5 +1,8 @@
 package cz.skolnicek.app.ui.dialogs
 
+import cz.skolnicek.app.R
+
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -52,43 +55,43 @@ fun PlannedAbsenceDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Naplánovat absenci") },
+        title = { Text(stringResource(R.string.naplanovat_absenci)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    "Zapiš dopředu dny, kdy nebudeš ve škole. Absence se objeví v rozvrhu a po daném dni se započítá do přehledu.",
+                    stringResource(R.string.zapis_dopredu_dny_kdy_nebudes_ve_skole_absence_s),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 DateField("Od", from, { from = it })
                 DateField("Do", to, { to = it })
                 DropdownField(
-                    label = "Předmět",
+                    label = stringResource(R.string.predmet),
                     selected = subjectId,
-                    options = listOf<Pair<String?, String>>(null to "Všechny předměty") +
+                    options = listOf<Pair<String?, String>>(null to stringResource(R.string.vsechny_predmety)) +
                         state.subjects.map { it.id to it.name },
                     onSelect = { subjectId = it },
                 )
                 DropdownField(
                     label = "Hodina",
                     selected = slot,
-                    options = listOf<Pair<Int?, String>>(null to "Všechny hodiny") + (0..9).map { it to Czech.slotLabel(it) },
+                    options = listOf<Pair<Int?, String>>(null to stringResource(R.string.vsechny_hodiny)) + (0..9).map { it to Czech.slotLabel(it) },
                     onSelect = { slot = it },
                 )
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it.take(200) },
-                    label = { Text("Poznámka") },
-                    placeholder = { Text("Lékař, rodinná dovolená, školní akce…") },
+                    label = { Text(stringResource(R.string.poznamka)) },
+                    placeholder = { Text(stringResource(R.string.lekar_rodinna_dovolena_skolni_akce)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (!valid) {
                     Text(
-                        "Datum „do“ nesmí být před datem „od“.",
+                        stringResource(R.string.datum_do_nesmi_byt_pred_datem_od),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -107,9 +110,9 @@ fun PlannedAbsenceDialog(
                         note.trim(),
                     )
                 },
-            ) { Text("Naplánovat") }
+            ) { Text(stringResource(R.string.naplanovat)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Zrušit") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.zrusit)) } },
     )
 }
 
@@ -127,7 +130,7 @@ fun AttendanceRecordDialog(
     var note by remember { mutableStateOf(record.note) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Záznam docházky") },
+        title = { Text(stringResource(R.string.zaznam_dochazky)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
@@ -147,13 +150,13 @@ fun AttendanceRecordDialog(
                 if (status != AttendanceStatus.PRESENT) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Switch(checked = planned, onCheckedChange = { planned = it })
-                        Text("  Plánovaná absence", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.planovana_absence), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it.take(200) },
-                    label = { Text("Poznámka") },
+                    label = { Text(stringResource(R.string.poznamka)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -171,7 +174,7 @@ fun AttendanceRecordDialog(
                     )
                 },
             ) {
-                Text("Uložit")
+                Text(stringResource(R.string.ulozit))
             }
         },
         dismissButton = {
@@ -179,7 +182,7 @@ fun AttendanceRecordDialog(
                 TextButton(onClick = { onDelete(record) }) {
                     Text("Smazat", color = MaterialTheme.colorScheme.error)
                 }
-                TextButton(onClick = onDismiss) { Text("Zrušit") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.zrusit)) }
             }
         },
     )

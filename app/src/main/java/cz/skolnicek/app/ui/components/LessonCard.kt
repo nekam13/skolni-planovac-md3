@@ -1,5 +1,8 @@
 package cz.skolnicek.app.ui.components
 
+import cz.skolnicek.app.R
+
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
@@ -139,19 +142,19 @@ fun LessonCard(
                         ) {
                             if (current) {
                                 Tag(
-                                    "Právě probíhá",
+                                    stringResource(R.string.prave_probiha),
                                     container = MaterialTheme.colorScheme.primary,
                                     content = MaterialTheme.colorScheme.onPrimary,
                                 )
                             }
                             if (lesson.dropped) {
                                 Tag(
-                                    "Odpadá",
+                                    stringResource(R.string.odpada),
                                     container = MaterialTheme.colorScheme.errorContainer,
                                     content = MaterialTheme.colorScheme.onErrorContainer,
                                 )
                             }
-                            if (lesson.changed && !lesson.dropped) Tag("Změna")
+                            if (lesson.changed && !lesson.dropped) Tag(stringResource(R.string.zmena))
                             if (lesson.note.isNotBlank()) {
                                 Tag(
                                     lesson.note,
@@ -160,7 +163,7 @@ fun LessonCard(
                                 )
                             }
                             Text(
-                                lesson.room.ifBlank { "Bez místnosti" },
+                                lesson.room.ifBlank { stringResource(R.string.bez_mistnosti_2) },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = content.copy(alpha = 0.9f),
                             )
@@ -198,7 +201,7 @@ fun LessonCard(
                                 )
                                 Spacer(Modifier.width(4.dp))
                                 Text(
-                                    if (item.done) "Úkol splněn: ${item.title}" else "DÚ: ${item.title}",
+                                    if (item.done) stringResource(R.string.ukol_splnen_1_s, item.title) else stringResource(R.string.du_1_s, item.title),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = content,
                                     fontWeight = FontWeight.SemiBold,

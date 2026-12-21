@@ -21,3 +21,11 @@ keystore.properties
 # lokální artefakty
 *.apk
 Material-design-guide.pdf
+
+# iOS / Swift
+ios/Skolnicek.xcodeproj/
+ios/build/
+ios/.build/
+ios/.swiftpm/
+*.ipa
+DerivedData/

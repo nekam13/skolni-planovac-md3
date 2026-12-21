@@ -5,16 +5,24 @@ import cz.skolnicek.app.data.model.Holiday
 import cz.skolnicek.app.ui.ScheduleGreeting
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import java.time.LocalDate
 import java.time.LocalDateTime
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "cs")
 class ScheduleGreetingTest {
 
+    private val context: android.content.Context =
+        org.robolectric.RuntimeEnvironment.getApplication()
     private val monday = LocalDate.of(2026, 3, 2)
 
     @Test
     fun `morning greeting names today's lesson count`() {
         val text = ScheduleGreeting.message(
+            context,
             DemoData.create(monday),
             monday,
             LocalDateTime.of(2026, 3, 2, 7, 30),
@@ -26,6 +34,7 @@ class ScheduleGreetingTest {
     @Test
     fun `afternoon greeting looks at tomorrow`() {
         val text = ScheduleGreeting.message(
+            context,
             DemoData.create(monday),
             monday,
             LocalDateTime.of(2026, 3, 2, 16, 0),
@@ -39,7 +48,7 @@ class ScheduleGreetingTest {
         val state = DemoData.create(monday).copy(
             holidays = listOf(Holiday("Jarní prázdniny", "2026-03-02", "2026-03-06")),
         )
-        val text = ScheduleGreeting.message(state, monday, LocalDateTime.of(2026, 3, 2, 9, 0))
+        val text = ScheduleGreeting.message(context, state, monday, LocalDateTime.of(2026, 3, 2, 9, 0))
         assertTrue(text.contains("Jarní prázdniny"))
         assertTrue(text.contains("odpočiň"))
     }
@@ -47,7 +56,7 @@ class ScheduleGreetingTest {
     @Test
     fun `selected future day includes exams and homework`() {
         val state = DemoData.create(monday)
-        val text = ScheduleGreeting.message(state, LocalDate.of(2026, 3, 4), LocalDateTime.of(2026, 3, 2, 8, 0))
+        val text = ScheduleGreeting.message(context, state, LocalDate.of(2026, 3, 4), LocalDateTime.of(2026, 3, 2, 8, 0))
         assertTrue(text.startsWith("Přehled na středu"))
         assertTrue(text.contains("1 písemka"))
         assertTrue(text.contains("1 domácí úkol"))

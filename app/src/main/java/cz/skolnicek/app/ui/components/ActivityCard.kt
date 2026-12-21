@@ -1,5 +1,8 @@
 package cz.skolnicek.app.ui.components
 
+import cz.skolnicek.app.R
+
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -111,7 +114,7 @@ fun ActivityCard(
                     )
                 }
                 Tag(
-                    text = if (activity.date.isBlank()) "Mimoškolní · každý týden" else "Mimoškolní · jednorázově",
+                    text = if (activity.date.isBlank()) stringResource(R.string.mimoskolni_kazdy_tyden) else stringResource(R.string.mimoskolni_jednorazove),
                     container = content.copy(alpha = 0.12f),
                     content = content,
                 )

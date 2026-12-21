@@ -1,6 +1,9 @@
 package cz.skolnicek.app.ui.screens
 
+import cz.skolnicek.app.R
+
 import androidx.activity.compose.BackHandler
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.tween
@@ -47,6 +50,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -93,6 +97,7 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun ScheduleScreen(ui: UiState, viewModel: MainViewModel, wide: Boolean = false) {
+    val context = LocalContext.current
     val state = ui.state
     val date = ui.selectedDate
     val hasSubjects = state.subjects.isNotEmpty()
@@ -214,10 +219,10 @@ fun ScheduleScreen(ui: UiState, viewModel: MainViewModel, wide: Boolean = false)
             ExpandableFabMenu(
                 expanded = fabExpanded,
                 onExpandedChange = { fabExpanded = it },
-                contentDescription = "Přidat hodinu nebo aktivitu",
+                contentDescription = stringResource(R.string.pridat_hodinu_nebo_aktivitu),
                 actions = listOf(
                     FabMenuAction(
-                        label = "Přidat hodinu",
+                        label = stringResource(R.string.pridat_hodinu),
                         icon = Icons.Rounded.Schedule,
                         onClick = {
                             editorLesson = null
@@ -226,7 +231,7 @@ fun ScheduleScreen(ui: UiState, viewModel: MainViewModel, wide: Boolean = false)
                         },
                     ),
                     FabMenuAction(
-                        label = "Přidat aktivitu / kroužek",
+                        label = stringResource(R.string.pridat_aktivitu_krouzek),
                         icon = Icons.Rounded.Groups,
                         onClick = {
                             activityBeingEdited = null
@@ -247,9 +252,9 @@ fun ScheduleScreen(ui: UiState, viewModel: MainViewModel, wide: Boolean = false)
                     ) {
                         item {
                             PageHeader(
-                                title = "Tvůj rozvrh",
-                                eyebrow = "Vítej zpět · ${ScheduleEngine.weekdayAndDate(date)}",
-                                subtitle = ScheduleGreeting.message(state, date),
+                                title = stringResource(R.string.tvuj_rozvrh),
+                                eyebrow = stringResource(R.string.vitej_zpet_1_s, ScheduleEngine.weekdayAndDate(date)),
+                                subtitle = ScheduleGreeting.message(context, state, date),
                             )
                         }
                         item {
@@ -290,9 +295,9 @@ fun ScheduleScreen(ui: UiState, viewModel: MainViewModel, wide: Boolean = false)
                     ) {
                         item {
                             PageHeader(
-                                title = "Tvůj rozvrh",
-                                eyebrow = "Vítej zpět · ${ScheduleEngine.weekdayAndDate(date)}",
-                                subtitle = ScheduleGreeting.message(state, date),
+                                title = stringResource(R.string.tvuj_rozvrh),
+                                eyebrow = stringResource(R.string.vitej_zpet_1_s, ScheduleEngine.weekdayAndDate(date)),
+                                subtitle = ScheduleGreeting.message(context, state, date),
                             )
                         }
                         item {
@@ -369,8 +374,8 @@ fun ScheduleScreen(ui: UiState, viewModel: MainViewModel, wide: Boolean = false)
 
     examToDelete?.let { exam ->
         ConfirmDialog(
-            title = "Smazat písemku?",
-            text = "Písemka „${exam.title}“ bude odstraněna. Známky zůstanou zachované.",
+            title = stringResource(R.string.smazat_pisemku),
+            text = stringResource(R.string.pisemka_1_s_bude_odstranena_znamky_zustanou_zach, exam.title),
             confirmLabel = "Smazat",
             destructive = true,
             onConfirm = {
@@ -403,8 +408,8 @@ fun ScheduleScreen(ui: UiState, viewModel: MainViewModel, wide: Boolean = false)
 
     homeworkToDelete?.let { item ->
         ConfirmDialog(
-            title = "Smazat domácí úkol?",
-            text = "Úkol „${item.title}“ bude odstraněn. Ostatní data zůstanou zachovaná.",
+            title = stringResource(R.string.smazat_domaci_ukol),
+            text = stringResource(R.string.ukol_1_s_bude_odstranen_ostatni_data_zustanou_za, item.title),
             confirmLabel = "Smazat",
             destructive = true,
             onConfirm = {
@@ -462,7 +467,7 @@ fun ScheduleScreen(ui: UiState, viewModel: MainViewModel, wide: Boolean = false)
     activityToDelete?.let { item ->
         ConfirmDialog(
             title = "Smazat aktivitu?",
-            text = "Aktivita „${item.name}“ bude odstraněna z rozvrhu. Školní výuka ani docházka se nezmění.",
+            text = stringResource(R.string.aktivita_1_s_bude_odstranena_z_rozvrhu_skolni_vy, item.name),
             confirmLabel = "Smazat",
             destructive = true,
             onConfirm = {
@@ -491,7 +496,7 @@ private fun ScheduleStats(lessons: Int, exams: Int, homework: Int) {
         )
         StatTile(
             value = exams.toString(),
-            label = "písemek",
+            label = stringResource(R.string.pisemek),
             icon = Icons.Rounded.EditNote,
             container = MaterialTheme.colorScheme.tertiaryContainer,
             content = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -500,7 +505,7 @@ private fun ScheduleStats(lessons: Int, exams: Int, homework: Int) {
         )
         StatTile(
             value = homework.toString(),
-            label = "úkolů",
+            label = stringResource(R.string.ukolu),
             icon = Icons.AutoMirrored.Rounded.Assignment,
             container = MaterialTheme.colorScheme.secondaryContainer,
             content = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -575,7 +580,7 @@ private fun DayContent(
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SectionTitle(
-            title = "Vyučování",
+            title = stringResource(R.string.vyucovani),
             trailing = if (lessons.isEmpty()) null else "${lessons.size} ${Czech.lessons(lessons.size)}",
         )
         when {
@@ -593,18 +598,18 @@ private fun DayContent(
                 EmptyState(
                     icon = if (schoolDay) Icons.Rounded.WbSunny else Icons.Rounded.BeachAccess,
                     title = when {
-                        !hasSubjects -> "Nejprve si přidej předmět"
-                        schoolDay -> "Žádné hodiny v rozvrhu"
-                        else -> "Víkendový klid"
+                        !hasSubjects -> stringResource(R.string.nejprve_si_pridej_predmet)
+                        schoolDay -> stringResource(R.string.zadne_hodiny_v_rozvrhu)
+                        else -> stringResource(R.string.vikendovy_klid)
                     },
                     text = when {
-                        !hasSubjects -> "Předměty najdeš i v záložce Předměty. Pak můžeš sestavit rozvrh."
-                        schoolDay -> "Přidej si mimořádnou hodinu, nebo uprav svůj výchozí rozvrh v nastavení."
-                        else -> "Na víkend nemáš naplánované vyučování."
+                        !hasSubjects -> stringResource(R.string.predmety_najdes_i_v_zalozce_predmety_pak_muzes_s)
+                        schoolDay -> stringResource(R.string.pridej_si_mimoradnou_hodinu_nebo_uprav_svuj_vych)
+                        else -> stringResource(R.string.na_vikend_nemas_naplanovane_vyucovani)
                     },
                     actionLabel = when {
-                        !hasSubjects -> "Přidat předmět"
-                        schoolDay -> "Přidat mimořádnou hodinu"
+                        !hasSubjects -> stringResource(R.string.pridat_predmet)
+                        schoolDay -> stringResource(R.string.pridat_mimoradnou_hodinu)
                         else -> null
                     },
                     onAction = when {
@@ -666,12 +671,12 @@ private fun DayContent(
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
-                                "Docházka je potvrzená",
+                                stringResource(R.string.dochazka_je_potvrzena),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
                             )
                             Text(
-                                "Všechny hodiny dne mají zapsaný stav. Tlačítka jsou sbalená.",
+                                stringResource(R.string.vsechny_hodiny_dne_maji_zapsany_stav_tlacitka_js),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                             )
@@ -683,7 +688,7 @@ private fun DayContent(
                 SectionCard(containerColor = MaterialTheme.colorScheme.secondaryContainer) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "Upravuješ docházku",
+                            stringResource(R.string.upravujes_dochazku),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.weight(1f),
@@ -694,13 +699,13 @@ private fun DayContent(
             } else {
                 SectionCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
                     Text(
-                        "Výuka skončila",
+                        stringResource(R.string.vyuka_skoncila),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                     Text(
-                        "Nemusíš procházet každou hodinu. Potvrď přítomnost jedním klepnutím – zapsané absence zůstanou.",
+                        stringResource(R.string.nemusis_prochazet_kazdou_hodinu_potvrd_pritomnos),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(top = 2.dp),
@@ -711,18 +716,18 @@ private fun DayContent(
                     ) {
                         Icon(Icons.Rounded.CheckCircle, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
-                        Text("Celý den přítomen")
+                        Text(stringResource(R.string.cely_den_pritomen))
                     }
                 }
             }
         }
         if (activities.isNotEmpty()) {
             SectionTitle(
-                title = "Kroužky a aktivity",
+                title = stringResource(R.string.krouzky_a_aktivity),
                 trailing = "${activities.size} ${Czech.activities(activities.size)}",
                 action = {
                     IconButton(onClick = onAddActivity) {
-                        Icon(Icons.Rounded.Groups, contentDescription = "Přidat aktivitu")
+                        Icon(Icons.Rounded.Groups, contentDescription = stringResource(R.string.pridat_aktivitu))
                     }
                 },
             )
@@ -732,13 +737,13 @@ private fun DayContent(
         }
         if (normal) {
             Text(
-                "Běžný rozvrh · pro tento den platí volno.",
+                stringResource(R.string.bezny_rozvrh_pro_tento_den_plati_volno),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         if (examsToday.isNotEmpty()) {
-            SectionTitle("Písemky v tento den")
+            SectionTitle(stringResource(R.string.pisemky_v_tento_den))
             examsToday.forEach { exam ->
                 ExamCard(
                     exam = exam,
@@ -753,11 +758,11 @@ private fun DayContent(
             }
         }
         SectionTitle(
-            title = "Domácí úkoly",
+            title = stringResource(R.string.domaci_ukoly),
             trailing = if (homeworkToday.isEmpty()) null else "${homeworkToday.size} ${Czech.homework(homeworkToday.size)}",
             action = if (hasSubjects) {
                 {
-                    TextButton(onClick = onAddHomework) { Text("Přidat úkol") }
+                    TextButton(onClick = onAddHomework) { Text(stringResource(R.string.pridat_ukol)) }
                 }
             } else {
                 null
@@ -765,7 +770,7 @@ private fun DayContent(
         )
         if (homeworkToday.isEmpty()) {
             Text(
-                "Zatím žádný domácí úkol. Přidej ho k hodině a připomene se ti v rozvrhu.",
+                stringResource(R.string.zatim_zadny_domaci_ukol_pridej_ho_k_hodine_a_pri),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -811,12 +816,12 @@ private fun HolidayCardContent(
         }
     }
     Text(
-        "Užij si volno! Pro tento den nejsou naplánované žádné vyučovací hodiny.",
+        stringResource(R.string.uzij_si_volno_pro_tento_den_nejsou_naplanovane_z),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 10.dp),
     )
     TextButton(onClick = onShowNormal, modifier = Modifier.padding(top = 4.dp)) {
-        Text("Zobrazit běžný rozvrh")
+        Text(stringResource(R.string.zobrazit_bezny_rozvrh))
     }
 }

@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import cz.skolnicek.app.data.model.Language
 import cz.skolnicek.app.data.model.SubjectSort
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -45,6 +46,7 @@ data class UserSettings(
     val notificationsAsked: Boolean = false,
     val onboardingDone: Boolean = false,
     val subjectSort: SubjectSort = SubjectSort.NAME,
+    val language: Language = Language.SYSTEM,
 )
 
 class UserPrefs(private val context: Context) {
@@ -61,6 +63,7 @@ class UserPrefs(private val context: Context) {
         val NOTIF_ASKED = booleanPreferencesKey("notifications_asked")
         val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
         val SUBJECT_SORT = stringPreferencesKey("subject_sort")
+        val LANGUAGE = stringPreferencesKey("language")
     }
 
     val settings: Flow<UserSettings> = context.dataStore.data.map { preferences ->
@@ -83,6 +86,8 @@ class UserPrefs(private val context: Context) {
             onboardingDone = preferences[Keys.ONBOARDING_DONE] ?: false,
             subjectSort = SubjectSort.entries.firstOrNull { it.name == preferences[Keys.SUBJECT_SORT] }
                 ?: SubjectSort.NAME,
+            language = Language.entries.firstOrNull { it.name == preferences[Keys.LANGUAGE] }
+                ?: Language.SYSTEM,
         )
     }
 
@@ -118,6 +123,8 @@ class UserPrefs(private val context: Context) {
     suspend fun setOnboardingDone(done: Boolean) = context.dataStore.edit { it[Keys.ONBOARDING_DONE] = done }
 
     suspend fun setSubjectSort(sort: SubjectSort) = context.dataStore.edit { it[Keys.SUBJECT_SORT] = sort.name }
+
+    suspend fun setLanguage(language: Language) = context.dataStore.edit { it[Keys.LANGUAGE] = language.name }
 
     /** Vrací true, pokud klíč ještě nebyl doručen (a rovnou ho uloží). */
     suspend fun claimNotificationKey(key: String): Boolean {

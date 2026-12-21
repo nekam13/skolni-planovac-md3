@@ -1,6 +1,9 @@
 package cz.skolnicek.app.ui.screens
 
+import cz.skolnicek.app.R
+
 import androidx.activity.compose.BackHandler
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -95,14 +98,14 @@ fun ExamsScreen(ui: UiState, viewModel: MainViewModel) {
         ) {
             item {
                 PageHeader(
-                    title = "Písemky",
-                    eyebrow = "Plánování bez stresu",
-                    subtitle = "Připrav se včas. Písemka se sama přichytí k hodině svého předmětu.",
+                    title = stringResource(R.string.pisemky),
+                    eyebrow = stringResource(R.string.planovani_bez_stresu),
+                    subtitle = stringResource(R.string.priprav_se_vcas_pisemka_se_sama_prichyti_k_hodin),
                 )
             }
             item {
                 SectionTitle(
-                    title = "Čeká tě",
+                    title = stringResource(R.string.ceka_te),
                     trailing = if (active.isEmpty()) null else "${active.size} ${Czech.exams(active.size)}",
                 )
             }
@@ -111,9 +114,9 @@ fun ExamsScreen(ui: UiState, viewModel: MainViewModel) {
                     SectionCard {
                         EmptyState(
                             icon = Icons.Rounded.EditNote,
-                            title = "Žádné naplánované písemky",
-                            text = "Volný prostor na nové výzvy.",
-                            actionLabel = if (state.subjects.isEmpty()) "Nejprve přidej předmět" else "Naplánovat písemku",
+                            title = stringResource(R.string.zadne_naplanovane_pisemky),
+                            text = stringResource(R.string.volny_prostor_na_nove_vyzvy),
+                            actionLabel = if (state.subjects.isEmpty()) stringResource(R.string.nejprve_pridej_predmet) else stringResource(R.string.naplanovat_pisemku),
                             onAction = if (state.subjects.isEmpty()) null else ({
                                 examBeingEdited = null
                                 examOpen = true
@@ -147,14 +150,14 @@ fun ExamsScreen(ui: UiState, viewModel: MainViewModel) {
             }
             item {
                 SectionTitle(
-                    title = "Domácí úkoly",
+                    title = stringResource(R.string.domaci_ukoly),
                     trailing = if (activeHomework.isEmpty()) null else "${activeHomework.size} ${Czech.homework(activeHomework.size)}",
                 )
             }
             if (activeHomework.isEmpty()) {
                 item {
                     Text(
-                        "Zatím žádný nesplněný úkol.",
+                        stringResource(R.string.zatim_zadny_nesplneny_ukol),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -180,7 +183,7 @@ fun ExamsScreen(ui: UiState, viewModel: MainViewModel) {
             if (doneHomework.isNotEmpty()) {
                 item {
                     SectionTitle(
-                        title = "Splněné úkoly",
+                        title = stringResource(R.string.splnene_ukoly),
                         trailing = "${doneHomework.size} ${Czech.homework(doneHomework.size)}",
                     )
                 }
@@ -203,14 +206,14 @@ fun ExamsScreen(ui: UiState, viewModel: MainViewModel) {
             }
             item {
                 SectionTitle(
-                    title = "Dokončené písemky",
+                    title = stringResource(R.string.dokoncene_pisemky),
                     trailing = if (done.isEmpty()) null else "${done.size} ${Czech.exams(done.size)}",
                 )
             }
             if (done.isEmpty()) {
                 item {
                     Text(
-                        "Po dopsání písemky ji uzavři výslednou známkou.",
+                        stringResource(R.string.po_dopsani_pisemky_ji_uzavri_vyslednou_znamkou),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -234,10 +237,10 @@ fun ExamsScreen(ui: UiState, viewModel: MainViewModel) {
             ExpandableFabMenu(
                 expanded = fabExpanded,
                 onExpandedChange = { fabExpanded = it },
-                contentDescription = "Přidat písemku nebo úkol",
+                contentDescription = stringResource(R.string.pridat_pisemku_nebo_ukol),
                 actions = listOf(
                     FabMenuAction(
-                        label = "Přidat písemku",
+                        label = stringResource(R.string.pridat_pisemku),
                         icon = Icons.Rounded.EditNote,
                         onClick = {
                             examBeingEdited = null
@@ -245,7 +248,7 @@ fun ExamsScreen(ui: UiState, viewModel: MainViewModel) {
                         },
                     ),
                     FabMenuAction(
-                        label = "Přidat úkol",
+                        label = stringResource(R.string.pridat_ukol),
                         icon = Icons.AutoMirrored.Rounded.Assignment,
                         onClick = {
                             homeworkBeingEdited = null
@@ -316,8 +319,8 @@ fun ExamsScreen(ui: UiState, viewModel: MainViewModel) {
 
     homeworkDeleteTarget?.let { item ->
         ConfirmDialog(
-            title = "Smazat domácí úkol?",
-            text = "Úkol „${item.title}“ bude odstraněn. Ostatní data zůstanou zachovaná.",
+            title = stringResource(R.string.smazat_domaci_ukol),
+            text = stringResource(R.string.ukol_1_s_bude_odstranen_ostatni_data_zustanou_za, item.title),
             confirmLabel = "Smazat",
             destructive = true,
             onConfirm = {
@@ -330,8 +333,8 @@ fun ExamsScreen(ui: UiState, viewModel: MainViewModel) {
 
     deleteTarget?.let { exam ->
         ConfirmDialog(
-            title = "Smazat písemku?",
-            text = "Písemka „${exam.title}“ bude odstraněna. Známky zůstanou zachované.",
+            title = stringResource(R.string.smazat_pisemku),
+            text = stringResource(R.string.pisemka_1_s_bude_odstranena_znamky_zustanou_zach, exam.title),
             confirmLabel = "Smazat",
             destructive = true,
             onConfirm = {

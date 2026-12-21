@@ -1,6 +1,9 @@
 package cz.skolnicek.app.ui
 
+import cz.skolnicek.app.R
+
 import android.app.Application
+import androidx.annotation.StringRes
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -16,6 +19,7 @@ import cz.skolnicek.app.data.model.BackupCodec
 import cz.skolnicek.app.data.model.BackupValidation
 import cz.skolnicek.app.data.model.Exam
 import cz.skolnicek.app.data.model.Grade
+import cz.skolnicek.app.data.model.HolidayCatalog
 import cz.skolnicek.app.data.model.Holiday
 import cz.skolnicek.app.data.model.Homework
 import cz.skolnicek.app.data.model.Lesson
@@ -55,7 +59,7 @@ import kotlin.random.Random
 
 data class UndoEvent(
     val message: String,
-    val actionLabel: String = "Zpět",
+    val actionLabel: String? = null,
     val onUndo: suspend () -> Unit,
 )
 
@@ -72,6 +76,10 @@ data class UiState(
 )
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
+
+    private fun s(@StringRes id: Int, vararg args: Any): String =
+        getApplication<Application>().getString(id, *args)
+
 
     private val container = (application as SkolnicekApp).container
     private val repository = container.repository
@@ -151,45 +159,45 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun saveExam(exam: Exam) = action {
         repository.saveExam(exam)
         val saved = repository.state.value.exams.firstOrNull { it.id == exam.id }
-        if (saved?.lessonId != null) "Písemka je navázaná na hodinu." else "Písemka uložena · předmět ten den nemá hodinu."
+        if (saved?.lessonId != null) s(R.string.pisemka_je_navazana_na_hodinu) else s(R.string.pisemka_ulozena_predmet_ten_den_nema_hodinu)
     }
 
     fun deleteExam(examId: String) = action {
         val exam = repository.state.value.exams.firstOrNull { it.id == examId }
         repository.deleteExam(examId)
         if (exam != null) {
-            _undoEvents.emit(UndoEvent("Písemka smazána.") { repository.saveExam(exam) })
+            _undoEvents.emit(UndoEvent(s(R.string.pisemka_smazana)) { repository.saveExam(exam) })
             null
         } else {
-            "Písemka smazána."
+            s(R.string.pisemka_smazana)
         }
     }
 
     fun finishExam(exam: Exam, grade: Grade) = action {
         repository.finishExam(exam.id, grade)
-        "Písemka uzavřena a známka připsána."
+        s(R.string.pisemka_uzavrena_a_znamka_pripsana)
     }
 
     // ------------------------------------------------------------------ domácí úkoly
 
     fun saveHomework(homework: Homework) = action {
         repository.saveHomework(homework)
-        if (homework.lessonId != null) "Domácí úkol je navázaný na hodinu." else "Domácí úkol uložen."
+        if (homework.lessonId != null) s(R.string.domaci_ukol_je_navazany_na_hodinu) else s(R.string.domaci_ukol_ulozen)
     }
 
     fun toggleHomework(homeworkId: String) = action {
         repository.toggleHomework(homeworkId)
-        "Domácí úkol upraven."
+        s(R.string.domaci_ukol_upraven)
     }
 
     fun deleteHomework(homeworkId: String) = action {
         val homework = repository.state.value.homework.firstOrNull { it.id == homeworkId }
         repository.deleteHomework(homeworkId)
         if (homework != null) {
-            _undoEvents.emit(UndoEvent("Domácí úkol smazán.") { repository.saveHomework(homework) })
+            _undoEvents.emit(UndoEvent(s(R.string.domaci_ukol_smazan)) { repository.saveHomework(homework) })
             null
         } else {
-            "Domácí úkol smazán."
+            s(R.string.domaci_ukol_smazan)
         }
     }
 
@@ -197,29 +205,29 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun saveGrade(grade: Grade) = action {
         repository.saveGrade(grade)
-        "Známka přidána."
+        s(R.string.znamka_pridana)
     }
 
     fun deleteGrade(gradeId: String) = action {
         val grade = repository.state.value.grades.firstOrNull { it.id == gradeId }
         repository.deleteGrade(gradeId)
         if (grade != null) {
-            _undoEvents.emit(UndoEvent("Známka smazána.") { repository.saveGrade(grade) })
+            _undoEvents.emit(UndoEvent(s(R.string.znamka_smazana)) { repository.saveGrade(grade) })
             null
         } else {
-            "Známka smazána."
+            s(R.string.znamka_smazana)
         }
     }
 
     fun saveSubject(subject: Subject) = action {
         val exists = repository.state.value.subjects.any { it.id == subject.id }
         repository.saveSubject(subject)
-        if (exists) "Předmět upraven." else "Předmět přidán."
+        if (exists) s(R.string.predmet_upraven) else s(R.string.predmet_pridan)
     }
 
     fun deleteSubject(subject: Subject) = action {
         repository.deleteSubject(subject.id)
-        "Předmět a jeho data byla smazána."
+        s(R.string.predmet_a_jeho_data_byla_smazana)
     }
 
     // ------------------------------------------------------------------ absence a vysvědčení
@@ -232,17 +240,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 thresholdPercent = threshold.coerceIn(0, 100),
             ),
         )
-        if (enabled) "Sledování absence je zapnuté." else "Sledování absence je vypnuté."
+        if (enabled) s(R.string.sledovani_absence_je_zapnute) else s(R.string.sledovani_absence_je_vypnute)
     }
 
     fun saveAttendance(record: AttendanceRecord) = action {
         repository.saveAttendance(record)
-        "Docházka uložena."
+        s(R.string.dochazka_ulozena)
     }
 
     fun setLessonAttendance(date: LocalDate, lesson: ResolvedLesson, status: AttendanceStatus?) = action {
         repository.setLessonAttendance(date, lesson, status)
-        if (status == null) "Záznam absence odstraněn." else "Docházka uložena."
+        if (status == null) s(R.string.zaznam_absence_odstranen) else s(R.string.dochazka_ulozena)
     }
 
     fun planAttendance(
@@ -253,13 +261,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         note: String,
     ) = action {
         repository.planAttendance(from, to, subjectId, slot, note)
-        "Plánovaná absence byla zapsána do rozvrhu."
+        s(R.string.planovana_absence_byla_zapsana_do_rozvrhu)
     }
 
     fun markDayPresent(date: LocalDate) = action {
         val count = repository.markDayPresent(date)
         if (count == 0) {
-            "Docházka už byla vyplněná."
+            s(R.string.dochazka_uz_byla_vyplnena)
         } else {
             "Přítomnost potvrzena u $count ${if (count == 1) "hodiny" else "hodin"}."
         }
@@ -267,45 +275,45 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun deleteAttendance(record: AttendanceRecord) = action {
         repository.deleteAttendance(record.id)
-        _undoEvents.emit(UndoEvent("Záznam absence smazán.") { repository.saveAttendance(record) })
+        _undoEvents.emit(UndoEvent(s(R.string.zaznam_absence_smazan)) { repository.saveAttendance(record) })
         null
     }
 
     fun saveReportGrade(report: ReportGrade) = action {
         repository.saveReportGrade(report)
-        "Výsledná známka z vysvědčení uložena."
+        s(R.string.vysledna_znamka_z_vysvedceni_ulozena)
     }
 
     fun deleteReportGrade(id: String) = action {
         repository.deleteReportGrade(id)
-        "Výsledná známka odstraněna."
+        s(R.string.vysledna_znamka_odstranena)
     }
 
     // ------------------------------------------------------------------ rozvrh
 
     fun saveLessonChange(date: LocalDate, change: LessonChange, extra: Boolean) = action {
         repository.saveLessonChange(date, change, extra)
-        if (extra) "Mimořádná hodina přidána." else "Změna platí jen pro tento den."
+        if (extra) s(R.string.mimoradna_hodina_pridana) else s(R.string.zmena_plati_jen_pro_tento_den)
     }
 
     fun resetLessonChange(date: LocalDate, sourceId: String) = action {
         repository.resetLessonChange(date, sourceId)
-        "Hodina je zpět ve výchozím stavu."
+        s(R.string.hodina_je_zpet_ve_vychozim_stavu)
     }
 
     fun deleteExtraLesson(date: LocalDate, extraId: String) = action {
         repository.deleteExtraLesson(date, extraId)
-        "Mimořádná hodina smazána."
+        s(R.string.mimoradna_hodina_smazana)
     }
 
     fun saveDefaultDay(weekday: Int, lessons: List<Lesson>) = action {
         repository.saveDefaultDay(weekday, lessons)
-        "Výchozí rozvrh uložen."
+        s(R.string.vychozi_rozvrh_ulozen)
     }
 
     fun moveLesson(date: LocalDate, sourceId: String, targetId: String) = action {
         repository.moveLesson(date, sourceId, targetId)
-        "Hodina přesunuta jen pro tento den."
+        s(R.string.hodina_presunuta_jen_pro_tento_den)
     }
 
     // ------------------------------------------------------------------ aktivity
@@ -313,29 +321,39 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun saveActivity(activity: Activity) = action {
         val exists = repository.state.value.activities.any { it.id == activity.id }
         repository.saveActivity(activity)
-        if (exists) "Aktivita upravena." else "Aktivita přidána do rozvrhu."
+        if (exists) "Aktivita upravena." else s(R.string.aktivita_pridana_do_rozvrhu)
     }
 
     fun deleteActivity(activity: Activity) = action {
         repository.deleteActivity(activity.id)
-        _undoEvents.emit(UndoEvent("Aktivita smazána.") { repository.saveActivity(activity) })
+        _undoEvents.emit(UndoEvent(s(R.string.aktivita_smazana)) { repository.saveActivity(activity) })
         null
     }
 
     fun moveExam(examId: String, date: LocalDate, lessonKey: String? = null) = action {
         repository.moveExam(examId, date, lessonKey)
         val exam = repository.state.value.exams.firstOrNull { it.id == examId }
-        if (exam?.lessonId != null) "Písemka přesunuta k vyučovací hodině." else "Písemka přesunuta, ale předmět ten den nemá hodinu."
+        if (exam?.lessonId != null) s(R.string.pisemka_presunuta_k_vyucovaci_hodine) else s(R.string.pisemka_presunuta_ale_predmet_ten_den_nema_hodin)
     }
 
     // ------------------------------------------------------------------ volno a nastavení
 
     fun addHoliday(holiday: Holiday) = action {
         if (holiday.from > holiday.to) {
-            "Datum „od“ nemůže být po datu „do“."
+            s(R.string.datum_od_nemuze_byt_po_datu_do)
         } else {
             repository.addHoliday(holiday)
-            "Volno přidáno do kalendáře."
+            s(R.string.volno_pridano_do_kalendare)
+        }
+    }
+
+    fun applyHolidayCalendar(countryId: String? = null, regionId: String? = null, turnus: Int? = null) {
+        action {
+            val state = repository.applyHolidayCalendar(countryId, regionId, turnus) ?: return@action null
+            val country = HolidayCatalog.country(state.settings.country)
+            val region = HolidayCatalog.regionLabel(country.id, state.settings.region).orEmpty()
+            val generated = state.holidays.count { it.source == HolidayCatalog.SOURCE }
+            s(R.string.svatky_a_prazdniny_pro_1_s_2_s_jsou_nac, country.label, region, generated)
         }
     }
 
@@ -346,12 +364,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val count = repository.state.value.holidays.count {
             it.source == cz.skolnicek.app.data.model.CzechCalendar.SOURCE
         }
-        "Svátky a prázdniny pro $label, turnus $selectedTurnus, jsou načtené offline ($count záznamů)."
+        s(R.string.svatky_a_prazdniny_pro_1_s_turnus_2_s_jsou_nacte, label, selectedTurnus, count)
     }
 
     fun deleteHoliday(holiday: Holiday) = action {
         repository.deleteHoliday(holiday)
-        "Volno odstraněno."
+        s(R.string.volno_odstraneno)
     }
 
     fun saveSchoolSettings(
@@ -360,12 +378,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         bells: List<cz.skolnicek.app.data.model.Bell>,
     ) = action {
         repository.saveSchoolSettings(schoolYearEnd, semesterBreak, bells)
-        "Nastavení zvonění a pololetí uloženo."
+        s(R.string.nastaveni_zvoneni_a_pololeti_ulozeno)
     }
 
     fun switchSemester(semester: Int) = action {
         repository.switchSemester(semester)
-        "Přepnuto na ${SchoolPeriods.semesterLabel(semester)}. Známky předchozího pololetí zůstaly v archivu."
+        s(R.string.prepnuto_na_1_s_znamky_predchoziho_pololeti_zust, SchoolPeriods.semesterLabel(semester))
     }
 
     fun startNewSchoolYear(
@@ -374,7 +392,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         carrySchedule: Boolean,
     ) = action {
         repository.startNewSchoolYear(carrySubjects, carryBells, carrySchedule)
-        "Nový školní rok zahájen. Staré známky zůstaly v archivu."
+        s(R.string.novy_skolni_rok_zahajen_stare_znamky_zustaly_v_a)
     }
 
     fun setNotifications(enabled: Boolean, lead: Int, hour: Int) = action {
@@ -387,9 +405,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         )
         if (enabled) {
             if (!Notifications.hasPermission(appContext)) requestNotificationPermission?.invoke()
-            "Upozornění uložena."
+            s(R.string.upozorneni_ulozena)
         } else {
-            "Upozornění vypnuta."
+            s(R.string.upozorneni_vypnuta)
         }
     }
 
@@ -397,12 +415,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             prefs.markNotificationsAsked()
             if (granted) {
-                _messages.emit("Upozornění jsou povolena.")
+                _messages.emit(s(R.string.upozorneni_jsou_povolena))
             } else {
                 repository.saveNotifications(
                     repository.state.value.settings.notifications.copy(enabled = false),
                 )
-                _messages.emit("Bez povolení systém nedovolí upozornění zobrazit.")
+                _messages.emit(s(R.string.bez_povoleni_system_nedovoli_upozorneni_zobrazit))
             }
         }
     }
@@ -410,7 +428,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun testNotification() {
         if (!Notifications.hasPermission(appContext)) {
             requestNotificationPermission?.invoke()
-            viewModelScope.launch { _messages.emit("Nejprve povol upozornění.") }
+            viewModelScope.launch { _messages.emit(s(R.string.nejprve_povol_upozorneni)) }
             return
         }
         Notifications.post(
@@ -420,27 +438,31 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             appContext.getString(cz.skolnicek.app.R.string.notification_test_title),
             appContext.getString(cz.skolnicek.app.R.string.notification_test_body),
         )
-        viewModelScope.launch { _messages.emit("Zkušební upozornění odesláno.") }
+        viewModelScope.launch { _messages.emit(s(R.string.zkusebni_upozorneni_odeslano)) }
     }
 
     // ------------------------------------------------------------------ vzorová data
 
     fun clearDemo() = action {
         repository.clearDemoData()
-        "Vzorová data smazána. Máš čistý prostor pro vlastní rozvrh."
+        s(R.string.vzorova_data_smazana_mas_cisty_prostor_pro_vlast)
     }
 
     fun resetAll() = action {
         repository.resetAll()
-        "Všechna data byla smazána."
+        s(R.string.vsechna_data_byla_smazana)
     }
 
     fun seedDemo() = action {
         repository.seedDemoData()
-        "Ukázková data jsou připravena."
+        s(R.string.ukazkova_data_jsou_pripravena)
     }
 
     // ------------------------------------------------------------------ vzhled
+
+    fun setLanguage(language: cz.skolnicek.app.data.model.Language) {
+        viewModelScope.launch { prefs.setLanguage(language) }
+    }
 
     fun setSubjectSort(sort: SubjectSort) {
         viewModelScope.launch { prefs.setSubjectSort(sort) }
@@ -482,13 +504,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun exportBackup(uri: Uri) = action {
         val text = BackupCodec.encode(repository.state.value)
         writeText(uri, text)
-        "Záloha uložena."
+        s(R.string.zaloha_ulozena)
     }
 
     fun exportSchedulePdf(uri: Uri, weekStart: LocalDate) = action {
         val bytes = SchedulePdfExporter.render(repository.state.value, weekStart)
         writeBytes(uri, bytes)
-        "Rozvrh uložen do PDF."
+        s(R.string.rozvrh_ulozen_do_pdf)
     }
 
     /** Připraví PDF v cache a vrátí URI pro Androidí sdílení. */
@@ -497,8 +519,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val file = SchedulePdfExporter.writeToCache(appContext, repository.state.value, weekStart)
             SchedulePdfExporter.uriFor(appContext, file)
         } catch (error: Exception) {
-            android.util.Log.e("Skolnicek", "PDF se nepodařilo vytvořit", error)
-            _messages.emit("PDF se nepodařilo vytvořit.")
+            android.util.Log.e("Skolnicek", s(R.string.pdf_se_nepodarilo_vytvorit), error)
+            _messages.emit(s(R.string.pdf_se_nepodarilo_vytvorit_2))
             null
         }
     }
@@ -508,9 +530,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         when (val result = BackupCodec.validate(text)) {
             is BackupValidation.Valid -> {
                 repository.importState(result.state)
-                "Záloha byla úspěšně obnovena."
+                s(R.string.zaloha_byla_uspesne_obnovena)
             }
-            is BackupValidation.Invalid -> "Import se nezdařil: ${result.errors.first()}"
+            is BackupValidation.Invalid -> s(R.string.import_se_nezdaril_1_s, result.errors.first())
         }
     }
 
@@ -521,31 +543,31 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             is BackupValidation.Valid -> {
                 repository.importSchedule(result.state)
                 val state = repository.state.value
-                "Rozvrh načten: ${state.schedule.size} hodin, ${state.subjects.size} předmětů. Známky a písemky zůstaly zachované."
+                s(R.string.rozvrh_nacten_1_s_hodin_2_s_predmetu_znamky_a_pi, state.schedule.size, state.subjects.size)
             }
-            is BackupValidation.Invalid -> "Import rozvrhu se nezdařil: ${result.errors.first()}"
+            is BackupValidation.Invalid -> s(R.string.import_rozvrhu_se_nezdaril_1_s, result.errors.first())
         }
     }
 
     fun exportPairing(uri: Uri, code: String) = action {
         writeText(uri, PairingFile.encode(repository.state.value, code))
-        "Párovací soubor uložen."
+        s(R.string.parovaci_soubor_ulozen)
     }
 
     fun importPairing(uri: Uri, code: String) = action {
         val text = readText(uri)
         when (val pairing = PairingFile.verify(text, code)) {
-            PairingFile.Result.MissingCode -> "Vybraný soubor neobsahuje párovací kód."
-            PairingFile.Result.CodeMismatch -> "Párovací kód nesouhlasí s vybraným souborem."
+            PairingFile.Result.MissingCode -> s(R.string.vybrany_soubor_neobsahuje_parovaci_kod)
+            PairingFile.Result.CodeMismatch -> s(R.string.parovaci_kod_nesouhlasi_s_vybranym_souborem)
             PairingFile.Result.Tampered ->
-                "Obsah párovacího souboru byl po uložení změněn. Soubor nepoužívej a vytvoř nový."
-            PairingFile.Result.Invalid -> "Vybraný soubor není platný párovací soubor."
+                s(R.string.obsah_parovaciho_souboru_byl_po_ulozeni_zmenen_s)
+            PairingFile.Result.Invalid -> s(R.string.vybrany_soubor_neni_platny_parovaci_soubor)
             is PairingFile.Result.Valid -> when (val result = BackupCodec.validate(pairing.json)) {
                 is BackupValidation.Valid -> {
                     repository.importState(result.state)
-                    "Data z druhého zařízení byla načtena."
+                    s(R.string.data_z_druheho_zarizeni_byla_nactena)
                 }
-                is BackupValidation.Invalid -> "Import se nezdařil: ${result.errors.first()}"
+                is BackupValidation.Invalid -> s(R.string.import_se_nezdaril_1_s, result.errors.first())
             }
         }
     }
@@ -567,7 +589,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun disconnectSync() = action {
         syncManager.disconnect()
-        "Synchronizace odpojena. Data zůstávají jen v tomto zařízení."
+        s(R.string.synchronizace_odpojena_data_zustavaji_jen_v_tomt)
     }
 
     fun syncNow() = action {
@@ -586,17 +608,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun syncMessage(status: SyncStatus, result: SyncResult? = null): String = when (result) {
-        SyncResult.WROTE_LOCAL -> "Data z tohoto zařízení byla zapsána do souboru."
-        SyncResult.PULLED_REMOTE -> "Načtena novější data ze sdíleného souboru."
-        SyncResult.UP_TO_DATE -> "Data jsou synchronizovaná."
-        SyncResult.NO_FILE -> "Nejprve vyber soubor nebo složku pro synchronizaci."
-        SyncResult.CONFLICT -> "Soubor i zařízení mají novější změny. Vyber, kterou verzi ponechat."
-        SyncResult.ERROR -> status.message ?: "Se souborem se nepodařilo pracovat."
+        SyncResult.WROTE_LOCAL -> s(R.string.data_z_tohoto_zarizeni_byla_zapsana_do_souboru)
+        SyncResult.PULLED_REMOTE -> s(R.string.nactena_novejsi_data_ze_sdileneho_souboru)
+        SyncResult.UP_TO_DATE -> s(R.string.data_jsou_synchronizovana)
+        SyncResult.NO_FILE -> s(R.string.nejprve_vyber_soubor_nebo_slozku_pro_synchroniza)
+        SyncResult.CONFLICT -> s(R.string.soubor_i_zarizeni_maji_novejsi_zmeny_vyber_ktero)
+        SyncResult.ERROR -> status.message ?: s(R.string.se_souborem_se_nepodarilo_pracovat)
         null -> when (status.state) {
-            cz.skolnicek.app.data.sync.SyncState.ERROR -> status.message ?: "Se souborem se nepodařilo pracovat."
-            cz.skolnicek.app.data.sync.SyncState.CONFLICT -> "Soubor i zařízení mají novější změny. Vyber, kterou verzi ponechat."
-            cz.skolnicek.app.data.sync.SyncState.LOCAL_ONLY -> "Nejprve vyber soubor nebo složku pro synchronizaci."
-            else -> "Synchronizováno."
+            cz.skolnicek.app.data.sync.SyncState.ERROR -> status.message ?: s(R.string.se_souborem_se_nepodarilo_pracovat)
+            cz.skolnicek.app.data.sync.SyncState.CONFLICT -> s(R.string.soubor_i_zarizeni_maji_novejsi_zmeny_vyber_ktero)
+            cz.skolnicek.app.data.sync.SyncState.LOCAL_ONLY -> s(R.string.nejprve_vyber_soubor_nebo_slozku_pro_synchroniza)
+            else -> s(R.string.synchronizovano)
         }
     }
 
@@ -612,12 +634,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 android.util.Log.e("Skolnicek", "Akce selhala", error)
                 _messages.emit(
                     when (error) {
-                        is FileTooLargeException -> error.message ?: "Soubor je příliš velký."
-                        is SecurityException -> "K souboru nemám potřebné oprávnění."
-                        is java.io.IOException -> "Soubor se nepodařilo přečíst nebo zapsat."
+                        is FileTooLargeException -> error.message ?: s(R.string.soubor_je_prilis_velky)
+                        is SecurityException -> s(R.string.k_souboru_nemam_potrebne_opravneni)
+                        is java.io.IOException -> s(R.string.soubor_se_nepodarilo_precist_nebo_zapsat)
                         is IllegalArgumentException ->
-                            error.message?.takeIf { it.isNotBlank() } ?: "Data nejsou platná."
-                        else -> "Akci se nepodařilo dokončit. Zkus to znovu."
+                            error.message?.takeIf { it.isNotBlank() } ?: s(R.string.data_nejsou_platna)
+                        else -> s(R.string.akci_se_nepodarilo_dokoncit_zkus_to_znovu)
                     },
                 )
             }
@@ -626,7 +648,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private suspend fun readText(uri: Uri): String = withContext(Dispatchers.IO) {
         appContext.contentResolver.openInputStream(uri)?.use { BoundedText.read(it) }
-            ?: throw IllegalStateException("Soubor nelze přečíst.")
+            ?: throw IllegalStateException(s(R.string.soubor_nelze_precist))
     }
 
     private suspend fun writeText(uri: Uri, text: String) = writeBytes(uri, text.toByteArray(Charsets.UTF_8))
@@ -634,7 +656,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private suspend fun writeBytes(uri: Uri, bytes: ByteArray) = withContext(Dispatchers.IO) {
         val stream = appContext.contentResolver.openOutputStream(uri, "wt")
             ?: appContext.contentResolver.openOutputStream(uri, "w")
-            ?: throw IllegalStateException("Soubor nelze otevřít pro zápis.")
+            ?: throw IllegalStateException(s(R.string.soubor_nelze_otevrit_pro_zapis))
         stream.use { it.write(bytes) }
     }
 

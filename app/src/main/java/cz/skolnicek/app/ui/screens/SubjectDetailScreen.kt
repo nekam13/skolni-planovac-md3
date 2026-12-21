@@ -1,5 +1,8 @@
 package cz.skolnicek.app.ui.screens
 
+import cz.skolnicek.app.R
+
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -105,7 +108,7 @@ internal fun SubjectDetail(
                 TextButton(onClick = onBack) {
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text("Zpět na předměty")
+                    Text(stringResource(R.string.zpet_na_predmety))
                 }
             }
         }
@@ -128,14 +131,14 @@ internal fun SubjectDetail(
                             style = MaterialTheme.typography.headlineMedium.tabular(),
                             fontWeight = FontWeight.Bold,
                         )
-                        Text("vážený průměr", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.vazeny_prumer), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 10.dp)) {
                     FilledTonalButton(onClick = onAddGrade) {
                         Icon(Icons.Rounded.Add, contentDescription = null)
                         Spacer(Modifier.width(4.dp))
-                        Text("Známka")
+                        Text(stringResource(R.string.znamka))
                     }
                     TextButton(onClick = onEditSubject) {
                         Icon(Icons.Rounded.Edit, contentDescription = null)
@@ -146,7 +149,7 @@ internal fun SubjectDetail(
                     IconButton(onClick = onDeleteSubject) {
                         Icon(
                             Icons.Rounded.Delete,
-                            contentDescription = "Smazat předmět",
+                            contentDescription = stringResource(R.string.smazat_predmet),
                             tint = MaterialTheme.colorScheme.error,
                         )
                     }
@@ -154,16 +157,16 @@ internal fun SubjectDetail(
             }
         }
         item {
-            SectionTitle("Známky", if (grades.isEmpty()) null else "${grades.size} ${Czech.grades(grades.size)}")
+            SectionTitle(stringResource(R.string.znamky), if (grades.isEmpty()) null else "${grades.size} ${Czech.grades(grades.size)}")
         }
         if (grades.isEmpty()) {
             item {
                 SectionCard {
                     EmptyState(
                         icon = Icons.Rounded.School,
-                        title = "Zatím žádná známka",
-                        text = "Přidej známku s váhou 1 až 10. Průměr se přepočítá okamžitě.",
-                        actionLabel = "Přidat známku",
+                        title = stringResource(R.string.zatim_zadna_znamka),
+                        text = stringResource(R.string.pridej_znamku_s_vahou_1_az_10_prumer_se_prepocit),
+                        actionLabel = stringResource(R.string.pridat_znamku),
                         onAction = onAddGrade,
                     )
                 }
@@ -178,10 +181,10 @@ internal fun SubjectDetail(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Insights, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(8.dp))
-                    Text("Předvídač známek", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.predvidac_znamek), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 }
                 Text(
-                    "Zkus, co by se stalo s průměrem. Zkušební známky se neuloží, dokud je výslovně nepřevedeš na skutečné.",
+                    stringResource(R.string.zkus_co_by_se_stalo_s_prumerem_zkusebni_znamky_s),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp),
@@ -196,7 +199,7 @@ internal fun SubjectDetail(
                         style = MaterialTheme.typography.headlineSmall.tabular(),
                         fontWeight = FontWeight.Bold,
                     )
-                    Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = "Simulovaný průměr")
+                    Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = stringResource(R.string.simulovany_prumer))
                     Text(
                         Grades.formatAverage(simulatedAverage),
                         style = MaterialTheme.typography.headlineSmall.tabular(),
@@ -217,15 +220,15 @@ internal fun SubjectDetail(
                         simulated.forEachIndexed { index, sim ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Tag(
-                                    "Zkušební ${sim.value}",
+                                    stringResource(R.string.zkusebni_1_s, sim.value),
                                     container = MaterialTheme.colorScheme.tertiaryContainer,
                                     content = MaterialTheme.colorScheme.onTertiaryContainer,
                                 )
                                 Spacer(Modifier.width(8.dp))
-                                Text("váha ${sim.weight}", style = MaterialTheme.typography.labelSmall.tabular())
+                                Text(stringResource(R.string.vaha_1_s, sim.weight), style = MaterialTheme.typography.labelSmall.tabular())
                                 Spacer(Modifier.weight(1f))
                                 IconButton(onClick = { simulated.removeAt(index) }) {
-                                    Icon(Icons.Rounded.Close, contentDescription = "Odebrat zkušební známku")
+                                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.odebrat_zkusebni_znamku))
                                 }
                             }
                         }
@@ -235,7 +238,7 @@ internal fun SubjectDetail(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.padding(top = 6.dp),
                 ) {
-                    FilledTonalButton(onClick = { whatIfOpen = true }) { Text("Přidat zkušební známku") }
+                    FilledTonalButton(onClick = { whatIfOpen = true }) { Text(stringResource(R.string.pridat_zkusebni_znamku)) }
                     TextButton(onClick = { simulated.clear() }, enabled = simulated.isNotEmpty()) { Text("Resetovat") }
                 }
                 if (simulated.isNotEmpty()) {
@@ -244,15 +247,15 @@ internal fun SubjectDetail(
                             onSaveSimulated(simulated.toList())
                             simulated.clear()
                         },
-                    ) { Text("Uložit jako skutečnou známku") }
+                    ) { Text(stringResource(R.string.ulozit_jako_skutecnou_znamku)) }
                 }
             }
         }
         item {
             SectionCard {
-                Text("Vysvědčení", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.vysvedceni), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "Výsledná známka za pololetí je jen evidence. Průběžný vážený průměr neovlivní.",
+                    stringResource(R.string.vysledna_znamka_za_pololeti_je_jen_evidence_prub),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp),
@@ -268,7 +271,7 @@ internal fun SubjectDetail(
                             modifier = Modifier.weight(1f),
                         )
                         DropdownField(
-                            label = "Známka",
+                            label = stringResource(R.string.znamka),
                             selected = existing?.value.orEmpty(),
                             options = listOf("" to "—") + Grades.values.map { it to it },
                             onSelect = { value ->
@@ -290,7 +293,7 @@ internal fun SubjectDetail(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.Event, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.width(8.dp))
-                        Text("Absence předmětu", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.absence_predmetu), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     }
                     AttendanceSummaryBlock(summary, Modifier.padding(top = 8.dp))
                     AttendanceHeatmap(state, subject.id, modifier = Modifier.padding(top = 10.dp))
@@ -298,18 +301,18 @@ internal fun SubjectDetail(
                         FilledTonalButton(onClick = onPlanAttendance) {
                             Icon(Icons.Rounded.Event, contentDescription = null)
                             Spacer(Modifier.width(4.dp))
-                            Text("Naplánovat absenci")
+                            Text(stringResource(R.string.naplanovat_absenci))
                         }
                     }
                 }
             }
             item {
-                SectionTitle("Záznamy docházky", if (records.isEmpty()) null else "${records.size}")
+                SectionTitle(stringResource(R.string.zaznamy_dochazky), if (records.isEmpty()) null else "${records.size}")
             }
             if (records.isEmpty()) {
                 item {
                     Text(
-                        "Zatím žádné záznamy. Po skončení hodiny ji můžeš označit přímo v rozvrhu.",
+                        stringResource(R.string.zatim_zadne_zaznamy_po_skonceni_hodiny_ji_muzes),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -357,7 +360,7 @@ private fun GradeRow(grade: Grade, onEdit: () -> Unit) {
                 if (grade.star) {
                     Icon(
                         Icons.Rounded.Star,
-                        contentDescription = "Oblíbená známka",
+                        contentDescription = stringResource(R.string.oblibena_znamka),
                         modifier = Modifier.padding(start = 2.dp).size(14.dp),
                         tint = MaterialTheme.colorScheme.primary,
                     )
@@ -379,9 +382,9 @@ private fun GradeRow(grade: Grade, onEdit: () -> Unit) {
                     )
                 }
             }
-            Tag("váha ${grade.weight}")
+            Tag(stringResource(R.string.vaha_1_s, grade.weight))
             IconButton(onClick = onEdit) {
-                Icon(Icons.Rounded.Edit, contentDescription = "Upravit známku")
+                Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.upravit_znamku))
             }
         }
     }
@@ -420,7 +423,7 @@ private fun AttendanceRecordRow(record: AttendanceRecord, onEdit: () -> Unit) {
                             MaterialTheme.colorScheme.onTertiaryContainer
                         },
                     )
-                    if (record.planned) Tag("Plánovaná")
+                    if (record.planned) Tag(stringResource(R.string.planovana))
                 }
                 if (record.note.isNotBlank()) {
                     Text(
@@ -431,7 +434,7 @@ private fun AttendanceRecordRow(record: AttendanceRecord, onEdit: () -> Unit) {
                 }
             }
             IconButton(onClick = onEdit) {
-                Icon(Icons.Rounded.Edit, contentDescription = "Upravit záznam docházky")
+                Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.upravit_zaznam_dochazky))
             }
         }
     }
@@ -442,9 +445,9 @@ internal fun EmptyDetail(onAddSubject: (() -> Unit)? = null) {
     Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
         EmptyState(
             icon = Icons.AutoMirrored.Rounded.MenuBook,
-            title = if (onAddSubject == null) "Vyber předmět" else "Zatím žádný předmět",
-            text = "Vlevo je seznam předmětů. Klepnutím otevřeš známky, předvídač a absenci.",
-            actionLabel = if (onAddSubject == null) null else "Přidat první předmět",
+            title = if (onAddSubject == null) stringResource(R.string.vyber_predmet) else stringResource(R.string.zatim_zadny_predmet),
+            text = stringResource(R.string.vlevo_je_seznam_predmetu_klepnutim_otevres_znamk),
+            actionLabel = if (onAddSubject == null) null else stringResource(R.string.pridat_prvni_predmet),
             onAction = onAddSubject,
         )
     }

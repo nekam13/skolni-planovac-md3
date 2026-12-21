@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cz.skolnicek.app.notify.Notifications
 import cz.skolnicek.app.ui.AppRoot
+import cz.skolnicek.app.ui.LocalizedContent
 import cz.skolnicek.app.ui.MainViewModel
 import cz.skolnicek.app.ui.theme.SkolnicekTheme
 
@@ -61,7 +62,9 @@ class MainActivity : ComponentActivity() {
                         },
                     )
                 }
-                AppRoot(viewModel)
+                LocalizedContent(language = ui.settings.language) {
+                    AppRoot(viewModel)
+                }
             }
         }
     }

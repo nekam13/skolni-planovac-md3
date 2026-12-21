@@ -1,5 +1,8 @@
 package cz.skolnicek.app.ui.components
 
+import cz.skolnicek.app.R
+
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -111,7 +114,7 @@ fun DragHandle(
     var origin by remember { mutableStateOf(Offset.Zero) }
     Icon(
         imageVector = icon,
-        contentDescription = "Přesunout",
+        contentDescription = stringResource(R.string.presunout),
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier
             .onGloballyPositioned { origin = it.boundsInRoot().topLeft }

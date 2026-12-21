@@ -32,7 +32,7 @@ import java.time.LocalDate
 
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "w411dp-h891dp-420dpi")
+@Config(sdk = [34], qualifiers = "cs-w411dp-h891dp-420dpi")
 class ScreenshotTest {
 
     @get:Rule
