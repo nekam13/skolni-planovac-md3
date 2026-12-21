@@ -89,7 +89,7 @@ private fun DayBody(content: DayWidgetContent) {
                         content.lessonCount > 0 -> "${content.lessonCount} ${Plurals.lessons(LocalContext.current, content.lessonCount)}"
                         content.holidayName != null -> LocalContext.current.getString(cz.skolnicek.app.R.string.volno_kratce)
                         content.emptyTitle != null -> content.emptyTitle
-                        else -> "Bez výuky"
+                        else -> LocalContext.current.getString(cz.skolnicek.app.R.string.bez_vyuky)
                     },
                     style = TextStyle(
                         color = GlanceTheme.colors.onSurfaceVariant,
@@ -156,7 +156,7 @@ private fun DayBody(content: DayWidgetContent) {
                 item {
                     Column {
                         Text(
-                            content.emptyTitle ?: "Dnes žádné vyučování.",
+                            content.emptyTitle ?: LocalContext.current.getString(cz.skolnicek.app.R.string.widget_dnes_zadne_vyucovani),
                             style = TextStyle(
                                 color = GlanceTheme.colors.onSurface,
                                 fontSize = 13.sp,
@@ -187,7 +187,7 @@ private fun DayBody(content: DayWidgetContent) {
             if (content.activities.isNotEmpty()) {
                 item {
                     Text(
-                        "Kroužky a aktivity",
+                        LocalContext.current.getString(cz.skolnicek.app.R.string.widget_krouzky),
                         modifier = GlanceModifier.padding(top = 8.dp, bottom = 4.dp),
                         style = TextStyle(
                             color = GlanceTheme.colors.onSurfaceVariant,
@@ -218,7 +218,7 @@ private fun DayBody(content: DayWidgetContent) {
 
             item {
                 Text(
-                    "Otevřít Školníček",
+                    LocalContext.current.getString(cz.skolnicek.app.R.string.widget_otevrit),
                     modifier = GlanceModifier.padding(top = 8.dp),
                     style = TextStyle(
                         color = GlanceTheme.colors.primary,
@@ -285,7 +285,7 @@ private fun LessonRow(row: WidgetLessonRow) {
             }
             if (row.changed && !row.dropped) {
                 Text(
-                    "Změna",
+                    LocalContext.current.getString(cz.skolnicek.app.R.string.widget_zmena),
                     style = TextStyle(
                         color = GlanceTheme.colors.primary,
                         fontSize = 10.sp,

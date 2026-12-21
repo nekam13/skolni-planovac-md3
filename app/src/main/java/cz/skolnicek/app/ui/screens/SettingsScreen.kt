@@ -557,7 +557,7 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                         FilterChip(
                             selected = country.id == item.id,
                             onClick = { viewModel.applyHolidayCalendar(countryId = item.id, regionId = "") },
-                            label = { Text(item.label) },
+                            label = { Text(stringResource(item.labelRes)) },
                             modifier = Modifier.testTag("country-${item.id}"),
                         )
                     }
@@ -734,7 +734,11 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    "Konec 1. pololetí: ${state.settings.semesterBreak.ifBlank { "nenastaveno" }} · konec roku: ${state.settings.schoolYearEnd.ifBlank { "nenastaveno" }}",
+                    stringResource(
+                        R.string.konec_pololeti_a_konec_roku,
+                        state.settings.semesterBreak.ifBlank { stringResource(R.string.nenastaveno) },
+                        state.settings.schoolYearEnd.ifBlank { stringResource(R.string.nenastaveno) },
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp),
@@ -833,7 +837,10 @@ fun SettingsScreen(ui: UiState, viewModel: MainViewModel) {
                     }
                 }
                 Text(
-                    "Konec 1. pololetí: ${state.settings.semesterBreak.ifBlank { "nenastaveno" }}",
+                    stringResource(
+                        R.string.konec_pololeti,
+                        state.settings.semesterBreak.ifBlank { stringResource(R.string.nenastaveno) },
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(top = 8.dp),
                 )

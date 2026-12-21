@@ -130,7 +130,7 @@ fun LessonCard(
                         }
                         val slotText = if (lesson.slot == 0) "H0" else "H${lesson.slot}"
                         Text(
-                            text = "${lesson.teacher.ifBlank { "Učitel není zadán" }} · " +
+                            text = "${lesson.teacher.ifBlank { stringResource(R.string.ucitel_neni_zadan) }} · " +
                                 if (group.combined) "$slotText–H${group.secondSlot}" else slotText,
                             style = MaterialTheme.typography.bodySmall,
                             color = content.copy(alpha = 0.9f),

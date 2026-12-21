@@ -59,7 +59,7 @@ class ReminderWorker(
 
         val key = inputData.getString(KEY_KEY) ?: return
         if (!prefs.claimNotificationKey(key)) return
-        val message = NotificationText.lesson(state, date, lesson)
+        val message = NotificationText.lesson(state, date, lesson, applicationContext)
         Notifications.post(
             applicationContext,
             Notifications.CHANNEL_LESSONS,
@@ -91,8 +91,8 @@ class ReminderWorker(
         val key = inputData.getString(KEY_KEY) ?: return
         if (!prefs.claimNotificationKey(key)) return
         val message = when (type) {
-            TYPE_EXAM_EVE -> NotificationText.examEve(state, exam)
-            else -> NotificationText.examWeekend(state, exam)
+            TYPE_EXAM_EVE -> NotificationText.examEve(state, exam, applicationContext)
+            else -> NotificationText.examWeekend(state, exam, applicationContext)
         }
         Notifications.post(
             applicationContext,
@@ -115,7 +115,7 @@ class ReminderWorker(
             if (minutes !in 0..lead) return@forEach
             val key = "lesson-$today-${lesson.id}"
             if (!prefs.claimNotificationKey(key)) return@forEach
-            val message = NotificationText.lesson(state, today, lesson)
+            val message = NotificationText.lesson(state, today, lesson, applicationContext)
             Notifications.post(
                 applicationContext,
                 Notifications.CHANNEL_LESSONS,
@@ -131,7 +131,7 @@ class ReminderWorker(
             if (examDate == today.plusDays(1) && now.hour >= reminderHour) {
                 val key = "exam-eve-${exam.id}"
                 if (prefs.claimNotificationKey(key)) {
-                    val message = NotificationText.examEve(state, exam)
+                    val message = NotificationText.examEve(state, exam, applicationContext)
                     Notifications.post(
                         applicationContext,
                         Notifications.CHANNEL_EXAMS,
@@ -146,7 +146,7 @@ class ReminderWorker(
             if (days in 1..8 && today.dayOfWeek.value >= 6 && now.hour >= 10) {
                 val key = "exam-weekend-${exam.id}"
                 if (prefs.claimNotificationKey(key)) {
-                    val message = NotificationText.examWeekend(state, exam)
+                    val message = NotificationText.examWeekend(state, exam, applicationContext)
                     Notifications.post(
                         applicationContext,
                         Notifications.CHANNEL_EXAMS,

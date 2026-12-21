@@ -270,7 +270,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (count == 0) {
             s(R.string.dochazka_uz_byla_vyplnena)
         } else {
-            "Přítomnost potvrzena u $count ${if (count == 1) "hodiny" else "hodin"}."
+            s(
+                R.string.pritomnost_potvrzena,
+                count,
+                cz.skolnicek.app.util.Plurals.lessons(appContext, count),
+            )
         }
     }
 
@@ -354,7 +358,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val country = HolidayCatalog.country(state.settings.country)
             val region = HolidayCatalog.regionLabel(country.id, state.settings.region).orEmpty()
             val generated = state.holidays.count { it.source == HolidayCatalog.SOURCE }
-            s(R.string.svatky_a_prazdniny_pro_1_s_2_s_jsou_nac, country.label, region, generated)
+            s(R.string.svatky_a_prazdniny_pro_1_s_2_s_jsou_nac, s(country.labelRes), region, generated)
         }
     }
 
