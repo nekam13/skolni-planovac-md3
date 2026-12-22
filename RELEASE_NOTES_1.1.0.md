@@ -39,8 +39,9 @@ pro iPhone a iPad. Balíček zůstává `cz.skolnicek.app`.
 ## Audit a opravy
 
 - Opravena validace JSON překladů a doplněny chybějící české i anglické texty.
-- Sjednoceno počítání absence: školní akce zůstává ve jmenovateli, ale nikdy
-  se nepočítá jako zameškaná, takže přidání akce procento nezvýší.
+- Sjednoceno počítání absence: hodiny školní akce se do celkového počtu
+  ani do zameškaných hodin vůbec nezahrnují, takže přidání akce procento
+  absence neovlivní.
 - Odstraněny mrtvé parametry a duplicitní stavy ve formulářích, doplněny
   `contentDescription` a čitelné stavy v light i dark režimu.
 - Importovaná data se validují před zápisem, soubory se čtou s limitem velikosti
