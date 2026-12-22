@@ -105,7 +105,20 @@ final class SyncManager: ObservableObject {
         defer {
             if accessing { url.stopAccessingSecurityScopedResource() }
         }
-        let remote = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            await push()
+            return
+        }
+        let remote: String
+        do {
+            remote = try BackupCodec.readText(from: url, limit: BackupCodec.maxBytes)
+        } catch BackupCodec.ReadError.tooLarge {
+            status = .failed(L10n.t("backup.tooLarge"))
+            return
+        } catch {
+            status = .failed(L10n.t("settings.syncFailed"))
+            return
+        }
         if remote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             await push()
             return

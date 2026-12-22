@@ -13,6 +13,7 @@
     <string name="aktualizovat_pro_1_s">Aktualizovat pro %1$s</string>
     <string name="archiv_znamek">Archiv známek</string>
     <string name="barva_predmetu_se_pocita_z_celeho_nazvu_takze_je">Barva předmětu se počítá z celého názvu, takže je vždy stejná.</string>
+    <string name="bez_absence">Bez absence</string>
     <string name="bez_ciziho_cloudu_vyber_json_soubor_ve_slozce_kt">Bez cizího cloudu. Vyber JSON soubor ve složce, kterou spravuje SyncUp (Syncthing). </string>
     <string name="bez_mistnosti">bez místnosti</string>
     <string name="bez_mistnosti_2">Bez místnosti</string>
@@ -44,6 +45,7 @@
     <string name="den_v_tydnu">Den v týdnu</string>
     <string name="dnes">Dnes</string>
     <string name="dnes_vybrany">Dnes, vybraný</string>
+    <string name="do_10_min">do 10 min</string>
     <string name="dobre_rano">Dobré ráno</string>
     <string name="dochazka_a_absence">Docházka a absence</string>
     <string name="dochazka_a_prazdniny">Docházka a prázdniny</string>
@@ -57,6 +59,7 @@
     <string name="domaci_ukol_upraven">Domácí úkol upraven.</string>
     <string name="domaci_ukoly">Domácí úkoly</string>
     <string name="du_1_s">DÚ: %1$s</string>
+    <string name="dvojhodinovka">Dvojhodinovka</string>
     <string name="dynamicke_barvy_jsou_dostupne_od_androidu_12_na">Dynamické barvy jsou dostupné od Androidu 12. Na starším systému se používá čistá výchozí M3 paleta nebo zvolený akcent.</string>
     <string name="dynamicke_barvy_material_you">  Dynamické barvy Material You</string>
     <string name="dynamicke_barvy_systemu_material_you">  Dynamické barvy systému (Material You)</string>
@@ -193,8 +196,8 @@
     <string name="pisemka_uzavrena_a_znamka_pripsana">Písemka uzavřena a známka připsána.</string>
     <string name="pisemky">Písemky</string>
     <string name="pisemky_v_tento_den">Písemky v tento den</string>
-    <string name="planovana">Plánovaná</string>
-    <string name="planovana_absence">  Plánovaná absence</string>
+    <string name="planovana">Plánováno</string>
+    <string name="planovana_absence">Plánovaná absence</string>
     <string name="planovana_absence_byla_zapsana_do_rozvrhu">Plánovaná absence byla zapsána do rozvrhu.</string>
     <string name="planovani_bez_stresu">Plánování bez stresu</string>
     <string name="planovano_1_s">Plánováno %1$s</string>
@@ -210,7 +213,7 @@
     <string name="povolit_upozorneni_2">  Povolit upozornění</string>
     <string name="pozdni">Pozdní</string>
     <string name="pozdni_1_s">Pozdní %1$s</string>
-    <string name="pozdni_brzky">Pozdní / brzký</string>
+    <string name="pozdni_brzky">Pozdní příchod / brzký odchod</string>
     <string name="poznamka">Poznámka</string>
     <string name="poznamka_napr_praktikum">Poznámka (např. praktikum)</string>
     <string name="poznamka_volitelne">Poznámka (volitelné)</string>
@@ -282,6 +285,7 @@
     <string name="pritomen">Přítomen</string>
     <string name="pritomnost_potvrzena">Přítomnost potvrzena u %1$d %2$s.</string>
     <string name="pro_graf_vyvoje_potrebujes_alespon_dve_znamky">Pro graf vývoje potřebuješ alespoň dvě známky.</string>
+    <string name="procenta">Procenta</string>
     <string name="prumer">Průměr</string>
     <string name="prumery_vyvoj_a_absence_na_jednom_miste">Průměry, vývoj a absence na jednom místě.</string>
     <string name="pruvodce_muzes_kdykoli_spustit_znovu_v_nastaveni">Průvodce můžeš kdykoli spustit znovu v Nastavení → O aplikaci. Všechna data zůstávají v tomto zařízení.</string>
@@ -304,6 +308,27 @@
     <string name="sdilet_rozvrh_do_pdf">Sdílet rozvrh do PDF</string>
     <string name="se_souborem_se_nepodarilo_pracovat">Se souborem se nepodařilo pracovat.</string>
     <string name="simulovany_prumer">Simulovaný průměr</string>
+    <string name="skolni_akce">Školní akce</string>
+    <string name="skolni_akce_cely_den">Celé dny</string>
+    <string name="skolni_akce_do">Do</string>
+    <string name="skolni_akce_do_hodiny">Do hodiny</string>
+    <string name="skolni_akce_hodiny">Vybrané hodiny</string>
+    <string name="skolni_akce_nazev">Název akce</string>
+    <string name="skolni_akce_nazev_povinny">Zadej název akce.</string>
+    <string name="skolni_akce_nezapocteno_1_s">Nezapočteno: %1$d h</string>
+    <string name="skolni_akce_nova">Nová školní akce</string>
+    <string name="skolni_akce_od">Od</string>
+    <string name="skolni_akce_od_hodiny">Od hodiny</string>
+    <string name="skolni_akce_poznamka">Poznámka (nepovinná)</string>
+    <string name="skolni_akce_pridat">Přidat školní akci</string>
+    <string name="skolni_akce_rozsah">Rozsah</string>
+    <string name="skolni_akce_skolni_rok">Školní akce se do absence nezapočítává</string>
+    <string name="skolni_akce_smazana">Školní akce smazána.</string>
+    <string name="skolni_akce_smazat">Smazat školní akci?</string>
+    <string name="skolni_akce_smazat_text">Akce %1$s bude odstraněna. Výchozí rozvrh zůstane zachován.</string>
+    <string name="skolni_akce_spatny_rozsah">Konec akce nesmí být před začátkem.</string>
+    <string name="skolni_akce_ulozena">Školní akce uložena.</string>
+    <string name="skolni_akce_upravit">Upravit školní akci</string>
     <string name="skolni_rok_1_s_se_uzavre_a_zacne_2_s">Školní rok %1$s se uzavře a začne %2$s.</string>
     <string name="skolni_rok_a_aplikace">Školní rok a aplikace</string>
     <string name="skolni_rok_a_pololeti">Školní rok a pololetí</string>
@@ -315,6 +340,7 @@
     <string name="sledovani_absence_kraj_a_turnus_jarnich_prazdnin">Sledování absence, kraj a turnus jarních prázdnin.</string>
     <string name="sledovani_absence_zustane_vypnute_muzes_ho_zapno">Sledování absence zůstane vypnuté. Můžeš ho zapnout kdykoli v Nastavení.</string>
     <string name="smazat">Smazat</string>
+    <string name="smazat_aktivitu">Smazat aktivitu?</string>
     <string name="smazat_domaci_ukol">Smazat domácí úkol?</string>
     <string name="smazat_domaci_ukol_2">Smazat domácí úkol</string>
     <string name="smazat_mimoradnou_hodinu">Smazat mimořádnou hodinu</string>

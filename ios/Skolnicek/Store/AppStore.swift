@@ -165,6 +165,17 @@ final class AppStore: ObservableObject {
         }
     }
 
+    func updateSubject(_ subject: Subject, name: String, abbr: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        let short = abbr.trimmingCharacters(in: .whitespacesAndNewlines)
+        persist { state in
+            guard let index = state.subjects.firstIndex(where: { $0.id == subject.id }) else { return }
+            state.subjects[index].name = trimmed
+            state.subjects[index].abbr = short.isEmpty ? String(trimmed.prefix(2)).uppercased() : short
+        }
+    }
+
     func deleteSubject(_ subject: Subject) {
         persist { state in
             state.subjects.removeAll { $0.id == subject.id }
@@ -174,6 +185,10 @@ final class AppStore: ObservableObject {
             state.attendance.removeAll { $0.subjectId == subject.id }
             state.reportGrades.removeAll { $0.subjectId == subject.id }
             state.schedule.removeAll { $0.subjectId == subject.id }
+            state.exceptions = state.exceptions.compactMap { exception in
+                let kept = exception.lessons.filter { $0.subjectId != subject.id }
+                return kept.isEmpty ? nil : DayException(date: exception.date, lessons: kept)
+            }
         }
     }
 
@@ -193,8 +208,32 @@ final class AppStore: ObservableObject {
         }
     }
 
+    func updateGrade(_ grade: Grade, value: String, weight: Int, star: Bool, note: String) {
+        persist { state in
+            guard let index = state.grades.firstIndex(where: { $0.id == grade.id }) else { return }
+            state.grades[index].value = value
+            state.grades[index].weight = min(max(weight, 1), 10)
+            state.grades[index].star = star
+            state.grades[index].note = note
+        }
+    }
+
     func deleteGrade(_ grade: Grade) {
-        persist { state in state.grades.removeAll { $0.id == grade.id } }
+        persist { state in
+            state.grades.removeAll { $0.id == grade.id }
+            state.exams = state.exams.map {
+                $0.gradeId == grade.id ? Exam(
+                    id: $0.id,
+                    title: $0.title,
+                    description: $0.description,
+                    subjectId: $0.subjectId,
+                    date: $0.date,
+                    lessonId: $0.lessonId,
+                    gradeId: nil,
+                    periodId: $0.periodId
+                ) : $0
+            }
+        }
     }
 
     func setReportGrade(subjectId: String, semester: Int, value: String) {
@@ -285,6 +324,20 @@ final class AppStore: ObservableObject {
         }
     }
 
+    func updateExam(_ exam: Exam, title: String, subjectId: String, date: Day, note: String) {
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        persist { state in
+            guard let index = state.exams.firstIndex(where: { $0.id == exam.id }) else { return }
+            state.exams[index].title = trimmed
+            state.exams[index].description = note
+            state.exams[index].subjectId = subjectId
+            state.exams[index].date = date.iso
+            state.exams[index].lessonId = ScheduleEngine.lessonsForDate(state, day: date)
+                .first { $0.subjectId == subjectId }?.sourceId
+        }
+    }
+
     func deleteExam(_ exam: Exam) {
         persist { state in state.exams.removeAll { $0.id == exam.id } }
     }
@@ -338,15 +391,103 @@ final class AppStore: ObservableObject {
         }
     }
 
+    func updateHomework(_ homework: Homework, title: String, subjectId: String, date: Day, note: String) {
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        persist { state in
+            guard let index = state.homework.firstIndex(where: { $0.id == homework.id }) else { return }
+            state.homework[index].title = trimmed
+            state.homework[index].description = note
+            state.homework[index].subjectId = subjectId
+            state.homework[index].date = date.iso
+            state.homework[index].lessonId = ScheduleEngine.lessonsForDate(state, day: date)
+                .first { $0.subjectId == subjectId }?.sourceId
+        }
+    }
+
     func deleteHomework(_ homework: Homework) {
         persist { state in state.homework.removeAll { $0.id == homework.id } }
+    }
+
+    // ------------------------------------------------------------------ suplování a změny
+
+    func lessonChanges(for day: Day) -> [LessonChange] {
+        state.exceptions.first { $0.date == day.iso }?.lessons ?? []
+    }
+
+    /// Změna se váže na datum, takže výchozí rozvrh zůstává beze změny.
+    func saveLessonChange(_ day: Day, change: LessonChange) {
+        persist { state in
+            var changes = state.exceptions.first { $0.date == day.iso }?.lessons ?? []
+            let matches: (LessonChange) -> Bool = { item in
+                if change.extra { return item.extra && item.id == change.id }
+                return !item.extra && item.sourceId == change.sourceId
+            }
+            if let index = changes.firstIndex(where: matches) {
+                changes[index] = change
+            } else {
+                changes.append(change)
+            }
+            state.exceptions.removeAll { $0.date == day.iso }
+            state.exceptions.append(DayException(date: day.iso, lessons: changes))
+        }
+    }
+
+    func removeLessonChange(_ day: Day, change: LessonChange) {
+        persist { state in
+            guard let index = state.exceptions.firstIndex(where: { $0.date == day.iso }) else { return }
+            state.exceptions[index].lessons.removeAll { item in
+                change.extra ? (item.extra && item.id == change.id) : (!item.extra && item.sourceId == change.sourceId)
+            }
+            if state.exceptions[index].lessons.isEmpty {
+                state.exceptions.remove(at: index)
+            }
+        }
+    }
+
+    func clearLessonChanges(_ day: Day) {
+        persist { state in state.exceptions.removeAll { $0.date == day.iso } }
+    }
+
+    // ------------------------------------------------------------------ školní akce
+
+    func saveSchoolAction(_ action: SchoolAction) {
+        let trimmed = action.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, let from = Day(iso: action.from), let to = Day(iso: action.to), from <= to else {
+            return
+        }
+        guard (action.fromSlot == nil) == (action.toSlot == nil) else { return }
+        if let fromSlot = action.fromSlot, let toSlot = action.toSlot {
+            guard (0...9).contains(fromSlot), (0...9).contains(toSlot), fromSlot <= toSlot, from == to else {
+                return
+            }
+        }
+        persist { state in
+            var copy = action
+            copy.name = trimmed
+            copy.note = action.note.trimmingCharacters(in: .whitespacesAndNewlines)
+            copy.schoolYear = action.schoolYear.isEmpty ? state.settings.schoolYear : action.schoolYear
+            if let index = state.schoolActions.firstIndex(where: { $0.id == copy.id }) {
+                state.schoolActions[index] = copy
+            } else {
+                state.schoolActions.append(copy)
+            }
+        }
+    }
+
+    func deleteSchoolAction(_ action: SchoolAction) {
+        persist { state in state.schoolActions.removeAll { $0.id == action.id } }
+    }
+
+    func schoolActions(for day: Day) -> [SchoolAction] {
+        SchoolActions.forDay(state, day: day)
     }
 
     // ------------------------------------------------------------------ docházka
 
     /// Potvrzená přítomnost jen u hodin, které už skončily a nemají záznam.
     func markDayPresent(_ day: Day) {
-        let lessons = ScheduleEngine.lessonsForDate(state, day: day).filter { !$0.dropped }
+        let lessons = ScheduleEngine.lessonsForDate(state, day: day).filter { !$0.dropped && !$0.excused }
         persist { state in
             for lesson in lessons {
                 let exists = state.attendance.contains {
@@ -372,9 +513,11 @@ final class AppStore: ObservableObject {
     }
 
     func markAbsence(_ day: Day, lesson: ResolvedLesson, status: AttendanceStatus) {
+        guard !lesson.excused else { return }
         persist { state in
             state.attendance.removeAll {
-                $0.date == day.iso && $0.subjectId == lesson.subjectId && $0.lessonId == lesson.sourceId
+                $0.date == day.iso && $0.subjectId == lesson.subjectId &&
+                    ($0.lessonId == lesson.sourceId || $0.lessonId == lesson.id)
             }
             state.attendance.append(
                 AttendanceRecord(
@@ -392,8 +535,40 @@ final class AppStore: ObservableObject {
         }
     }
 
+    func clearAttendance(_ day: Day, lesson: ResolvedLesson) {
+        guard !lesson.excused else { return }
+        persist { state in
+            state.attendance.removeAll {
+                $0.date == day.iso && $0.subjectId == lesson.subjectId &&
+                    ($0.lessonId == lesson.sourceId || $0.lessonId == lesson.id)
+            }
+        }
+    }
+
     func attendanceRecord(_ day: Day, lesson: ResolvedLesson) -> AttendanceRecord? {
         AttendanceEngine.recordFor(state.currentAttendance, day: day, lesson: lesson)
+    }
+
+    func saveAttendance(_ record: AttendanceRecord) {
+        var copy = record
+        copy.note = record.note.trimmingCharacters(in: .whitespacesAndNewlines)
+        if copy.schoolYear.isEmpty { copy.schoolYear = state.settings.schoolYear }
+        persist { state in
+            state.attendance.removeAll { existing in
+                existing.id != copy.id && existing.date == copy.date &&
+                    existing.subjectId == copy.subjectId &&
+                    (copy.lessonId.map { existing.lessonId == $0 } ?? (existing.slot == copy.slot))
+            }
+            if let index = state.attendance.firstIndex(where: { $0.id == copy.id }) {
+                state.attendance[index] = copy
+            } else {
+                state.attendance.append(copy)
+            }
+        }
+    }
+
+    func deleteAttendance(_ record: AttendanceRecord) {
+        persist { state in state.attendance.removeAll { $0.id == record.id } }
     }
 
     func setAttendanceEnabled(_ enabled: Bool) {
@@ -484,16 +659,21 @@ final class AppStore: ObservableObject {
     func importBackup(_ text: String) -> Bool {
         switch BackupCodec.validate(text) {
         case let .valid(imported):
-            var copy = imported.normalized()
-            copy.updatedAt = ISO8601DateFormatter().string(from: Date())
-            copy.revision = max(copy.revision, state.revision) + 1
-            state = copy
-            applyTimeZone()
-            save()
-            return true
+            return importValidated(imported)
         case .invalid:
             return false
         }
+    }
+
+    @discardableResult
+    func importValidated(_ imported: AppState) -> Bool {
+        var copy = imported.normalized()
+        copy.updatedAt = ISO8601DateFormatter().string(from: Date())
+        copy.revision = max(copy.revision, state.revision) + 1
+        state = copy
+        applyTimeZone()
+        save()
+        return true
     }
 
     // ------------------------------------------------------------------ výchozí rozvrh a zvonění

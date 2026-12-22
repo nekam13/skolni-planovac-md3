@@ -28,6 +28,7 @@ import cz.skolnicek.app.data.model.NotificationSettings
 import cz.skolnicek.app.data.model.ReportGrade
 import cz.skolnicek.app.data.model.ResolvedLesson
 import cz.skolnicek.app.data.model.ScheduleEngine
+import cz.skolnicek.app.data.model.SchoolAction
 import cz.skolnicek.app.data.model.SchoolPeriods
 import cz.skolnicek.app.data.model.Subject
 import cz.skolnicek.app.data.model.SubjectSort
@@ -332,6 +333,35 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun deleteActivity(activity: Activity) = action {
         repository.deleteActivity(activity.id)
         _undoEvents.emit(UndoEvent(s(R.string.aktivita_smazana)) { repository.saveActivity(activity) })
+        null
+    }
+
+    // ------------------------------------------------------------------ školní akce
+
+    fun saveSchoolAction(action: SchoolAction) = action {
+        val from = ScheduleEngine.parseDate(action.from)
+        val to = ScheduleEngine.parseDate(action.to)
+        val rangeValid = from != null && to != null && !to.isBefore(from)
+        val fromSlot = action.fromSlot
+        val toSlot = action.toSlot
+        val slotsValid = action.allDay || (
+            fromSlot != null && toSlot != null &&
+                fromSlot in 0..9 && toSlot in 0..9 &&
+                fromSlot <= toSlot && action.from == action.to
+            )
+        if (action.name.isBlank()) {
+            s(R.string.skolni_akce_nazev_povinny)
+        } else if (!rangeValid || !slotsValid) {
+            s(R.string.skolni_akce_spatny_rozsah)
+        } else {
+            repository.saveSchoolAction(action)
+            s(R.string.skolni_akce_ulozena)
+        }
+    }
+
+    fun deleteSchoolAction(action: SchoolAction) = action {
+        repository.deleteSchoolAction(action.id)
+        _undoEvents.emit(UndoEvent(s(R.string.skolni_akce_smazana)) { repository.saveSchoolAction(action) })
         null
     }
 
@@ -640,7 +670,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 android.util.Log.e("Skolnicek", "Akce selhala", error)
                 _messages.emit(
                     when (error) {
-                        is FileTooLargeException -> error.message ?: s(R.string.soubor_je_prilis_velky)
+                        is FileTooLargeException -> s(R.string.soubor_je_prilis_velky)
                         is SecurityException -> s(R.string.k_souboru_nemam_potrebne_opravneni)
                         is java.io.IOException -> s(R.string.soubor_se_nepodarilo_precist_nebo_zapsat)
                         is IllegalArgumentException ->

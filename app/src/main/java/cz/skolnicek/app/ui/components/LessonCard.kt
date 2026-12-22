@@ -63,8 +63,16 @@ fun LessonCard(
     val lesson = group.lesson
     val palette = SubjectColors.paletteFor(subject.name)
     val dark = isDarkSurface()
-    val container = Color(if (dark) palette.darkContainer else palette.lightContainer)
-    val content = Color(if (dark) palette.darkContent else palette.lightContent)
+    val container = if (lesson.excused) {
+        MaterialTheme.colorScheme.tertiaryContainer
+    } else {
+        Color(if (dark) palette.darkContainer else palette.lightContainer)
+    }
+    val content = if (lesson.excused) {
+        MaterialTheme.colorScheme.onTertiaryContainer
+    } else {
+        Color(if (dark) palette.darkContent else palette.lightContent)
+    }
     val key = "lesson:${lesson.sourceId}"
     val hovered = dragState.hoverKey == key
 
@@ -125,7 +133,7 @@ fun LessonCard(
                                 fontWeight = FontWeight.SemiBold,
                             )
                             if (group.combined) {
-                                Tag("dvojhodinovka", container = MaterialTheme.colorScheme.secondaryContainer)
+                                Tag(stringResource(R.string.dvojhodinovka), container = MaterialTheme.colorScheme.secondaryContainer)
                             }
                         }
                         val slotText = if (lesson.slot == 0) "H0" else "H${lesson.slot}"
@@ -160,6 +168,13 @@ fun LessonCard(
                                     lesson.note,
                                     container = MaterialTheme.colorScheme.tertiaryContainer,
                                     content = MaterialTheme.colorScheme.onTertiaryContainer,
+                                )
+                            }
+                            if (lesson.excused) {
+                                Tag(
+                                    lesson.schoolActionName.ifBlank { stringResource(R.string.skolni_akce) },
+                                    container = MaterialTheme.colorScheme.tertiary,
+                                    content = MaterialTheme.colorScheme.onTertiary,
                                 )
                             }
                             Text(

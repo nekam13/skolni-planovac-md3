@@ -34,6 +34,7 @@ import androidx.compose.material.icons.automirrored.rounded.Assignment
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Tour
 import androidx.compose.material.icons.rounded.BeachAccess
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.WbSunny
@@ -65,6 +66,7 @@ import cz.skolnicek.app.data.model.Exam
 import cz.skolnicek.app.data.model.Homework
 import cz.skolnicek.app.data.model.ResolvedLesson
 import cz.skolnicek.app.data.model.ScheduleEngine
+import cz.skolnicek.app.data.model.SchoolAction
 import cz.skolnicek.app.ui.MainViewModel
 import cz.skolnicek.app.ui.ScheduleGreeting
 import cz.skolnicek.app.ui.UiState
@@ -83,6 +85,7 @@ import cz.skolnicek.app.ui.components.HomeworkCard
 import cz.skolnicek.app.ui.components.LessonCard
 import cz.skolnicek.app.ui.components.MaxWidthContent
 import cz.skolnicek.app.ui.components.PageHeader
+import cz.skolnicek.app.ui.components.SchoolActionCard
 import cz.skolnicek.app.ui.components.SectionCard
 import cz.skolnicek.app.ui.components.SectionTitle
 import cz.skolnicek.app.ui.components.StatTile
@@ -92,6 +95,7 @@ import cz.skolnicek.app.ui.dialogs.ExamDialog
 import cz.skolnicek.app.ui.dialogs.GradeDialog
 import cz.skolnicek.app.ui.dialogs.HomeworkDialog
 import cz.skolnicek.app.ui.dialogs.LessonEditorSheet
+import cz.skolnicek.app.ui.dialogs.SchoolActionDialog
 import cz.skolnicek.app.ui.dialogs.SubjectDialog
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -134,6 +138,9 @@ fun ScheduleScreen(ui: UiState, viewModel: MainViewModel, wide: Boolean = false)
     var activityOpen by remember { mutableStateOf(false) }
     var activityBeingEdited by remember { mutableStateOf<Activity?>(null) }
     var activityToDelete by remember { mutableStateOf<Activity?>(null) }
+    var schoolActionOpen by remember { mutableStateOf(false) }
+    var schoolActionBeingEdited by remember { mutableStateOf<SchoolAction?>(null) }
+    var schoolActionToDelete by remember { mutableStateOf<SchoolAction?>(null) }
     var fabExpanded by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = fabExpanded) { fabExpanded = false }
 
@@ -199,6 +206,14 @@ fun ScheduleScreen(ui: UiState, viewModel: MainViewModel, wide: Boolean = false)
                     activityBeingEdited = it
                     activityOpen = true
                 },
+                onAddSchoolAction = {
+                    schoolActionBeingEdited = null
+                    schoolActionOpen = true
+                },
+                onOpenSchoolAction = {
+                    schoolActionBeingEdited = it
+                    schoolActionOpen = true
+                },
                 onMarkDayPresent = { viewModel.markDayPresent(dayDate) },
                 onShowNormal = viewModel::showNormalSchedule,
                 onAddHomework = {
@@ -238,6 +253,14 @@ fun ScheduleScreen(ui: UiState, viewModel: MainViewModel, wide: Boolean = false)
                         onClick = {
                             activityBeingEdited = null
                             activityOpen = true
+                        },
+                    ),
+                    FabMenuAction(
+                        label = stringResource(R.string.skolni_akce_pridat),
+                        icon = Icons.Rounded.Tour,
+                        onClick = {
+                            schoolActionBeingEdited = null
+                            schoolActionOpen = true
                         },
                     ),
                 ),
@@ -468,15 +491,47 @@ fun ScheduleScreen(ui: UiState, viewModel: MainViewModel, wide: Boolean = false)
 
     activityToDelete?.let { item ->
         ConfirmDialog(
-            title = "Smazat aktivitu?",
+            title = stringResource(R.string.smazat_aktivitu),
             text = stringResource(R.string.aktivita_1_s_bude_odstranena_z_rozvrhu_skolni_vy, item.name),
-            confirmLabel = "Smazat",
+            confirmLabel = stringResource(R.string.smazat),
             destructive = true,
             onConfirm = {
                 viewModel.deleteActivity(item)
                 activityToDelete = null
             },
             onDismiss = { activityToDelete = null },
+        )
+    }
+
+    if (schoolActionOpen) {
+        SchoolActionDialog(
+            action = schoolActionBeingEdited,
+            defaultDate = date,
+            onDismiss = { schoolActionOpen = false },
+            onSave = {
+                viewModel.saveSchoolAction(it)
+                schoolActionOpen = false
+            },
+            onDelete = schoolActionBeingEdited?.let { item ->
+                {
+                    schoolActionToDelete = item
+                    schoolActionOpen = false
+                }
+            },
+        )
+    }
+
+    schoolActionToDelete?.let { item ->
+        ConfirmDialog(
+            title = stringResource(R.string.skolni_akce_smazat),
+            text = stringResource(R.string.skolni_akce_smazat_text, item.name),
+            confirmLabel = stringResource(R.string.smazat),
+            destructive = true,
+            onConfirm = {
+                viewModel.deleteSchoolAction(item)
+                schoolActionToDelete = null
+            },
+            onDismiss = { schoolActionToDelete = null },
         )
     }
 }
@@ -534,6 +589,8 @@ private fun DayContent(
     onAddSubject: () -> Unit,
     onAddActivity: () -> Unit,
     onOpenActivity: (Activity) -> Unit,
+    onAddSchoolAction: () -> Unit,
+    onOpenSchoolAction: (SchoolAction) -> Unit,
     onMarkDayPresent: () -> Unit,
     onShowNormal: () -> Unit,
     onAddHomework: () -> Unit,
@@ -560,7 +617,11 @@ private fun DayContent(
     val attachedHomework = remember(state, date) { ScheduleEngine.attachHomework(state, date) }
     val homeworkToday = attachedHomework.map { it.homework }
     val activities = remember(state, date) { ScheduleEngine.activitiesForDate(state, date) }
+    val schoolActions = remember(state.currentSchoolActions, date) {
+        state.currentSchoolActions.filter { it.coversDay(date) }
+    }
     val activeLessons = lessons.filter { !it.dropped }
+    val attendanceLessons = activeLessons.filter { !it.excused }
     val today = now.toLocalDate()
     val nowMinutes = now.hour * 60 + now.minute
     val currentSourceId = if (date == today) {
@@ -572,10 +633,10 @@ private fun DayContent(
     } else {
         null
     }
-    val allEnded = activeLessons.isNotEmpty() && activeLessons.all {
+    val allEnded = attendanceLessons.isNotEmpty() && attendanceLessons.all {
         AttendanceEngine.hasEnded(date, it.end, now)
     }
-    val dayConfirmed = attendanceEnabled && allEnded && activeLessons.all { lesson ->
+    val dayConfirmed = attendanceEnabled && allEnded && attendanceLessons.all { lesson ->
         AttendanceEngine.recordFor(state.currentAttendance, date, lesson) != null
     }
     var attendanceEditing by remember(date) { mutableStateOf(false) }
@@ -585,6 +646,19 @@ private fun DayContent(
             title = stringResource(R.string.vyucovani),
             trailing = if (lessons.isEmpty()) null else "${lessons.size} ${pluralLessons(lessons.size)}",
         )
+        if (schoolActions.isNotEmpty()) {
+            SectionTitle(
+                title = stringResource(R.string.skolni_akce),
+                action = {
+                    IconButton(onClick = onAddSchoolAction) {
+                        Icon(Icons.Rounded.Tour, contentDescription = stringResource(R.string.skolni_akce_pridat))
+                    }
+                },
+            )
+            schoolActions.forEach { action ->
+                SchoolActionCard(action = action, onClick = { onOpenSchoolAction(action) })
+            }
+        }
         when {
             day.holiday != null && !normal -> SectionCard {
                 HolidayCardContent(
@@ -636,7 +710,7 @@ private fun DayContent(
                         key in group.combinedIds
                     }
                 }
-                val attendanceVisible = attendanceEnabled && !group.lesson.dropped &&
+                val attendanceVisible = attendanceEnabled && !group.lesson.dropped && !group.lesson.excused &&
                     AttendanceEngine.hasEnded(date, group.end, now) &&
                     (!dayConfirmed || attendanceEditing)
                 val attendanceHandler: ((AttendanceStatus?) -> Unit)? = if (attendanceVisible) {

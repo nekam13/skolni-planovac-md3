@@ -21,6 +21,7 @@ import cz.skolnicek.app.data.model.ReportGrade
 import cz.skolnicek.app.data.model.Lesson
 import cz.skolnicek.app.data.model.LessonChange
 import cz.skolnicek.app.data.model.ScheduleEngine
+import cz.skolnicek.app.data.model.SchoolAction
 import cz.skolnicek.app.data.model.SchoolPeriods
 import cz.skolnicek.app.data.model.Subject
 import cz.skolnicek.app.data.repo.AppRepository
@@ -82,6 +83,34 @@ class AppRepositoryTest {
         second.load()
         assertTrue(second.state.value.subjects.any { it.id == "bio" })
         assertEquals("Biologie", second.state.value.subjects.first { it.id == "bio" }.name)
+    }
+
+    @Test
+    fun `school action survives repository reload and demo cleanup`() = runBlocking {
+        repository.load()
+        val action = SchoolAction(
+            id = "trip",
+            name = "Výlet",
+            from = "2026-03-02",
+            to = "2026-03-03",
+            fromSlot = null,
+            toSlot = null,
+            note = "Muzeum",
+            schoolYear = repository.state.value.settings.schoolYear,
+        )
+        repository.saveSchoolAction(action)
+
+        val second = AppRepository(db)
+        second.load()
+        assertEquals(listOf(action), second.state.value.schoolActions)
+
+        second.clearDemoData()
+        assertEquals(listOf(action), second.state.value.schoolActions)
+
+        second.deleteSchoolAction(action.id)
+        val third = AppRepository(db)
+        third.load()
+        assertTrue(third.state.value.schoolActions.isEmpty())
     }
 
     @Test

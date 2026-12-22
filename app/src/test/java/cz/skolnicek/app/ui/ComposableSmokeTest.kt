@@ -63,7 +63,7 @@ class ComposableSmokeTest {
         }
         compose.onNodeWithText("Matematika").assertIsDisplayed()
         compose.onNodeWithText("Nováková · H1–H2").assertIsDisplayed()
-        compose.onNodeWithText("dvojhodinovka").assertIsDisplayed()
+        compose.onNodeWithText("Dvojhodinovka").assertIsDisplayed()
     }
 
     @Test

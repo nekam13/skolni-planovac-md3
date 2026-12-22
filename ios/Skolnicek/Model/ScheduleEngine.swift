@@ -23,11 +23,12 @@ enum ScheduleEngine {
     }
 
     static func scheduleForDate(_ state: AppState, day: Day) -> DaySchedule {
+        let actions = SchoolActions.forDay(state, day: day)
         if let holiday = holidayFor(state, day: day) {
-            return DaySchedule(holiday: holiday, lessons: [])
+            return DaySchedule(holiday: holiday, lessons: [], schoolActions: actions)
         }
         let weekday = day.weekday
-        if weekday > 5 { return DaySchedule(holiday: nil, lessons: []) }
+        if weekday > 5 { return DaySchedule(holiday: nil, lessons: [], schoolActions: actions) }
 
         var lessons = state.schedule
             .filter { $0.weekday == weekday }
@@ -68,9 +69,16 @@ enum ScheduleEngine {
                 }
             }
         }
+        let marked = lessons.map { lesson -> ResolvedLesson in
+            guard let action = actions.first(where: { $0.covers(day, slot: lesson.slot) }) else { return lesson }
+            var copy = lesson
+            copy.schoolActionName = action.name
+            return copy
+        }
         return DaySchedule(
             holiday: nil,
-            lessons: lessons.sorted { ($0.start, $0.slot) < ($1.start, $1.slot) }
+            lessons: marked.sorted { ($0.start, $0.slot) < ($1.start, $1.slot) },
+            schoolActions: actions
         )
     }
 
@@ -94,6 +102,8 @@ enum ScheduleEngine {
             let combines: Bool
             if let second {
                 combines = !first.dropped && !second.dropped &&
+                    first.excused == second.excused &&
+                    first.schoolActionName == second.schoolActionName &&
                     first.slot + 1 == second.slot &&
                     first.subjectId == second.subjectId &&
                     first.teacher == second.teacher &&

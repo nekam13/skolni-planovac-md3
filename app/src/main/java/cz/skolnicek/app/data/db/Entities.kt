@@ -134,6 +134,19 @@ data class ActivityEntity(
     val position: Int,
 )
 
+@Entity(tableName = "school_actions", indices = [Index("fromDate"), Index("toDate")])
+data class SchoolActionEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    val fromDate: String,
+    val toDate: String,
+    val fromSlot: Int?,
+    val toSlot: Int?,
+    val note: String,
+    val schoolYear: String,
+    val position: Int,
+)
+
 @Entity(tableName = "bells")
 data class BellEntity(
     @PrimaryKey val slot: Int,

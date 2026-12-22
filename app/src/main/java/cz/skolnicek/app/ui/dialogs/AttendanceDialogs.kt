@@ -143,7 +143,7 @@ fun AttendanceRecordDialog(
                         FilterChip(
                             selected = status == option,
                             onClick = { status = option },
-                            label = { Text(option.label) },
+                            label = { Text(stringResource(option.labelRes)) },
                         )
                     }
                 }

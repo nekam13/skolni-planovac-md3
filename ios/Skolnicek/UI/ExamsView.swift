@@ -5,6 +5,8 @@ struct ExamsView: View {
     @EnvironmentObject private var store: AppStore
     @State private var showExamForm = false
     @State private var showHomeworkForm = false
+    @State private var editingExam: Exam?
+    @State private var editingHomework: Homework?
     @State private var gradingExam: Exam?
 
     var body: some View {
@@ -56,6 +58,18 @@ struct ExamsView: View {
             .sheet(isPresented: $showHomeworkForm) {
                 HomeworkFormView { title, subjectId, date, note in
                     store.addHomework(title: title, subjectId: subjectId, date: date, note: note)
+                }
+                .environmentObject(store)
+            }
+            .sheet(item: $editingExam) { exam in
+                ExamFormView(exam: exam) { title, subjectId, date, note in
+                    store.updateExam(exam, title: title, subjectId: subjectId, date: date, note: note)
+                }
+                .environmentObject(store)
+            }
+            .sheet(item: $editingHomework) { item in
+                HomeworkFormView(homework: item) { title, subjectId, date, note in
+                    store.updateHomework(item, title: title, subjectId: subjectId, date: date, note: note)
                 }
                 .environmentObject(store)
             }
@@ -122,6 +136,15 @@ struct ExamsView: View {
                     gradingExam = exam
                 } label: {
                     Label(L10n.t("exams.grade"), systemImage: "checkmark.seal")
+                        .font(.footnote.weight(.semibold))
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+
+                Button {
+                    editingExam = exam
+                } label: {
+                    Label(L10n.t("common.edit"), systemImage: "pencil")
                         .font(.footnote.weight(.semibold))
                 }
                 .buttonStyle(.bordered)
@@ -222,6 +245,14 @@ struct ExamsView: View {
                 }
             }
             Spacer(minLength: 4)
+            Button {
+                editingHomework = item
+            } label: {
+                Image(systemName: "pencil")
+                    .font(.footnote)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L10n.t("common.edit"))
             Button(role: .destructive) {
                 store.deleteHomework(item)
             } label: {
@@ -274,6 +305,7 @@ struct ExamFormView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
 
+    let exam: Exam?
     let onSave: (String, String, Day, String) -> Void
 
     @State private var title = ""
@@ -281,11 +313,19 @@ struct ExamFormView: View {
     @State private var date = Day.today
     @State private var note = ""
 
+    init(exam: Exam? = nil, onSave: @escaping (String, String, Day, String) -> Void) {
+        self.exam = exam
+        self.onSave = onSave
+    }
+
     var body: some View {
         NavigationStack {
             Form {
                 Section {
                     TextField(L10n.t("exams.titleField"), text: $title)
+                        .onChange(of: title) { _, value in
+                            if value.count > 80 { title = String(value.prefix(80)) }
+                        }
                     Picker(L10n.t("exams.subject"), selection: $subjectId) {
                         ForEach(store.state.subjects) { subject in
                             Text(subject.name).tag(subject.id)
@@ -302,7 +342,7 @@ struct ExamFormView: View {
                     TextField(L10n.t("exams.note"), text: $note, axis: .vertical)
                 }
             }
-            .navigationTitle(L10n.t("exams.add"))
+            .navigationTitle(exam == nil ? L10n.t("exams.add") : L10n.t("common.edit"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(L10n.t("common.cancel")) { dismiss() }
@@ -312,11 +352,16 @@ struct ExamFormView: View {
                         onSave(title, subjectId, date, note)
                         dismiss()
                     }
-                    .disabled(title.isEmpty || subjectId.isEmpty)
+                    .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || subjectId.isEmpty)
                 }
             }
             .onAppear {
-                if subjectId.isEmpty {
+                if let exam {
+                    title = exam.title
+                    subjectId = exam.subjectId
+                    date = Day(iso: exam.date) ?? Day.today
+                    note = exam.description
+                } else if subjectId.isEmpty {
                     subjectId = store.state.subjects.first?.id ?? ""
                 }
             }
@@ -328,6 +373,7 @@ struct HomeworkFormView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
 
+    let homework: Homework?
     let onSave: (String, String, Day, String) -> Void
 
     @State private var title = ""
@@ -335,11 +381,19 @@ struct HomeworkFormView: View {
     @State private var date = Day.today
     @State private var note = ""
 
+    init(homework: Homework? = nil, onSave: @escaping (String, String, Day, String) -> Void) {
+        self.homework = homework
+        self.onSave = onSave
+    }
+
     var body: some View {
         NavigationStack {
             Form {
                 Section {
                     TextField(L10n.t("exams.titleField"), text: $title)
+                        .onChange(of: title) { _, value in
+                            if value.count > 80 { title = String(value.prefix(80)) }
+                        }
                     Picker(L10n.t("exams.subject"), selection: $subjectId) {
                         ForEach(store.state.subjects) { subject in
                             Text(subject.name).tag(subject.id)
@@ -356,7 +410,7 @@ struct HomeworkFormView: View {
                     TextField(L10n.t("exams.note"), text: $note, axis: .vertical)
                 }
             }
-            .navigationTitle(L10n.t("exams.newHomework"))
+            .navigationTitle(homework == nil ? L10n.t("exams.newHomework") : L10n.t("common.edit"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(L10n.t("common.cancel")) { dismiss() }
@@ -366,11 +420,16 @@ struct HomeworkFormView: View {
                         onSave(title, subjectId, date, note)
                         dismiss()
                     }
-                    .disabled(title.isEmpty || subjectId.isEmpty)
+                    .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || subjectId.isEmpty)
                 }
             }
             .onAppear {
-                if subjectId.isEmpty {
+                if let homework {
+                    title = homework.title
+                    subjectId = homework.subjectId
+                    date = Day(iso: homework.date) ?? Day.today
+                    note = homework.description
+                } else if subjectId.isEmpty {
                     subjectId = store.state.subjects.first?.id ?? ""
                 }
             }

@@ -411,7 +411,7 @@ private fun AttendanceRecordRow(record: AttendanceRecord, onEdit: () -> Unit) {
                         style = MaterialTheme.typography.bodyMedium.tabular(),
                     )
                     Tag(
-                        record.status.label,
+                        stringResource(record.status.labelRes),
                         container = if (record.status == AttendanceStatus.ABSENT) {
                             MaterialTheme.colorScheme.errorContainer
                         } else {

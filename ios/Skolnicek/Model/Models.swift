@@ -223,6 +223,7 @@ struct AppState: Codable, Hashable {
     var attendance: [AttendanceRecord] = []
     var reportGrades: [ReportGrade] = []
     var activities: [Activity] = []
+    var schoolActions: [SchoolAction] = []
     var settings: AppSettings = AppSettings()
     var updatedAt: String?
     var revision: Int = 0
@@ -230,7 +231,7 @@ struct AppState: Codable, Hashable {
     var isEmpty: Bool {
         subjects.isEmpty && schedule.isEmpty && grades.isEmpty && exams.isEmpty &&
             homework.isEmpty && attendance.isEmpty && reportGrades.isEmpty &&
-            holidays.isEmpty && exceptions.isEmpty && activities.isEmpty
+            holidays.isEmpty && exceptions.isEmpty && activities.isEmpty && schoolActions.isEmpty
     }
 
     var periodId: String { SchoolPeriods.periodId(settings: settings) }
@@ -253,6 +254,12 @@ struct AppState: Codable, Hashable {
 
     var currentReportGrades: [ReportGrade] {
         reportGrades.filter { $0.schoolYear.isEmpty || $0.schoolYear == settings.schoolYear }
+    }
+
+    var currentSchoolActions: [SchoolAction] {
+        schoolActions
+            .filter { $0.schoolYear.isEmpty || $0.schoolYear == settings.schoolYear }
+            .sorted { ($0.from, $0.to, $0.name) < ($1.from, $1.to, $1.name) }
     }
 
     func subject(_ subjectId: String) -> Subject {
@@ -291,6 +298,11 @@ struct AppState: Codable, Hashable {
             if grade.schoolYear.isEmpty { grade.schoolYear = normalizedSettings.schoolYear }
             return grade
         }
+        copy.schoolActions = schoolActions.map { action in
+            var action = action
+            if action.schoolYear.isEmpty { action.schoolYear = normalizedSettings.schoolYear }
+            return action
+        }
         return copy
     }
 }
@@ -309,14 +321,17 @@ struct ResolvedLesson: Identifiable, Hashable {
     var dropped: Bool = false
     var changed: Bool = false
     var extra: Bool = false
+    var schoolActionName: String = ""
 
     var isPractice: Bool { !note.isEmpty }
+    var excused: Bool { !schoolActionName.isEmpty }
     var detail: String { [teacher, room].filter { !$0.isEmpty }.joined(separator: " · ") }
 }
 
 struct DaySchedule: Hashable {
     var holiday: Holiday?
     var lessons: [ResolvedLesson]
+    var schoolActions: [SchoolAction] = []
 }
 
 struct LessonGroup: Identifiable, Hashable {

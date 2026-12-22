@@ -100,6 +100,7 @@ struct DefaultScheduleSettingsView: View {
         store.saveBell(slot: slot, start: start, end: end)
     }
 
+
     static func add(minutes: Int, to clock: String) -> String? {
         guard let parts = Day.clock(clock) else { return nil }
         let total = (parts.hour * 60 + parts.minute + minutes) % (24 * 60)
@@ -169,7 +170,7 @@ struct BellEditorView: View {
                         store.saveBell(slot: bell.slot, start: start, end: end)
                         dismiss()
                     }
-                    .disabled(!Day.isClock(start) || !Day.isClock(end))
+                    .disabled(!orderedClock(start, end))
                 }
             }
             .onAppear {
@@ -255,7 +256,7 @@ struct LessonEditorView: View {
     }
 
     private var canSave: Bool {
-        !subjectId.isEmpty && Day.isClock(start) && Day.isClock(end)
+        !subjectId.isEmpty && orderedClock(start, end)
     }
 
     private func load() {
@@ -269,9 +270,8 @@ struct LessonEditorView: View {
             return
         }
         subjectId = subjects.first?.id ?? ""
-        let bells = store.state.settings.bells
-        let nextSlot = max((bells.map(\.slot).max() ?? 0), 0)
-        let slot = nextSlot > 0 ? nextSlot : 1
+        let used = Set(store.state.schedule.filter { $0.weekday == weekday }.map(\.slot))
+        let slot = (1...12).first { !used.contains($0) } ?? 1
         self.slot = slot
         if let bell = store.bell(slot: slot) {
             start = bell.start
@@ -321,4 +321,9 @@ struct TimeRow: View {
             displayedComponents: .hourAndMinute
         )
     }
+}
+
+private func orderedClock(_ start: String, _ end: String) -> Bool {
+    guard let from = Day.clock(start), let to = Day.clock(end) else { return false }
+    return from.hour * 60 + from.minute < to.hour * 60 + to.minute
 }

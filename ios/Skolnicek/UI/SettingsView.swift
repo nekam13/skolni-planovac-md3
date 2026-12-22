@@ -6,8 +6,8 @@ struct SettingsView: View {
     @EnvironmentObject private var store: AppStore
 
     private var appVersion: String {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.10"
-        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "11"
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.1.0"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "12"
         return "\(version) (\(build))"
     }
 
@@ -72,6 +72,11 @@ struct SettingsView: View {
                 AttendanceSettingsView()
             } label: {
                 Label(L10n.t("settings.attendance"), systemImage: "checkmark.circle")
+            }
+            NavigationLink {
+                SchoolActionsSettingsView()
+            } label: {
+                Label(L10n.t("settings.schoolActions"), systemImage: "figure.walk")
             }
             NavigationLink {
                 NotificationSettingsView()

@@ -128,10 +128,16 @@ struct SubjectsView: View {
 struct SubjectFormView: View {
     @Environment(\.dismiss) private var dismiss
 
+    let subject: Subject?
     let onSave: (String, String) -> Void
 
     @State private var name = ""
     @State private var abbr = ""
+
+    init(subject: Subject? = nil, onSave: @escaping (String, String) -> Void) {
+        self.subject = subject
+        self.onSave = onSave
+    }
 
     var body: some View {
         NavigationStack {
@@ -141,7 +147,7 @@ struct SubjectFormView: View {
                     TextField(L10n.t("subjects.abbr"), text: $abbr)
                 }
             }
-            .navigationTitle(L10n.t("subjects.add"))
+            .navigationTitle(subject == nil ? L10n.t("subjects.add") : L10n.t("common.edit"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(L10n.t("common.cancel")) { dismiss() }
@@ -153,6 +159,10 @@ struct SubjectFormView: View {
                     }
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
+            }
+            .onAppear {
+                name = subject?.name ?? ""
+                abbr = subject?.abbr ?? ""
             }
         }
     }
@@ -166,7 +176,12 @@ struct SubjectDetailView: View {
     let subject: Subject
 
     @State private var showGradeForm = false
+    @State private var editingGrade: Grade?
+    @State private var editingSubject = false
     @State private var confirmDelete = false
+    @State private var showAttendanceForm = false
+    @State private var editingAttendance: AttendanceRecord?
+    @State private var deletingAttendance: AttendanceRecord?
 
     var body: some View {
         ScrollView {
@@ -184,9 +199,58 @@ struct SubjectDetailView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle(subject.name)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    editingSubject = true
+                } label: {
+                    Image(systemName: "pencil")
+                }
+                .accessibilityLabel(L10n.t("common.edit"))
+            }
+        }
         .sheet(isPresented: $showGradeForm) {
             GradeFormView(subject: subject) { value, weight, star, note in
                 store.addGrade(subjectId: subject.id, value: value, weight: weight, star: star, note: note)
+            }
+        }
+        .sheet(item: $editingGrade) { grade in
+            GradeFormView(subject: subject, grade: grade) { value, weight, star, note in
+                store.updateGrade(grade, value: value, weight: weight, star: star, note: note)
+            }
+        }
+        .sheet(isPresented: $editingSubject) {
+            SubjectFormView(subject: subject) { name, abbr in
+                store.updateSubject(subject, name: name, abbr: abbr)
+            }
+        }
+        .sheet(isPresented: $showAttendanceForm) {
+            AttendanceRecordFormView(subject: subject, record: nil)
+                .environmentObject(store)
+        }
+        .sheet(item: $editingAttendance) { record in
+            AttendanceRecordFormView(subject: subject, record: record)
+                .environmentObject(store)
+        }
+        .confirmationDialog(
+            L10n.t("attendance.deleteTitle"),
+            isPresented: Binding(
+                get: { deletingAttendance != nil },
+                set: { if !$0 { deletingAttendance = nil } }
+            ),
+            titleVisibility: .visible
+        ) {
+            Button(L10n.t("common.delete"), role: .destructive) {
+                if let deletingAttendance {
+                    store.deleteAttendance(deletingAttendance)
+                    store.message = L10n.t("attendance.deleted")
+                }
+                deletingAttendance = nil
+            }
+            Button(L10n.t("common.cancel"), role: .cancel) { deletingAttendance = nil }
+        } message: {
+            if let deletingAttendance {
+                Text(L10n.f("attendance.deleteText", attendanceDate(deletingAttendance)))
             }
         }
         .alert(L10n.t("common.delete"), isPresented: $confirmDelete) {
@@ -299,6 +363,14 @@ struct SubjectDetailView: View {
             Text("×\(grade.weight)")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
+            Button {
+                editingGrade = grade
+            } label: {
+                Image(systemName: "pencil")
+                    .font(.caption)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L10n.t("common.edit"))
             Button(role: .destructive) {
                 store.deleteGrade(grade)
             } label: {
@@ -333,7 +405,7 @@ struct SubjectDetailView: View {
             )) {
                 Text(L10n.t("common.none")).tag("")
                 ForEach(Grades.values, id: \.self) { value in
-                    Text(value).tag(value)
+                    Text(Grades.label(value)).tag(value)
                 }
             }
             .pickerStyle(.menu)
@@ -345,18 +417,30 @@ struct SubjectDetailView: View {
 
     private var attendanceSection: some View {
         let summary = store.attendanceSummary(subjectId: subject.id)
+        let records = store.state.currentAttendance
+            .filter { $0.subjectId == subject.id }
+            .sorted { ($0.date, $0.slot ?? -1) > ($1.date, $1.slot ?? -1) }
         return Group {
             if store.state.settings.attendance.enabled {
                 VStack(spacing: 8) {
-                    SectionHeading(title: L10n.t("subjects.attendance"))
+                    SectionHeading(
+                        title: L10n.t("subjects.attendance"),
+                        trailing: records.isEmpty ? nil : "\(records.count)"
+                    )
                     if summary.hasData {
                         HStack(spacing: 12) {
                             statColumn(Formatters.percent(summary.percent), label: L10n.t("subjects.attendance"))
-                            statColumn("\(summary.missed)", label: L10n.t("unit.lesson"))
+                            statColumn("\(summary.missed)", label: L10n.t("settings.attendanceMissed"))
                             statColumn("\(summary.totalLessons)", label: L10n.t("schedule.hours"))
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .glassCard(padding: 12)
+                        if summary.excused > 0 {
+                            Text("\(summary.excused) · \(L10n.t("schedule.notCounted"))")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
                         if summary.planned > 0 {
                             Text("\(summary.planned) \(L10n.t("subjects.planned"))")
                                 .font(.caption)
@@ -369,8 +453,88 @@ struct SubjectDetailView: View {
                             .foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
+                    if records.isEmpty {
+                        Text(L10n.t("attendance.noRecords"))
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    } else {
+                        ForEach(records) { record in
+                            attendanceRow(record)
+                        }
+                    }
+                    Button {
+                        showAttendanceForm = true
+                    } label: {
+                        Label(L10n.t("attendance.add"), systemImage: "plus")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
                 }
             }
+        }
+    }
+
+    private func attendanceRow(_ record: AttendanceRecord) -> some View {
+        HStack(spacing: 8) {
+            Button {
+                editingAttendance = record
+            } label: {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 6) {
+                        Text(attendanceDate(record))
+                            .font(.subheadline.weight(.semibold))
+                        if record.planned {
+                            BadgeLabel(text: L10n.t("subjects.planned"), systemImage: nil, tint: .orange)
+                        }
+                        Spacer(minLength: 4)
+                        BadgeLabel(text: attendanceStatusLabel(record.status), systemImage: nil, tint: attendanceTint(record.status))
+                    }
+                    HStack(spacing: 6) {
+                        Text(record.slot.map { "H\($0)" } ?? "—")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        if !record.note.isEmpty {
+                            Text(record.note)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(2)
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(.plain)
+            Button(role: .destructive) {
+                deletingAttendance = record
+            } label: {
+                Image(systemName: "trash")
+                    .font(.caption)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L10n.t("attendance.delete"))
+        }
+        .glassCard(padding: 10)
+    }
+
+    private func attendanceDate(_ record: AttendanceRecord) -> String {
+        Day(iso: record.date).map(ScheduleEngine.formattedDayMonthYear) ?? record.date
+    }
+
+    private func attendanceStatusLabel(_ status: AttendanceStatus) -> String {
+        switch status {
+        case .present: return L10n.t("attendance.present")
+        case .absent: return L10n.t("attendance.absent")
+        case .late: return L10n.t("attendance.late")
+        case .early: return L10n.t("attendance.early")
+        }
+    }
+
+    private func attendanceTint(_ status: AttendanceStatus) -> Color {
+        switch status {
+        case .present: return .green
+        case .absent: return .red
+        case .late, .early: return .orange
         }
     }
 
@@ -401,12 +565,19 @@ struct GradeFormView: View {
     @Environment(\.dismiss) private var dismiss
 
     let subject: Subject
+    let grade: Grade?
     let onSave: (String, Int, Bool, String) -> Void
 
     @State private var value = "1"
     @State private var weight = 1
     @State private var star = false
     @State private var note = ""
+
+    init(subject: Subject, grade: Grade? = nil, onSave: @escaping (String, Int, Bool, String) -> Void) {
+        self.subject = subject
+        self.grade = grade
+        self.onSave = onSave
+    }
 
     var body: some View {
         NavigationStack {
@@ -424,7 +595,7 @@ struct GradeFormView: View {
                     Text(subject.name)
                 }
             }
-            .navigationTitle(L10n.t("subjects.addGrade"))
+            .navigationTitle(grade == nil ? L10n.t("subjects.addGrade") : L10n.t("common.edit"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(L10n.t("common.cancel")) { dismiss() }
@@ -435,6 +606,13 @@ struct GradeFormView: View {
                         dismiss()
                     }
                 }
+            }
+            .onAppear {
+                guard let grade else { return }
+                value = grade.value
+                weight = grade.weight
+                star = grade.star
+                note = grade.note
             }
         }
     }

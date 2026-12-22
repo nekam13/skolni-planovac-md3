@@ -85,10 +85,11 @@ object ScheduleEngine {
     }
 
     fun scheduleForDate(state: AppState, date: LocalDate): DaySchedule {
+        val actions = SchoolActions.forDate(state, date)
         val holiday = holidayFor(state, date)
-        if (holiday != null) return DaySchedule(holiday, emptyList())
+        if (holiday != null) return DaySchedule(holiday, emptyList(), actions)
         val weekday = date.dayOfWeek.value
-        if (weekday > 5) return DaySchedule(null, emptyList())
+        if (weekday > 5) return DaySchedule(null, emptyList(), actions)
 
         val lessons = state.schedule
             .filter { it.weekday == weekday }
@@ -130,7 +131,11 @@ object ScheduleEngine {
                 )
             }
         }
-        return DaySchedule(null, lessons.sortedWith(compareBy({ it.start }, { it.slot })))
+        val marked = lessons.map { lesson ->
+            val action = actions.firstOrNull { it.covers(date, lesson.slot) }
+            if (action == null) lesson else lesson.copy(schoolActionName = action.name)
+        }
+        return DaySchedule(null, marked.sortedWith(compareBy({ it.start }, { it.slot })), actions)
     }
 
     fun lessonsForDate(state: AppState, date: LocalDate): List<ResolvedLesson> =
@@ -223,6 +228,8 @@ object ScheduleEngine {
             val second = lessons.getOrNull(index + 1)
             val combines = second != null &&
                 !first.dropped && !second.dropped &&
+                first.excused == second.excused &&
+                first.schoolActionName == second.schoolActionName &&
                 first.slot + 1 == second.slot &&
                 first.subjectId == second.subjectId &&
                 first.teacher == second.teacher &&

@@ -105,6 +105,33 @@ object BackupCodec {
         ) {
             errors += "Mimoškolní aktivita musí mít název, platný den a čas začátku před koncem."
         }
+        state.schoolActions.forEach { action ->
+            if (action.id.isBlank() || action.name.isBlank()) {
+                errors += "Školní akce musí mít ID a název."
+            }
+            if (action.name.length > 80 || action.note.length > 200) {
+                errors += "Školní akce má příliš dlouhý název nebo poznámku."
+            }
+            if (!isIsoDate(action.from) || !isIsoDate(action.to) || action.from > action.to) {
+                errors += "Školní akce má neplatné datum nebo konec před začátkem."
+            }
+            val fromSlot = action.fromSlot
+            val toSlot = action.toSlot
+            if ((fromSlot == null) != (toSlot == null)) {
+                errors += "Školní akce musí mít vyplněné obě hranice hodin, nebo žádnou."
+            }
+            if (fromSlot != null && toSlot != null) {
+                if (fromSlot !in 0..9 || toSlot !in 0..9 || fromSlot > toSlot) {
+                    errors += "Školní akce má neplatný rozsah hodin."
+                }
+                if (action.from != action.to) {
+                    errors += "Školní akce v konkrétních hodinách musí být v jednom dni."
+                }
+            }
+            if (action.schoolYear.isNotBlank() && !Regex("^\\d{4}/\\d{4}$").matches(action.schoolYear)) {
+                errors += "Školní akce má neplatný školní rok."
+            }
+        }
         state.exceptions.forEach { exception ->
             if (!isIsoDate(exception.date)) errors += "Suplování má neplatné datum."
             exception.lessons.forEach { change ->
@@ -142,6 +169,7 @@ object BackupCodec {
             errors += "Předmět má více výsledných známek ve stejném pololetí."
         }
         duplicates("Některé aktivity", state.activities.map { it.id })
+        duplicates("Některé školní akce", state.schoolActions.map { it.id })
         duplicates("Některá zvonění", state.settings.bells.map { it.slot })
         duplicates("Některá suplování", state.exceptions.map { it.date })
         return errors

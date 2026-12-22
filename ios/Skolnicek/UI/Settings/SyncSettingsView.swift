@@ -87,8 +87,12 @@ struct SyncSettingsView: View {
         }
         .navigationTitle(L10n.t("settings.sync"))
         .fileImporter(isPresented: $showSyncPicker, allowedContentTypes: [.json]) { result in
-            guard case let .success(url) = result else { return }
-            Task { @MainActor in sync.choose(url) }
+            switch result {
+            case let .success(url):
+                Task { @MainActor in sync.choose(url) }
+            case .failure:
+                store.message = L10n.t("settings.importFailed")
+            }
         }
         .fileExporter(
             isPresented: $showSyncCreator,
@@ -96,15 +100,26 @@ struct SyncSettingsView: View {
             contentType: .json,
             defaultFilename: "skolnicek-sync"
         ) { result in
-            guard case let .success(url) = result else { return }
-            Task { @MainActor in sync.choose(url) }
+            switch result {
+            case let .success(url):
+                Task { @MainActor in sync.choose(url) }
+            case .failure:
+                store.message = L10n.t("settings.exportFailed")
+            }
         }
         .fileExporter(
             isPresented: $showExporter,
             document: BackupDocument(text: store.exportBackup()),
             contentType: .json,
             defaultFilename: "skolnicek-zaloha"
-        ) { _ in }
+        ) { result in
+            switch result {
+            case .success:
+                store.message = L10n.t("settings.exportDone")
+            case .failure:
+                store.message = L10n.t("settings.exportFailed")
+            }
+        }
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json]) { result in
             importBackup(result)
         }
@@ -145,12 +160,21 @@ struct SyncSettingsView: View {
             defer {
                 if accessed { url.stopAccessingSecurityScopedResource() }
             }
-            guard let data = try? Data(contentsOf: url),
-                  let text = String(data: data, encoding: .utf8) else {
+            do {
+                let text = try BackupCodec.readText(from: url)
+                switch BackupCodec.validate(text) {
+                case let .valid(state):
+                    store.message = store.importValidated(state)
+                        ? L10n.t("settings.importDone")
+                        : L10n.t("settings.importFailed")
+                case let .invalid(errors):
+                    store.message = errors.joined(separator: "\n")
+                }
+            } catch BackupCodec.ReadError.tooLarge {
+                store.message = L10n.t("backup.tooLarge")
+            } catch {
                 store.message = L10n.t("settings.importFailed")
-                return
             }
-            store.message = store.importBackup(text) ? L10n.t("settings.importDone") : L10n.t("settings.importFailed")
         case .failure:
             store.message = L10n.t("settings.importFailed")
         }

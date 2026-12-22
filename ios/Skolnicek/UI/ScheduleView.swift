@@ -5,6 +5,11 @@ struct ScheduleView: View {
     @EnvironmentObject private var store: AppStore
     @State private var selectedDay: Day = .today
     @State private var weekStart: Day = Day.today.weekStart
+    @State private var addingAction = false
+    @State private var editingAction: SchoolAction?
+    @State private var editingLesson: ResolvedLesson?
+    @State private var addingExtra = false
+    @State private var confirmResetDay = false
 
     var body: some View {
         NavigationStack {
@@ -17,6 +22,7 @@ struct ScheduleView: View {
                         trailing: SchoolPeriods.semesterLabel(store.state.settings.semester)
                     )
                     weekStrip
+                    schoolActionsSection
                     if let holiday = store.schedule(for: selectedDay).holiday {
                         holidayCard(holiday)
                     } else if selectedDay.isWeekend {
@@ -27,6 +33,7 @@ struct ScheduleView: View {
                         )
                     } else {
                         lessonsSection
+                        lessonTools
                     }
                     examsSection
                     activitiesSection
@@ -38,6 +45,44 @@ struct ScheduleView: View {
             }
             .background(Color(.systemGroupedBackground))
             .navigationBarTitleDisplayMode(.inline)
+        }
+        .sheet(isPresented: $addingAction) {
+            SchoolActionFormView(action: nil, defaultDay: selectedDay)
+                .environmentObject(store)
+        }
+        .sheet(item: $editingAction) { action in
+            SchoolActionFormView(action: action, defaultDay: selectedDay)
+                .environmentObject(store)
+        }
+        .sheet(item: $editingLesson) { lesson in
+            LessonChangeFormView(
+                day: selectedDay,
+                lesson: lesson,
+                change: change(for: lesson),
+                extra: false
+            )
+            .environmentObject(store)
+        }
+        .sheet(isPresented: $addingExtra) {
+            LessonChangeFormView(day: selectedDay, lesson: nil, change: nil, extra: true)
+                .environmentObject(store)
+        }
+        .confirmationDialog(
+            L10n.t("exception.reset"),
+            isPresented: $confirmResetDay,
+            titleVisibility: .visible
+        ) {
+            Button(L10n.t("exception.reset"), role: .destructive) {
+                store.clearLessonChanges(selectedDay)
+                store.message = L10n.t("exception.deleted")
+            }
+            Button(L10n.t("common.cancel"), role: .cancel) {}
+        }
+    }
+
+    private func change(for lesson: ResolvedLesson) -> LessonChange? {
+        store.lessonChanges(for: selectedDay).first {
+            !$0.extra && $0.sourceId == lesson.sourceId
         }
     }
 
@@ -138,6 +183,74 @@ struct ScheduleView: View {
         return "\(count) \(L10n.plural("unit.lesson", count))"
     }
 
+    private var schoolActionsSection: some View {
+        let actions = store.schoolActions(for: selectedDay)
+        return Group {
+            if !actions.isEmpty {
+                VStack(spacing: 8) {
+                    SectionHeading(title: L10n.t("schedule.actions"))
+                    ForEach(actions) { action in
+                        Button {
+                            editingAction = action
+                        } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                HStack(spacing: 8) {
+                                    Image(systemName: "figure.walk")
+                                        .foregroundStyle(.orange)
+                                    Text(action.name)
+                                        .font(.headline)
+                                    Spacer(minLength: 4)
+                                    Text(SchoolActions.rangeLabel(action))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                Text(L10n.t("attendance.schoolAction"))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                if !action.note.isEmpty {
+                                    Text(action.note)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .glassCard(tint: Color.orange.opacity(0.12), padding: 12)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+    }
+
+    private var lessonTools: some View {
+        HStack(spacing: 8) {
+            Button {
+                addingExtra = true
+            } label: {
+                Label(L10n.t("schedule.addChange"), systemImage: "plus")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            Button {
+                addingAction = true
+            } label: {
+                Label(L10n.t("schoolAction.add"), systemImage: "figure.walk")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            if !store.lessonChanges(for: selectedDay).isEmpty {
+                Button(role: .destructive) {
+                    confirmResetDay = true
+                } label: {
+                    Image(systemName: "arrow.uturn.backward")
+                }
+                .buttonStyle(.bordered)
+                .accessibilityLabel(L10n.t("exception.reset"))
+            }
+        }
+    }
+
     private func lessonCard(_ group: LessonGroup) -> some View {
         let lesson = group.lesson
         let subject = store.state.subject(lesson.subjectId)
@@ -159,7 +272,7 @@ struct ScheduleView: View {
             .frame(width: 52, alignment: .leading)
 
             Rectangle()
-                .fill(SkTheme.subjectColor(subject.name))
+                .fill(lesson.excused ? Color.orange : SkTheme.subjectColor(subject.name))
                 .frame(width: 4)
                 .clipShape(Capsule())
 
@@ -172,6 +285,7 @@ struct ScheduleView: View {
                     if group.combined {
                         BadgeLabel(text: L10n.t("schedule.double"), systemImage: nil, tint: Color.secondary)
                     }
+                    lessonMenu(lesson)
                 }
                 if !lesson.detail.isEmpty {
                     Text(lesson.detail)
@@ -188,11 +302,17 @@ struct ScheduleView: View {
                     if lesson.dropped {
                         BadgeLabel(text: L10n.t("schedule.dropped"), systemImage: "xmark.circle", tint: Color.red)
                     }
-                    if isCurrent {
+                    if isCurrent && !lesson.dropped {
                         BadgeLabel(text: L10n.t("schedule.current"), systemImage: "play.circle")
                     }
-                    if record?.status == .absent {
-                        BadgeLabel(text: L10n.t("subjects.attendance"), systemImage: "person.badge.minus", tint: Color.red)
+                    if lesson.excused {
+                        BadgeLabel(
+                            text: lesson.schoolActionName.isEmpty ? L10n.t("schedule.notCounted") : lesson.schoolActionName,
+                            systemImage: "figure.walk",
+                            tint: Color.orange
+                        )
+                    } else if let status = record?.status, !lesson.dropped {
+                        attendanceBadge(status, planned: record?.planned == true)
                     }
                 }
                 ForEach(exams) { item in
@@ -207,7 +327,76 @@ struct ScheduleView: View {
                 }
             }
         }
-        .glassCard(tint: isCurrent ? Color.accentColor.opacity(0.12) : nil)
+        .glassCard(tint: lesson.excused ? Color.orange.opacity(0.14) : (isCurrent ? Color.accentColor.opacity(0.12) : nil))
+    }
+
+    private func attendanceBadge(_ status: AttendanceStatus, planned: Bool) -> BadgeLabel {
+        switch status {
+        case .present:
+            return BadgeLabel(text: L10n.t("attendance.present"), systemImage: "checkmark.circle", tint: Color.green)
+        case .absent:
+            return BadgeLabel(
+                text: planned ? L10n.t("subjects.planned") : L10n.t("attendance.absent"),
+                systemImage: "person.badge.minus",
+                tint: planned ? Color.orange : Color.red
+            )
+        case .late:
+            return BadgeLabel(text: L10n.t("attendance.late"), systemImage: "clock.badge.exclamationmark", tint: Color.orange)
+        case .early:
+            return BadgeLabel(text: L10n.t("attendance.early"), systemImage: "clock.badge.checkmark", tint: Color.orange)
+        }
+    }
+
+    @ViewBuilder
+    private func lessonMenu(_ lesson: ResolvedLesson) -> some View {
+        Menu {
+            Button {
+                editingLesson = lesson
+            } label: {
+                Label(L10n.t("exception.edit"), systemImage: "pencil")
+            }
+            if store.state.settings.attendance.enabled && !lesson.excused && !lesson.dropped &&
+                (selectedDay < Day.today || AttendanceEngine.hasEnded(day: selectedDay, end: lesson.end)) {
+                Divider()
+                Button {
+                    store.markAbsence(selectedDay, lesson: lesson, status: .present)
+                    store.message = L10n.t("attendance.saved")
+                } label: {
+                    Label(L10n.t("attendance.present"), systemImage: "checkmark.circle")
+                }
+                Button {
+                    store.markAbsence(selectedDay, lesson: lesson, status: .absent)
+                    store.message = L10n.t("attendance.saved")
+                } label: {
+                    Label(L10n.t("attendance.absent"), systemImage: "person.badge.minus")
+                }
+                Button {
+                    store.markAbsence(selectedDay, lesson: lesson, status: .late)
+                    store.message = L10n.t("attendance.saved")
+                } label: {
+                    Label(L10n.t("attendance.late"), systemImage: "clock.badge.exclamationmark")
+                }
+                Button {
+                    store.markAbsence(selectedDay, lesson: lesson, status: .early)
+                    store.message = L10n.t("attendance.saved")
+                } label: {
+                    Label(L10n.t("attendance.early"), systemImage: "clock.badge.checkmark")
+                }
+                if store.attendanceRecord(selectedDay, lesson: lesson) != nil {
+                    Button(role: .destructive) {
+                        store.clearAttendance(selectedDay, lesson: lesson)
+                        store.message = L10n.t("attendance.saved")
+                    } label: {
+                        Label(L10n.t("attendance.clear"), systemImage: "trash")
+                    }
+                }
+            }
+        } label: {
+            Image(systemName: "ellipsis.circle")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .accessibilityLabel(L10n.t("exception.edit"))
     }
 
     private func isCurrentLesson(_ group: LessonGroup) -> Bool {
@@ -333,7 +522,7 @@ struct ScheduleView: View {
     private var attendanceButton: some View {
         Group {
             if store.state.settings.attendance.enabled && selectedDay <= Day.today &&
-                !store.schedule(for: selectedDay).lessons.isEmpty {
+                store.schedule(for: selectedDay).lessons.contains(where: { !$0.dropped && !$0.excused }) {
                 Button {
                     store.markDayPresent(selectedDay)
                     store.message = L10n.t("settings.saved")

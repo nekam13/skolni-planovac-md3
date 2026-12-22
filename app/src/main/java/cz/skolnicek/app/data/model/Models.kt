@@ -1,5 +1,7 @@
 package cz.skolnicek.app.data.model
 
+import androidx.annotation.StringRes
+import cz.skolnicek.app.R
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 
@@ -121,11 +123,11 @@ data class Homework(
 )
 
 @Serializable
-enum class AttendanceStatus(val label: String) {
-    PRESENT("Přítomen"),
-    ABSENT("Absence"),
-    LATE("Pozdní příchod"),
-    EARLY("Brzký odchod"),
+enum class AttendanceStatus(val label: String, @StringRes val labelRes: Int) {
+    PRESENT("Přítomen", R.string.pritomen),
+    ABSENT("Absence", R.string.absence),
+    LATE("Pozdní příchod", R.string.pozdni),
+    EARLY("Brzký odchod", R.string.brzky),
 }
 
 @Serializable
@@ -150,6 +152,34 @@ data class ReportGrade(
     val note: String = "",
     val schoolYear: String = "",
 )
+
+/**
+ * Školní akce (výlet, exkurze, lyžařský kurz, soutěž). Hodiny, které pokrývá,
+ * se do absence nezapočítávají. Prázdné sloty znamenají celé dny.
+ */
+@Serializable
+data class SchoolAction(
+    val id: String,
+    val name: String,
+    val from: String,
+    val to: String,
+    val fromSlot: Int? = null,
+    val toSlot: Int? = null,
+    val note: String = "",
+    val schoolYear: String = "",
+) {
+    val allDay: Boolean get() = fromSlot == null && toSlot == null
+
+    fun covers(day: LocalDate, slot: Int): Boolean {
+        if (day.toString() < from || day.toString() > to) return false
+        if (allDay) return true
+        val first = fromSlot ?: return true
+        val last = toSlot ?: return true
+        return slot in first..last
+    }
+
+    fun coversDay(day: LocalDate): Boolean = day.toString() in from..to
+}
 
 @Serializable
 enum class AttendanceScope(val label: String) {
@@ -208,6 +238,7 @@ data class AppState(
     val attendance: List<AttendanceRecord> = emptyList(),
     val reportGrades: List<ReportGrade> = emptyList(),
     val activities: List<Activity> = emptyList(),
+    val schoolActions: List<SchoolAction> = emptyList(),
     val settings: AppSettings = AppSettings(),
     val updatedAt: String? = null,
     val revision: Long = 0L,
@@ -216,7 +247,7 @@ data class AppState(
         get() = subjects.isEmpty() && schedule.isEmpty() && grades.isEmpty() &&
             exams.isEmpty() && homework.isEmpty() && attendance.isEmpty() &&
             reportGrades.isEmpty() && holidays.isEmpty() && exceptions.isEmpty() &&
-            activities.isEmpty()
+            activities.isEmpty() && schoolActions.isEmpty()
 
     /** Identifikátor aktuálního pololetí, např. `2025/2026-1`. */
     val periodId: String
@@ -242,6 +273,10 @@ data class AppState(
     val currentReportGrades: List<ReportGrade>
         get() = reportGrades.filter { it.schoolYear.isBlank() || it.schoolYear == settings.schoolYear }
 
+    /** Školní akce aktuálního školního roku. Starší roky zůstávají v [schoolActions] jako archiv. */
+    val currentSchoolActions: List<SchoolAction>
+        get() = schoolActions.filter { it.schoolYear.isBlank() || it.schoolYear == settings.schoolYear }
+
     /**
      * Doplnění chybějících údajů o školním roce a přiřazení starých záznamů
      * (bez `periodId`) aktuálnímu pololetí. Díky tomu jde bezpečně načíst
@@ -259,6 +294,9 @@ data class AppState(
                 if (it.schoolYear.isBlank()) it.copy(schoolYear = normalizedSettings.schoolYear) else it
             },
             reportGrades = reportGrades.map {
+                if (it.schoolYear.isBlank()) it.copy(schoolYear = normalizedSettings.schoolYear) else it
+            },
+            schoolActions = schoolActions.map {
                 if (it.schoolYear.isBlank()) it.copy(schoolYear = normalizedSettings.schoolYear) else it
             },
         )
@@ -285,13 +323,16 @@ data class ResolvedLesson(
     val dropped: Boolean = false,
     val changed: Boolean = false,
     val extra: Boolean = false,
+    val schoolActionName: String = "",
 ) {
     val isPractice: Boolean get() = note.isNotBlank()
+    val excused: Boolean get() = schoolActionName.isNotBlank()
 }
 
 data class DaySchedule(
     val holiday: Holiday?,
     val lessons: List<ResolvedLesson>,
+    val schoolActions: List<SchoolAction> = emptyList(),
 )
 
 data class AttachedExam(

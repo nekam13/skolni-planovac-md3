@@ -41,6 +41,9 @@ interface SkolnicekDao {
     @Query("SELECT * FROM activities ORDER BY weekday, start, position")
     suspend fun activities(): List<ActivityEntity>
 
+    @Query("SELECT * FROM school_actions ORDER BY fromDate, position, rowid")
+    suspend fun schoolActions(): List<SchoolActionEntity>
+
     @Query("SELECT * FROM bells ORDER BY slot")
     suspend fun bells(): List<BellEntity>
 
@@ -84,6 +87,9 @@ interface SkolnicekDao {
     suspend fun insertActivities(items: List<ActivityEntity>)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSchoolActions(items: List<SchoolActionEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertBells(items: List<BellEntity>)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -124,6 +130,9 @@ interface SkolnicekDao {
 
     @Query("DELETE FROM activities")
     suspend fun clearActivities()
+
+    @Query("DELETE FROM school_actions")
+    suspend fun clearSchoolActions()
 
     @Query("DELETE FROM bells")
     suspend fun clearBells()

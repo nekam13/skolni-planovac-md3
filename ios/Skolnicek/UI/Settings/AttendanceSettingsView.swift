@@ -42,6 +42,12 @@ struct AttendanceSettingsView: View {
             if store.state.settings.attendance.enabled {
                 Section {
                     LabeledContent(L10n.t("settings.attendanceMissed"), value: "\(summary.missed)")
+                    if summary.excused > 0 {
+                        LabeledContent(
+                            L10n.t("schedule.notCounted"),
+                            value: "\(summary.excused)"
+                        )
+                    }
                     LabeledContent(L10n.t("settings.attendanceLate"), value: "\(summary.late)")
                     LabeledContent(L10n.t("settings.attendancePercent"), value: percentLabel)
                     LabeledContent(L10n.t("settings.attendancePlanned"), value: "\(summary.planned)")

@@ -198,4 +198,95 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(L10n.t("neexistuje"), "neexistuje")
         L10n.language = .cs
     }
+    func testSchoolActionExcusesAttendanceButKeepsSchedule() {
+        var settings = AppSettings()
+        settings.schoolYearEnd = "2026-06-30"
+        settings.schoolYear = "2025/2026"
+        settings.semester = 2
+        settings.semesterBreak = "2026-01-31"
+        settings.attendance = AttendanceSettings(enabled: true, scope: .semester, thresholdPercent: 25)
+        let subject = Subject(id: "mat", name: "Matematika", abbr: "MAT")
+        let lesson = Lesson(
+            id: "mat-1",
+            weekday: 1,
+            slot: 1,
+            subjectId: "mat",
+            teacher: "Novák",
+            room: "101",
+            start: "08:00",
+            end: "08:45"
+        )
+        var state = AppState(subjects: [subject], schedule: [lesson], settings: settings)
+        state.schoolActions = [
+            SchoolAction(
+                id: "trip",
+                name: "Výlet",
+                from: "2026-02-01",
+                to: "2026-03-09",
+                fromSlot: 1,
+                toSlot: 1,
+                note: "",
+                schoolYear: "2025/2026"
+            ),
+        ]
+        let day = Day(year: 2026, month: 3, day: 2)
+        let resolved = ScheduleEngine.lessonsForDate(state, day: day)
+        XCTAssertEqual(resolved.count, 1)
+        XCTAssertEqual(resolved.first?.subjectId, "mat")
+        XCTAssertTrue(resolved.first?.excused == true)
+        XCTAssertEqual(state.schedule.count, 1)
+        XCTAssertEqual(state.schedule.first?.subjectId, "mat")
+        let summary = AttendanceEngine.summary(
+            state,
+            subjectId: "mat",
+            scope: .semester,
+            today: day
+        )
+        XCTAssertEqual(summary.totalLessons, 0)
+        XCTAssertEqual(summary.excused, 5)
+        XCTAssertEqual(summary.missed, 0)
+        XCTAssertEqual(summary.percent, 0)
+    }
+
+    func testSchoolActionBackupRoundTripAndOldBackup() throws {
+        var state = DemoData.create(week: Day(year: 2026, month: 3, day: 2))
+        state.schoolActions = [
+            SchoolAction(
+                id: "trip",
+                name: "Lyžák",
+                from: "2026-03-02",
+                to: "2026-03-06",
+                fromSlot: nil,
+                toSlot: nil,
+                note: "Hory",
+                schoolYear: state.settings.schoolYear
+            ),
+        ]
+        let text = BackupCodec.encode(state)
+        let decoded = try BackupCodec.decode(text)
+        XCTAssertEqual(decoded.schoolActions, state.schoolActions)
+
+        guard let data = text.data(using: .utf8),
+              var object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            return XCTFail("Zálohu nelze přečíst")
+        }
+        object.removeValue(forKey: "schoolActions")
+        let oldData = try JSONSerialization.data(withJSONObject: object)
+        let old = try JSONDecoder().decode(AppState.self, from: oldData)
+        XCTAssertTrue(old.schoolActions.isEmpty)
+        XCTAssertEqual(old.subjects.count, state.subjects.count)
+    }
+
+    func testDuplicateBackupIdsAreRejected() {
+        var state = DemoData.create(week: Day(year: 2026, month: 3, day: 2))
+        state.schoolActions = [
+            SchoolAction(id: "same", name: "A", from: "2026-03-02", to: "2026-03-02"),
+            SchoolAction(id: "same", name: "B", from: "2026-03-03", to: "2026-03-03"),
+        ]
+        let text = BackupCodec.encode(state)
+        guard case .invalid = BackupCodec.validate(text) else {
+            return XCTFail("Duplicitní ID musí být odmítnuto.")
+        }
+    }
+
 }

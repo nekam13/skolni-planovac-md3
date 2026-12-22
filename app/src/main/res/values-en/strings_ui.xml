@@ -13,6 +13,7 @@
     <string name="aktualizovat_pro_1_s">Update for %1$s</string>
     <string name="archiv_znamek">Grade archive</string>
     <string name="barva_predmetu_se_pocita_z_celeho_nazvu_takze_je">The subject colour is derived from the full name, so it is always the same.</string>
+    <string name="bez_absence">No absence</string>
     <string name="bez_ciziho_cloudu_vyber_json_soubor_ve_slozce_kt">No third-party cloud. Pick a JSON file in a folder managed by SyncUp (Syncthing).</string>
     <string name="bez_mistnosti">no room</string>
     <string name="bez_mistnosti_2">No room</string>
@@ -44,6 +45,7 @@
     <string name="den_v_tydnu">Day of week</string>
     <string name="dnes">Today</string>
     <string name="dnes_vybrany">Today, selected</string>
+    <string name="do_10_min">up to 10 min</string>
     <string name="dobre_rano">Good morning</string>
     <string name="dochazka_a_absence">Attendance and absence</string>
     <string name="dochazka_a_prazdniny">Attendance and holidays</string>
@@ -57,6 +59,7 @@
     <string name="domaci_ukol_upraven">Homework updated.</string>
     <string name="domaci_ukoly">Homework</string>
     <string name="du_1_s">HW: %1$s</string>
+    <string name="dvojhodinovka">Double lesson</string>
     <string name="dynamicke_barvy_jsou_dostupne_od_androidu_12_na">Dynamic colours are available from Android 12. On older systems the clean default M3 palette or the chosen accent is used.</string>
     <string name="dynamicke_barvy_material_you">Dynamic Material You colours</string>
     <string name="dynamicke_barvy_systemu_material_you">System dynamic colours (Material You)</string>
@@ -282,6 +285,7 @@
     <string name="pritomen">Present</string>
     <string name="pritomnost_potvrzena">Attendance confirmed for %1$d %2$s.</string>
     <string name="pro_graf_vyvoje_potrebujes_alespon_dve_znamky">You need at least two grades for the development chart.</string>
+    <string name="procenta">Percentage</string>
     <string name="prumer">Average</string>
     <string name="prumery_vyvoj_a_absence_na_jednom_miste">Averages, development and absence in one place.</string>
     <string name="pruvodce_muzes_kdykoli_spustit_znovu_v_nastaveni">You can run the guide again any time in Settings → About. All data stays on this device.</string>
@@ -304,6 +308,27 @@
     <string name="sdilet_rozvrh_do_pdf">Share the schedule as PDF</string>
     <string name="se_souborem_se_nepodarilo_pracovat">The file could not be worked with.</string>
     <string name="simulovany_prumer">Simulated average</string>
+    <string name="skolni_akce">School event</string>
+    <string name="skolni_akce_cely_den">Whole days</string>
+    <string name="skolni_akce_do">To</string>
+    <string name="skolni_akce_do_hodiny">To lesson</string>
+    <string name="skolni_akce_hodiny">Selected lessons</string>
+    <string name="skolni_akce_nazev">Event name</string>
+    <string name="skolni_akce_nazev_povinny">Enter the event name.</string>
+    <string name="skolni_akce_nezapocteno_1_s">Not counted: %1$d h</string>
+    <string name="skolni_akce_nova">New school event</string>
+    <string name="skolni_akce_od">From</string>
+    <string name="skolni_akce_od_hodiny">From lesson</string>
+    <string name="skolni_akce_poznamka">Note (optional)</string>
+    <string name="skolni_akce_pridat">Add school event</string>
+    <string name="skolni_akce_rozsah">Scope</string>
+    <string name="skolni_akce_skolni_rok">School event is not counted as absence</string>
+    <string name="skolni_akce_smazana">School event deleted.</string>
+    <string name="skolni_akce_smazat">Delete school event?</string>
+    <string name="skolni_akce_smazat_text">Event %1$s will be removed. The default schedule stays unchanged.</string>
+    <string name="skolni_akce_spatny_rozsah">The event end cannot be before its start.</string>
+    <string name="skolni_akce_ulozena">School event saved.</string>
+    <string name="skolni_akce_upravit">Edit school event</string>
     <string name="skolni_rok_1_s_se_uzavre_a_zacne_2_s">School year %1$s will be closed and %2$s will start.</string>
     <string name="skolni_rok_a_aplikace">School year and app</string>
     <string name="skolni_rok_a_pololeti">School year and term</string>
@@ -315,6 +340,7 @@
     <string name="sledovani_absence_kraj_a_turnus_jarnich_prazdnin">Attendance tracking, region and spring holiday turnus.</string>
     <string name="sledovani_absence_zustane_vypnute_muzes_ho_zapno">Attendance tracking stays off. You can enable it any time in Settings.</string>
     <string name="smazat">Delete</string>
+    <string name="smazat_aktivitu">Delete activity?</string>
     <string name="smazat_domaci_ukol">Delete homework?</string>
     <string name="smazat_domaci_ukol_2">Delete homework</string>
     <string name="smazat_mimoradnou_hodinu">Delete extra lesson</string>

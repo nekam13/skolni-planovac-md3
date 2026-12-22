@@ -192,6 +192,7 @@ enum DemoData {
         copy.homework = state.homework.filter { !$0.id.hasPrefix(marker) }
         copy.activities = state.activities.filter { !$0.id.hasPrefix(marker) }
         copy.attendance = state.attendance.filter { !$0.id.hasPrefix(marker) }
+        copy.schoolActions = state.schoolActions.filter { !$0.id.hasPrefix(marker) }
         return copy
     }
 
@@ -200,7 +201,8 @@ enum DemoData {
             state.schedule.contains { $0.id.hasPrefix(marker) } ||
             state.grades.contains { $0.id.hasPrefix(marker) } ||
             state.exams.contains { $0.id.hasPrefix(marker) } ||
-            state.homework.contains { $0.id.hasPrefix(marker) }
+            state.homework.contains { $0.id.hasPrefix(marker) } ||
+            state.schoolActions.contains { $0.id.hasPrefix(marker) }
     }
 }
 

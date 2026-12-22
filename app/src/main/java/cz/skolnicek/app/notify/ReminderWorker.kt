@@ -38,10 +38,11 @@ class ReminderWorker(
         if (!Notifications.hasPermission(applicationContext)) return Result.success()
 
         val prefs = container.prefs
-        when (inputData.getString(KEY_TYPE) ?: TYPE_SCAN) {
+        val type = inputData.getString(KEY_TYPE) ?: TYPE_SCAN
+        when (type) {
             TYPE_REFRESH -> ReminderScheduler.reschedule(applicationContext, state)
             TYPE_LESSON -> notifyLesson(state, prefs)
-            TYPE_EXAM_EVE, TYPE_EXAM_WEEKEND -> notifyExam(state, prefs, inputData.getString(KEY_TYPE)!!)
+            TYPE_EXAM_EVE, TYPE_EXAM_WEEKEND -> notifyExam(state, prefs, type)
             else -> scan(state, prefs)
         }
         return Result.success()

@@ -15,6 +15,7 @@ import cz.skolnicek.app.data.db.LessonChangeEntity
 import cz.skolnicek.app.data.db.LessonEntity
 import cz.skolnicek.app.data.db.MetaEntity
 import cz.skolnicek.app.data.db.ReportGradeEntity
+import cz.skolnicek.app.data.db.SchoolActionEntity
 import cz.skolnicek.app.data.db.SubjectEntity
 import cz.skolnicek.app.data.model.Activity
 import cz.skolnicek.app.data.model.ActivityIcon
@@ -39,6 +40,7 @@ import cz.skolnicek.app.data.model.LessonChange
 import cz.skolnicek.app.data.model.NotificationSettings
 import cz.skolnicek.app.data.model.ReportGrade
 import cz.skolnicek.app.data.model.ScheduleEngine
+import cz.skolnicek.app.data.model.SchoolAction
 import cz.skolnicek.app.data.model.SchoolPeriods
 import cz.skolnicek.app.data.model.Subject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -332,6 +334,28 @@ class AppRepository(private val db: AppDatabase) {
         state.copy(activities = state.activities.filterNot { it.id == activityId })
     }
 
+    // ------------------------------------------------------------------ školní akce
+
+    suspend fun saveSchoolAction(action: SchoolAction) = update { state ->
+        val stamped = action.copy(
+            name = action.name.trim(),
+            note = action.note.trim(),
+            schoolYear = action.schoolYear.ifBlank { state.settings.schoolYear },
+        )
+        val exists = state.schoolActions.any { it.id == stamped.id }
+        state.copy(
+            schoolActions = if (exists) {
+                state.schoolActions.map { if (it.id == stamped.id) stamped else it }
+            } else {
+                state.schoolActions + stamped
+            },
+        )
+    }
+
+    suspend fun deleteSchoolAction(actionId: String) = update { state ->
+        state.copy(schoolActions = state.schoolActions.filterNot { it.id == actionId })
+    }
+
     // ------------------------------------------------------------------ známky
 
     suspend fun saveGrade(grade: Grade) = update { state ->
@@ -379,6 +403,7 @@ class AppRepository(private val db: AppDatabase) {
         lesson: cz.skolnicek.app.data.model.ResolvedLesson,
         status: AttendanceStatus?,
     ) = update { state ->
+        if (lesson.excused) return@update state
         val iso = date.toString()
         val existing = state.attendance.firstOrNull {
             it.date == iso && it.subjectId == lesson.subjectId &&
@@ -420,7 +445,7 @@ class AppRepository(private val db: AppDatabase) {
         var created = 0
         update { state ->
             val ended = ScheduleEngine.lessonsForDate(state, date)
-                .filter { !it.dropped && AttendanceEngine.hasEnded(date, it.end, now) }
+                .filter { !it.dropped && !it.excused && AttendanceEngine.hasEnded(date, it.end, now) }
             val missing = ended.filter { AttendanceEngine.recordFor(state.attendance, date, it) == null }
             if (missing.isEmpty()) return@update state
             created = missing.size
@@ -458,7 +483,7 @@ class AppRepository(private val db: AppDatabase) {
         var date = from
         while (!date.isAfter(to)) {
             ScheduleEngine.lessonsForDate(state, date)
-                .filter { !it.dropped }
+                .filter { !it.dropped && !it.excused }
                 .filter { subjectId == null || it.subjectId == subjectId }
                 .filter { slot == null || it.slot == slot }
                 .forEach { lesson ->
@@ -722,6 +747,7 @@ class AppRepository(private val db: AppDatabase) {
                 attendance = current.attendance.filterNot { "attendance:${it.id}" in markers || it.subjectId in removedSubjects },
                 reportGrades = current.reportGrades.filterNot { "report:${it.id}" in markers || it.subjectId in removedSubjects },
                 activities = current.activities.filterNot { "activity:${it.id}" in markers },
+                schoolActions = current.schoolActions.filterNot { "schoolAction:${it.id}" in markers },
                 holidays = current.holidays.filterNot { holidayKey(it) in markers },
                 exceptions = current.exceptions.mapNotNull { exception ->
                     val kept = exception.lessons.filterNot { change ->
@@ -883,6 +909,7 @@ class AppRepository(private val db: AppDatabase) {
         state.attendance.forEach { add("attendance:${it.id}") }
         state.reportGrades.forEach { add("report:${it.id}") }
         state.activities.forEach { add("activity:${it.id}") }
+        state.schoolActions.forEach { add("schoolAction:${it.id}") }
         state.holidays.forEach { add(holidayKey(it)) }
         state.exceptions.forEach { exception ->
             exception.lessons.forEach { add(changeKey(exception.date, it)) }
@@ -961,6 +988,18 @@ class AppRepository(private val db: AppDatabase) {
                     date = it.date,
                 )
             },
+            schoolActions = dao.schoolActions().map {
+                SchoolAction(
+                    id = it.id,
+                    name = it.name,
+                    from = it.fromDate,
+                    to = it.toDate,
+                    fromSlot = it.fromSlot,
+                    toSlot = it.toSlot,
+                    note = it.note,
+                    schoolYear = it.schoolYear,
+                )
+            },
             settings = AppSettings(
                 schoolYearEnd = meta.schoolYearEnd,
                 schoolYear = meta.schoolYear,
@@ -1000,6 +1039,7 @@ class AppRepository(private val db: AppDatabase) {
         val attendanceChanged = previous?.attendance != state.attendance
         val reportGradesChanged = previous?.reportGrades != state.reportGrades
         val activitiesChanged = previous?.activities != state.activities
+        val schoolActionsChanged = previous?.schoolActions != state.schoolActions
         val bellsChanged = previous?.settings?.bells != state.settings.bells
 
         db.withTransaction {
@@ -1124,6 +1164,24 @@ class AppRepository(private val db: AppDatabase) {
                             color = activity.color,
                             icon = activity.icon.name,
                             date = activity.date,
+                            position = index,
+                        )
+                    },
+                )
+            }
+            if (schoolActionsChanged) {
+                dao.clearSchoolActions()
+                dao.insertSchoolActions(
+                    state.schoolActions.mapIndexed { index, action ->
+                        SchoolActionEntity(
+                            id = action.id,
+                            name = action.name,
+                            fromDate = action.from,
+                            toDate = action.to,
+                            fromSlot = action.fromSlot,
+                            toSlot = action.toSlot,
+                            note = action.note,
+                            schoolYear = action.schoolYear,
                             position = index,
                         )
                     },

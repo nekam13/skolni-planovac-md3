@@ -26,6 +26,7 @@ import androidx.compose.material.icons.automirrored.rounded.ExitToApp
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.EventBusy
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.Icon
@@ -67,13 +68,20 @@ fun AttendanceSummaryBlock(
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             AttendanceMetric(stringResource(R.string.oduceno), summary.totalLessons.toString(), Modifier.weight(1f))
-            AttendanceMetric("Absence", summary.missed.toString(), Modifier.weight(1f))
-            AttendanceMetric("Procenta", cz.skolnicek.app.data.model.Formatters.percent(summary.percent), Modifier.weight(1f))
+            AttendanceMetric(stringResource(R.string.absence), summary.missed.toString(), Modifier.weight(1f))
+            AttendanceMetric(stringResource(R.string.procenta), cz.skolnicek.app.data.model.Formatters.percent(summary.percent), Modifier.weight(1f))
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Tag(stringResource(R.string.pozdni_1_s, summary.late))
             Tag(stringResource(R.string.brzky_1_s, summary.early))
             if (summary.planned > 0) Tag(stringResource(R.string.planovano_1_s, summary.planned))
+            if (summary.excused > 0) {
+                Tag(
+                    stringResource(R.string.skolni_akce_nezapocteno_1_s, summary.excused),
+                    container = MaterialTheme.colorScheme.tertiaryContainer,
+                    content = MaterialTheme.colorScheme.onTertiaryContainer,
+                )
+            }
         }
         if (showThreshold && summary.overThreshold) {
             Text(
@@ -134,7 +142,7 @@ fun AttendanceHeatmap(
         AttendanceLegend()
         selected?.let { day ->
             Text(
-                "${ScheduleEngine.formattedDate(day.date)} · ${day.status.label}" +
+                "${ScheduleEngine.formattedDate(day.date)} · ${stringResource(day.status.labelRes)}" +
                     if (day.lessons > 0) " · ${day.lessons} h" else "",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -145,18 +153,20 @@ fun AttendanceHeatmap(
 
 @Composable
 private fun HeatmapCell(day: AttendanceDay, cellSize: Dp, onClick: () -> Unit) {
+    val statusLabel = stringResource(day.status.labelRes)
     val (container, content, icon) = when (day.status) {
         AttendanceDayStatus.OK -> Triple(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer, Icons.Rounded.Check)
         AttendanceDayStatus.ABSENT -> Triple(MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer, Icons.Rounded.EventBusy)
         AttendanceDayStatus.DEVIATION -> Triple(MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer, Icons.Rounded.Schedule)
         AttendanceDayStatus.PLANNED -> Triple(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer, Icons.Rounded.Event)
+        AttendanceDayStatus.SCHOOL_ACTION -> Triple(MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer, Icons.Rounded.Groups)
         AttendanceDayStatus.NO_SCHOOL -> Triple(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant, Icons.Rounded.Remove)
     }
     Surface(
         modifier = Modifier
             .size(cellSize)
             .semantics {
-                contentDescription = "${ScheduleEngine.formattedDate(day.date)} · ${day.status.label}"
+                contentDescription = "${ScheduleEngine.formattedDate(day.date)} · $statusLabel"
             }
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(10.dp),
@@ -182,10 +192,11 @@ private fun HeatmapCell(day: AttendanceDay, cellSize: Dp, onClick: () -> Unit) {
 @Composable
 private fun AttendanceLegend() {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        LegendItem(Icons.Rounded.Check, "Bez absence")
+        LegendItem(Icons.Rounded.Check, stringResource(R.string.bez_absence))
         LegendItem(Icons.Rounded.Schedule, stringResource(R.string.pozdni_brzky))
-        LegendItem(Icons.Rounded.EventBusy, "Absence")
+        LegendItem(Icons.Rounded.EventBusy, stringResource(R.string.absence))
         LegendItem(Icons.Rounded.Event, stringResource(R.string.planovana))
+        LegendItem(Icons.Rounded.Groups, stringResource(R.string.skolni_akce))
         LegendItem(Icons.Rounded.Remove, stringResource(R.string.bez_vyuky))
     }
 }
@@ -279,7 +290,7 @@ private fun AttendanceFooterButton(
                 )
                 if (status != AttendanceStatus.ABSENT) {
                     Text(
-                        text = "do 10 min",
+                        text = stringResource(R.string.do_10_min),
                         style = MaterialTheme.typography.labelSmall,
                         maxLines = 1,
                     )

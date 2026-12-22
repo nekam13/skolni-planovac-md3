@@ -1,15 +1,18 @@
 package cz.skolnicek.app.data.model
 
+import androidx.annotation.StringRes
+import cz.skolnicek.app.R
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 
-enum class AttendanceDayStatus(val label: String) {
-    NO_SCHOOL("Bez výuky"),
-    OK("Bez absence"),
-    DEVIATION("Pozdní příchod / brzký odchod"),
-    ABSENT("Absence"),
-    PLANNED("Plánovaná absence"),
+enum class AttendanceDayStatus(val label: String, @StringRes val labelRes: Int) {
+    NO_SCHOOL("Bez výuky", R.string.bez_vyuky),
+    OK("Bez absence", R.string.bez_absence),
+    DEVIATION("Pozdní příchod / brzký odchod", R.string.pozdni_brzky),
+    ABSENT("Absence", R.string.absence),
+    PLANNED("Plánovaná absence", R.string.planovana_absence),
+    SCHOOL_ACTION("Školní akce", R.string.skolni_akce),
 }
 
 data class AttendanceOccurrence(
@@ -23,12 +26,14 @@ data class AttendanceSummary(
     val late: Int = 0,
     val early: Int = 0,
     val planned: Int = 0,
+    /** Hodiny pokryté školní akcí. Nepočítají se jako zameškané. */
+    val excused: Int = 0,
     val percent: Double = 0.0,
     val thresholdPercent: Int = 25,
     val records: List<AttendanceRecord> = emptyList(),
 ) {
     val overThreshold: Boolean get() = percent > thresholdPercent
-    val hasData: Boolean get() = totalLessons > 0
+    val hasData: Boolean get() = totalLessons > 0 || excused > 0
 }
 
 data class AttendanceDay(
@@ -39,6 +44,7 @@ data class AttendanceDay(
     val late: Int = 0,
     val early: Int = 0,
     val planned: Int = 0,
+    val excused: Int = 0,
 )
 
 /**
@@ -72,6 +78,27 @@ object AttendanceEngine {
             ScheduleEngine.lessonsForDate(state, date)
                 .filter { !it.dropped }
                 .filter { subjectId == null || it.subjectId == subjectId }
+                .filter { !it.excused }
+                .forEach { result += AttendanceOccurrence(date, it) }
+            date = date.plusDays(1)
+        }
+        return result
+    }
+
+    /** Hodiny, které školní akce vyjímá z docházky. */
+    fun excusedOccurrences(
+        state: AppState,
+        subjectId: String?,
+        from: LocalDate,
+        to: LocalDate,
+    ): List<AttendanceOccurrence> {
+        if (to.isBefore(from)) return emptyList()
+        val result = mutableListOf<AttendanceOccurrence>()
+        var date = from
+        while (!date.isAfter(to)) {
+            ScheduleEngine.lessonsForDate(state, date)
+                .filter { !it.dropped && it.excused }
+                .filter { subjectId == null || it.subjectId == subjectId }
                 .forEach { result += AttendanceOccurrence(date, it) }
             date = date.plusDays(1)
         }
@@ -86,6 +113,7 @@ object AttendanceEngine {
     ): AttendanceSummary {
         val (from, to) = rangeFor(state, scope, today)
         val occurrences = occurrences(state, subjectId, from, to)
+        val excused = excusedOccurrences(state, subjectId, from, to).size
         val records = state.currentAttendance.filter { record ->
             val date = ScheduleEngine.parseDate(record.date) ?: return@filter false
             !date.isBefore(from) && !date.isAfter(to) &&
@@ -95,7 +123,8 @@ object AttendanceEngine {
         val planned = state.currentAttendance.count { record ->
             val date = ScheduleEngine.parseDate(record.date) ?: return@count false
             record.planned && date.isAfter(today) && !date.isBefore(fullStart) && !date.isAfter(fullEnd) &&
-                (subjectId == null || record.subjectId == subjectId)
+                (subjectId == null || record.subjectId == subjectId) &&
+                !isExcused(state, date, record)
         }
         var missed = 0
         var late = 0
@@ -110,17 +139,31 @@ object AttendanceEngine {
                 AttendanceStatus.PRESENT -> Unit
             }
         }
-        val percent = if (occurrences.isEmpty()) 0.0 else missed * 100.0 / occurrences.size
+        // Školní akce se do absence nezapočítává, ale zůstává ve jmenovateli,
+        // aby přidání akce nikdy nezvýšilo procento absence.
+        val counted = occurrences.size + excused
+        val percent = if (counted == 0) 0.0 else missed * 100.0 / counted
         return AttendanceSummary(
             totalLessons = occurrences.size,
             missed = missed,
             late = late,
             early = early,
             planned = planned,
+            excused = excused,
             percent = percent,
             thresholdPercent = state.settings.attendance.thresholdPercent,
             records = records,
         )
+    }
+
+    /** Záznam se váže na hodinu pokrytou školní akcí, takže se do statistik nepočítá. */
+    fun isExcused(state: AppState, date: LocalDate, record: AttendanceRecord): Boolean {
+        if (record.slot == null && record.lessonId == null) return false
+        val lesson = ScheduleEngine.lessonsForDate(state, date).firstOrNull {
+            (record.lessonId != null && (it.id == record.lessonId || it.sourceId == record.lessonId)) ||
+                (record.lessonId == null && it.slot == record.slot && it.subjectId == record.subjectId)
+        }
+        return lesson?.excused == true
     }
 
     fun lastDays(
@@ -148,10 +191,15 @@ object AttendanceEngine {
         records: List<AttendanceRecord> = state.currentAttendance,
         today: LocalDate = LocalDate.now(),
     ): AttendanceDay {
-        val lessons = ScheduleEngine.lessonsForDate(state, date)
+        val allLessons = ScheduleEngine.lessonsForDate(state, date)
             .filter { !it.dropped }
             .filter { subjectId == null || it.subjectId == subjectId }
-        if (lessons.isEmpty()) return AttendanceDay(date, AttendanceDayStatus.NO_SCHOOL)
+        if (allLessons.isEmpty()) return AttendanceDay(date, AttendanceDayStatus.NO_SCHOOL)
+        val lessons = allLessons.filter { !it.excused }
+        val excused = allLessons.size - lessons.size
+        if (lessons.isEmpty()) {
+            return AttendanceDay(date, AttendanceDayStatus.SCHOOL_ACTION, excused = excused)
+        }
         var missed = 0
         var late = 0
         var early = 0
@@ -175,7 +223,7 @@ object AttendanceEngine {
             late > 0 || early > 0 -> AttendanceDayStatus.DEVIATION
             else -> AttendanceDayStatus.OK
         }
-        return AttendanceDay(date, status, lessons.size, missed, late, early, planned)
+        return AttendanceDay(date, status, lessons.size, missed, late, early, planned, excused)
     }
 
     fun hasEnded(date: LocalDate, end: String, now: LocalDateTime = LocalDateTime.now()): Boolean {

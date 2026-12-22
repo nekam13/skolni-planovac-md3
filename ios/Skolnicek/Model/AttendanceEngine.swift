@@ -6,11 +6,13 @@ struct AttendanceSummary: Hashable {
     var late: Int = 0
     var early: Int = 0
     var planned: Int = 0
+    /// Hodiny pokryté školní akcí; nepočítají se jako zameškané.
+    var excused: Int = 0
     var percent: Double = 0
     var thresholdPercent: Int = 25
 
     var overThreshold: Bool { percent > Double(thresholdPercent) }
-    var hasData: Bool { totalLessons > 0 }
+    var hasData: Bool { totalLessons > 0 || excused > 0 }
 }
 
 /// Docházka se počítá z rozvrhu, takže respektuje volno, suplování i odpadlé hodiny.
@@ -35,13 +37,44 @@ enum AttendanceEngine {
         var result: [(day: Day, lesson: ResolvedLesson)] = []
         var day = from
         while day <= to {
-            for lesson in ScheduleEngine.lessonsForDate(state, day: day).filter({ !$0.dropped }) {
+            for lesson in ScheduleEngine.lessonsForDate(state, day: day).filter({ !$0.dropped && !$0.excused }) {
                 if let subjectId, lesson.subjectId != subjectId { continue }
                 result.append((day, lesson))
             }
             day = day.adding(days: 1)
         }
         return result
+    }
+
+    /// Hodiny, které školní akce vyjímá z docházky.
+    static func excusedOccurrences(
+        _ state: AppState,
+        subjectId: String?,
+        from: Day,
+        to: Day
+    ) -> [(day: Day, lesson: ResolvedLesson)] {
+        guard from <= to else { return [] }
+        var result: [(day: Day, lesson: ResolvedLesson)] = []
+        var day = from
+        while day <= to {
+            for lesson in ScheduleEngine.lessonsForDate(state, day: day).filter({ !$0.dropped && $0.excused }) {
+                if let subjectId, lesson.subjectId != subjectId { continue }
+                result.append((day, lesson))
+            }
+            day = day.adding(days: 1)
+        }
+        return result
+    }
+
+    static func isExcused(_ state: AppState, day: Day, record: AttendanceRecord) -> Bool {
+        guard record.slot != nil || record.lessonId != nil else { return false }
+        let lesson = ScheduleEngine.lessonsForDate(state, day: day).first { lesson in
+            if let lessonId = record.lessonId {
+                return lesson.id == lessonId || lesson.sourceId == lessonId
+            }
+            return lesson.slot == record.slot && lesson.subjectId == record.subjectId
+        }
+        return lesson?.excused == true
     }
 
     static func summary(
@@ -53,6 +86,7 @@ enum AttendanceEngine {
         let scope = scope ?? state.settings.attendance.scope
         let range = range(state, scope: scope, today: today)
         let occurrences = occurrences(state, subjectId: subjectId, from: range.from, to: range.to)
+        let excused = excusedOccurrences(state, subjectId: subjectId, from: range.from, to: range.to).count
         let records = state.currentAttendance.filter { record in
             guard let day = Day(iso: record.date) else { return false }
             return day >= range.from && day <= range.to && (subjectId == nil || record.subjectId == subjectId)
@@ -61,7 +95,8 @@ enum AttendanceEngine {
         let planned = state.currentAttendance.filter { record in
             guard let day = Day(iso: record.date) else { return false }
             return record.planned && day > today && day >= full.from && day <= full.to &&
-                (subjectId == nil || record.subjectId == subjectId)
+                (subjectId == nil || record.subjectId == subjectId) &&
+                !isExcused(state, day: day, record: record)
         }.count
 
         var missed = 0
@@ -77,13 +112,17 @@ enum AttendanceEngine {
             case .present: break
             }
         }
-        let percent = occurrences.isEmpty ? 0 : Double(missed) * 100 / Double(occurrences.count)
+        // Akce se do absence nezapočítává, ale zůstává ve jmenovateli,
+        // aby přidání akce nikdy nezvýšilo procento absence.
+        let counted = occurrences.count + excused
+        let percent = counted == 0 ? 0 : Double(missed) * 100 / Double(counted)
         return AttendanceSummary(
             totalLessons: occurrences.count,
             missed: missed,
             late: late,
             early: early,
             planned: planned,
+            excused: excused,
             percent: percent,
             thresholdPercent: state.settings.attendance.thresholdPercent
         )
