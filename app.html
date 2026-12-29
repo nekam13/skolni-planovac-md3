@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="cs" data-theme="light" data-accent="teal" data-title-key="app.pageTitle" data-description-key="app.pageDescription">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Školníček – webové demo</title>
+  <meta name="description" content="Interaktivní webové demo studentského plánovače Školníček. Rozvrh, známky, písemky a docházka na ukázkových datech.">
+  <meta name="theme-color" content="#f5faf9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1514" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Školníček">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="icon" href="assets/img/icons/icon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/img/icons/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/css/tokens.css?v=22">
+  <link rel="stylesheet" href="assets/css/app.css?v=22">
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("skolnicek-theme") || "system";
+        var dark = stored === "dark" || (stored === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.dataset.accent = localStorage.getItem("skolnicek-accent") || "teal";
+      } catch (_) {}
+    })();
+  </script>
+</head>
+<body class="app-body">
+  <a class="md-skip-link" href="#screen-root" data-i18n="common.skip">Přeskočit na obsah</a>
+
+  <div class="app-demo-bar" id="demo-bar">
+    <svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons.svg#i-info"></use></svg>
+    <span data-i18n="app.demoBanner">Webové demo. Data jsou ukázková a ukládají se jen v tomto prohlížeči.</span>
+    <a href="https://github.com/nekam13/skolni-planovac-md3/releases/latest" target="_blank" rel="noopener" data-apk-link><span data-i18n="app.download">Stáhnout do telefonu</span></a>
+    <button class="md-icon-button" type="button" id="demo-bar-close" data-i18n-aria="common.close" aria-label="Zavřít"><svg class="icon icon--sm"><use href="assets/icons.svg#i-x"></use></svg></button>
+  </div>
+
+  <div class="app-shell">
+    <header class="app-topbar">
+      <a class="brand app-brand" href="index.html" target="_top" aria-label="Školníček">
+        <span class="brand__mark" aria-hidden="true"><svg class="icon"><use href="assets/icons.svg#i-school"></use></svg></span>
+        <span class="brand__text"><span class="brand__name">Školníček</span><span class="brand__tagline" data-i18n="brand.tagline">Klidný školní rok v kapse</span></span>
+      </a>
+      <span class="app-demo-chip"><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons.svg#i-monitor"></use></svg><span data-i18n="app.demo">Demo</span></span>
+      <div class="app-topbar__actions">
+        <a class="md-button md-button--tonal md-button--small app-topbar__download" href="https://github.com/nekam13/skolni-planovac-md3/releases/latest" target="_blank" rel="noopener" data-apk-link data-i18n-aria="app.download" aria-label="Stáhnout do telefonu">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons.svg#i-download"></use></svg>
+          <span data-i18n="app.download">Stáhnout do telefonu</span>
+        </a>
+        <button class="md-icon-button lang-toggle" type="button" data-lang-toggle data-i18n-aria="common.language" aria-label="Přepnout jazyk"><span data-lang-label>EN</span></button>
+        <button class="md-icon-button" type="button" data-app-theme-toggle data-i18n-aria="common.theme" aria-label="Přepnout světlý a tmavý režim"><svg class="icon"><use href="assets/icons.svg#i-moon"></use></svg></button>
+      </div>
+    </header>
+
+    <div class="app-layout">
+      <nav class="app-rail" aria-label="Hlavní navigace" data-i18n-aria="common.mainNav">
+        <button class="app-rail__item" type="button" data-screen="schedule">
+          <span class="app-rail__icon"><svg class="icon"><use href="assets/icons.svg#i-calendar"></use></svg></span>
+          <span class="app-rail__label" data-i18n="app.tabs.schedule">Rozvrh</span>
+        </button>
+        <button class="app-rail__item" type="button" data-screen="exams">
+          <span class="app-rail__icon"><svg class="icon"><use href="assets/icons.svg#i-edit-note"></use></svg></span>
+          <span class="app-rail__label" data-i18n="app.tabs.exams">Písemky</span>
+        </button>
+        <button class="app-rail__item" type="button" data-screen="subjects">
+          <span class="app-rail__icon"><svg class="icon"><use href="assets/icons.svg#i-book"></use></svg></span>
+          <span class="app-rail__label" data-i18n="app.tabs.subjects">Předměty</span>
+        </button>
+        <button class="app-rail__item" type="button" data-screen="settings">
+          <span class="app-rail__icon"><svg class="icon"><use href="assets/icons.svg#i-settings"></use></svg></span>
+          <span class="app-rail__label" data-i18n="app.tabs.settings">Nastavení</span>
+        </button>
+        <div class="app-rail__spacer"></div>
+        <a class="app-rail__home" href="index.html" target="_top" data-i18n-aria="demo.back" aria-label="Zpět na web"><svg class="icon"><use href="assets/icons.svg#i-arrow-left"></use></svg></a>
+      </nav>
+
+      <main class="app-main">
+        <div id="screen-root" class="app-screen" tabindex="-1"></div>
+      </main>
+    </div>
+
+    <nav class="app-bottomnav" aria-label="Hlavní navigace" data-i18n-aria="common.mainNav">
+      <button class="app-bottomnav__item" type="button" data-screen="schedule">
+        <span class="app-bottomnav__icon"><svg class="icon"><use href="assets/icons.svg#i-calendar"></use></svg></span>
+        <span data-i18n="app.tabs.schedule">Rozvrh</span>
+      </button>
+      <button class="app-bottomnav__item" type="button" data-screen="exams">
+        <span class="app-bottomnav__icon"><svg class="icon"><use href="assets/icons.svg#i-edit-note"></use></svg></span>
+        <span data-i18n="app.tabs.exams">Písemky</span>
+      </button>
+      <button class="app-bottomnav__item" type="button" data-screen="subjects">
+        <span class="app-bottomnav__icon"><svg class="icon"><use href="assets/icons.svg#i-book"></use></svg></span>
+        <span data-i18n="app.tabs.subjects">Předměty</span>
+      </button>
+      <button class="app-bottomnav__item" type="button" data-screen="settings">
+        <span class="app-bottomnav__icon"><svg class="icon"><use href="assets/icons.svg#i-settings"></use></svg></span>
+        <span data-i18n="app.tabs.settings">Nastavení</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="app-fab-wrap" id="fab-wrap">
+    <div class="app-fab-menu" id="fab-menu" hidden></div>
+    <button class="app-fab" type="button" id="fab" aria-expanded="false" aria-haspopup="menu" data-i18n-aria="app.schedule.add" aria-label="Přidat">
+      <svg class="icon"><use href="assets/icons.svg#i-plus"></use></svg>
+    </button>
+  </div>
+
+  <dialog class="md-dialog app-dialog" id="dialog-grade" aria-labelledby="grade-title">
+    <form id="form-grade" method="dialog">
+      <div class="app-dialog__head">
+        <h2 class="md-title-large" id="grade-title" data-i18n="app.dialog.gradeTitle">Přidat známku</h2>
+        <button class="md-icon-button" type="button" data-close data-i18n-aria="common.close" aria-label="Zavřít"><svg class="icon"><use href="assets/icons.svg#i-x"></use></svg></button>
+      </div>
+      <div class="app-dialog__body">
+        <input type="hidden" name="gradeId">
+        <input type="hidden" name="examId">
+        <input type="hidden" name="simulated" value="0">
+        <p class="md-body-small md-muted" id="grade-context" hidden></p>
+        <div class="md-field">
+          <label for="grade-subject" data-i18n="app.dialog.examSubject">Předmět</label>
+          <select id="grade-subject" name="subjectId" required></select>
+        </div>
+        <div class="app-form-grid">
+          <div class="md-field">
+            <label for="grade-value" data-i18n="app.dialog.gradeValue">Známka</label>
+            <select id="grade-value" name="value" required>
+              <option value="1">1</option><option value="1-">1-</option><option value="2">2</option><option value="2-">2-</option><option value="3">3</option><option value="3-">3-</option><option value="4">4</option><option value="4-">4-</option><option value="5">5</option>
+            </select>
+          </div>
+          <div class="md-field">
+            <label for="grade-weight" data-i18n="app.dialog.gradeWeight">Váha</label>
+            <input id="grade-weight" name="weight" type="number" min="1" max="10" step="1" value="1" required>
+          </div>
+        </div>
+        <label class="md-switch">
+          <input type="checkbox" name="star">
+          <span class="md-switch__track" aria-hidden="true"></span>
+          <span data-i18n="app.dialog.gradeStar">Hvězdička (nepočítá se do průměru)</span>
+        </label>
+        <div class="md-field">
+          <label for="grade-note" data-i18n="app.dialog.gradeNote">Poznámka</label>
+          <input id="grade-note" name="note" type="text" maxlength="80" autocomplete="off">
+        </div>
+      </div>
+      <div class="app-dialog__foot">
+        <button class="md-button md-button--text" type="button" data-close data-i18n="app.dialog.cancel">Zrušit</button>
+        <button class="md-button md-button--filled" type="submit" data-i18n="app.dialog.save">Uložit</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="md-dialog app-dialog" id="dialog-exam" aria-labelledby="exam-dialog-title">
+    <form id="form-exam" method="dialog">
+      <div class="app-dialog__head">
+        <h2 class="md-title-large" id="exam-dialog-title" data-i18n="app.dialog.examTitle">Přidat písemku</h2>
+        <button class="md-icon-button" type="button" data-close data-i18n-aria="common.close" aria-label="Zavřít"><svg class="icon"><use href="assets/icons.svg#i-x"></use></svg></button>
+      </div>
+      <div class="app-dialog__body">
+        <input type="hidden" name="examId">
+        <div class="md-field">
+          <label for="exam-title" data-i18n="app.dialog.examName">Název</label>
+          <input id="exam-title" name="title" type="text" required maxlength="80" autocomplete="off">
+        </div>
+        <div class="app-form-grid">
+          <div class="md-field">
+            <label for="exam-subject" data-i18n="app.dialog.examSubject">Předmět</label>
+            <select id="exam-subject" name="subjectId" required></select>
+          </div>
+          <div class="md-field">
+            <label for="exam-date" data-i18n="app.dialog.examDate">Datum</label>
+            <input id="exam-date" name="date" type="date" required>
+          </div>
+        </div>
+        <div class="md-field">
+          <label for="exam-description" data-i18n="app.dialog.examDescription">Popis</label>
+          <textarea id="exam-description" name="description" maxlength="160"></textarea>
+        </div>
+      </div>
+      <div class="app-dialog__foot">
+        <button class="md-button md-button--text" type="button" data-close data-i18n="app.dialog.cancel">Zrušit</button>
+        <button class="md-button md-button--filled" type="submit" data-i18n="app.dialog.save">Uložit</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="md-dialog app-dialog" id="dialog-homework" aria-labelledby="homework-dialog-title">
+    <form id="form-homework" method="dialog">
+      <div class="app-dialog__head">
+        <h2 class="md-title-large" id="homework-dialog-title" data-i18n="app.dialog.homeworkTitle">Přidat domácí úkol</h2>
+        <button class="md-icon-button" type="button" data-close data-i18n-aria="common.close" aria-label="Zavřít"><svg class="icon"><use href="assets/icons.svg#i-x"></use></svg></button>
+      </div>
+      <div class="app-dialog__body">
+        <input type="hidden" name="homeworkId">
+        <div class="md-field">
+          <label for="homework-title" data-i18n="app.dialog.examName">Název</label>
+          <input id="homework-title" name="title" type="text" required maxlength="80" autocomplete="off">
+        </div>
+        <div class="app-form-grid">
+          <div class="md-field">
+            <label for="homework-subject" data-i18n="app.dialog.examSubject">Předmět</label>
+            <select id="homework-subject" name="subjectId" required></select>
+          </div>
+          <div class="md-field">
+            <label for="homework-date" data-i18n="app.dialog.examDate">Datum</label>
+            <input id="homework-date" name="date" type="date" required>
+          </div>
+        </div>
+        <div class="md-field">
+          <label for="homework-description" data-i18n="app.dialog.examDescription">Popis</label>
+          <textarea id="homework-description" name="description" maxlength="160"></textarea>
+        </div>
+      </div>
+      <div class="app-dialog__foot">
+        <button class="md-button md-button--text" type="button" data-close data-i18n="app.dialog.cancel">Zrušit</button>
+        <button class="md-button md-button--filled" type="submit" data-i18n="app.dialog.save">Uložit</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="md-dialog app-dialog" id="dialog-activity" aria-labelledby="activity-dialog-title">
+    <form id="form-activity" method="dialog">
+      <div class="app-dialog__head">
+        <h2 class="md-title-large" id="activity-dialog-title" data-i18n="app.dialog.activityTitle">Přidat aktivitu</h2>
+        <button class="md-icon-button" type="button" data-close data-i18n-aria="common.close" aria-label="Zavřít"><svg class="icon"><use href="assets/icons.svg#i-x"></use></svg></button>
+      </div>
+      <div class="app-dialog__body">
+        <div class="md-field">
+          <label for="activity-name" data-i18n="app.dialog.activityName">Název</label>
+          <input id="activity-name" name="name" type="text" required maxlength="60" autocomplete="off">
+        </div>
+        <div class="md-field">
+          <label for="activity-place" data-i18n="app.dialog.activityPlace">Místo</label>
+          <input id="activity-place" name="place" type="text" maxlength="60" autocomplete="off">
+        </div>
+        <div class="app-form-grid">
+          <div class="md-field">
+            <label for="activity-start" data-i18n="app.dialog.activityStart">Začátek</label>
+            <input id="activity-start" name="start" type="time" value="15:00" required>
+          </div>
+          <div class="md-field">
+            <label for="activity-end" data-i18n="app.dialog.activityEnd">Konec</label>
+            <input id="activity-end" name="end" type="time" value="16:00" required>
+          </div>
+        </div>
+        <p class="md-body-small md-muted" id="activity-day"></p>
+      </div>
+      <div class="app-dialog__foot">
+        <button class="md-button md-button--text" type="button" data-close data-i18n="app.dialog.cancel">Zrušit</button>
+        <button class="md-button md-button--filled" type="submit" data-i18n="app.dialog.save">Uložit</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="md-dialog app-dialog" id="dialog-attendance" aria-labelledby="attendance-dialog-title">
+    <form id="form-attendance" method="dialog">
+      <div class="app-dialog__head">
+        <h2 class="md-title-large" id="attendance-dialog-title" data-i18n="app.dialog.attendanceTitle">Označit docházku</h2>
+        <button class="md-icon-button" type="button" data-close data-i18n-aria="common.close" aria-label="Zavřít"><svg class="icon"><use href="assets/icons.svg#i-x"></use></svg></button>
+      </div>
+      <div class="app-dialog__body">
+        <div class="app-form-grid">
+          <div class="md-field">
+            <label for="attendance-date" data-i18n="app.dialog.attendanceDate">Datum</label>
+            <input id="attendance-date" name="date" type="date" required>
+          </div>
+          <div class="md-field">
+            <label for="attendance-subject" data-i18n="app.dialog.examSubject">Předmět</label>
+            <select id="attendance-subject" name="subjectId" required></select>
+          </div>
+        </div>
+        <div class="md-field">
+          <label for="attendance-status" data-i18n="app.dialog.attendanceStatus">Stav</label>
+          <select id="attendance-status" name="status" required>
+            <option value="ABSENT" data-i18n="app.attendance.absent">Absence</option>
+            <option value="LATE" data-i18n="app.attendance.late">Pozdní</option>
+            <option value="EARLY" data-i18n="app.attendance.early">Brzký</option>
+            <option value="PRESENT" data-i18n="app.attendance.present">Přítomen</option>
+          </select>
+        </div>
+        <div class="md-field">
+          <label for="attendance-note" data-i18n="app.dialog.attendanceNote">Poznámka</label>
+          <input id="attendance-note" name="note" type="text" maxlength="80" autocomplete="off">
+        </div>
+      </div>
+      <div class="app-dialog__foot">
+        <button class="md-button md-button--text" type="button" data-close data-i18n="app.dialog.cancel">Zrušit</button>
+        <button class="md-button md-button--filled" type="submit" data-i18n="app.dialog.save">Uložit</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="md-dialog app-dialog" id="dialog-subject" aria-labelledby="subject-dialog-title">
+    <form id="form-subject" method="dialog">
+      <div class="app-dialog__head">
+        <h2 class="md-title-large" id="subject-dialog-title" data-i18n="app.dialog.subjectTitle">Přidat předmět</h2>
+        <button class="md-icon-button" type="button" data-close data-i18n-aria="common.close" aria-label="Zavřít"><svg class="icon"><use href="assets/icons.svg#i-x"></use></svg></button>
+      </div>
+      <div class="app-dialog__body">
+        <div class="md-field">
+          <label for="subject-name" data-i18n="app.dialog.subjectName">Název předmětu</label>
+          <input id="subject-name" name="name" type="text" required maxlength="40" autocomplete="off">
+        </div>
+        <div class="md-field">
+          <label for="subject-abbr" data-i18n="app.dialog.subjectAbbr">Zkratka</label>
+          <input id="subject-abbr" name="abbr" type="text" required maxlength="4" autocomplete="off">
+        </div>
+      </div>
+      <div class="app-dialog__foot">
+        <button class="md-button md-button--text" type="button" data-close data-i18n="app.dialog.cancel">Zrušit</button>
+        <button class="md-button md-button--filled" type="submit" data-i18n="app.dialog.save">Uložit</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="md-dialog app-dialog app-dialog--confirm" id="dialog-confirm" aria-labelledby="confirm-dialog-title">
+    <div class="app-dialog__head">
+      <h2 class="md-title-large" id="confirm-dialog-title" data-i18n="app.dialog.deleteTitle">Smazat položku?</h2>
+    </div>
+    <div class="app-dialog__body">
+      <p data-i18n="app.dialog.deleteText">Tuto akci v demu nelze vrátit.</p>
+    </div>
+    <div class="app-dialog__foot">
+      <button class="md-button md-button--text" type="button" data-close data-i18n="app.dialog.no">Zrušit</button>
+      <button class="md-button md-button--filled" type="button" id="confirm-yes" data-i18n="app.dialog.yes">Smazat</button>
+    </div>
+  </dialog>
+
+  <div class="app-toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <noscript>
+    <div class="app-noscript">
+      <h1>Školníček</h1>
+      <p>Webové demo potřebuje JavaScript. Nativní aplikaci najdete na <a href="https://github.com/nekam13/skolni-planovac-md3/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>.</p>
+    </div>
+  </noscript>
+
+  <script src="assets/js/lang-cs.js?v=22"></script>
+  <script src="assets/js/lang-en.js?v=22"></script>
+  <script src="assets/js/i18n.js?v=22"></script>
+  <script src="assets/js/app-data.js?v=22"></script>
+  <script src="assets/js/app.js?v=22"></script>
+</body>
+</html>

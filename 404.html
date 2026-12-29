@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="cs" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stránka nenalezena – Školníček</title>
+  <meta name="robots" content="noindex">
+  <script>
+    (function () {
+      var parts = location.pathname.split("/").filter(Boolean);
+      var base = location.hostname.endsWith("github.io") && parts.length ? "/" + parts[0] + "/" : "/";
+      document.write('<base href="' + base + '">');
+    })();
+  </script>
+  <link rel="icon" href="assets/img/icons/icon-192.png" sizes="192x192">
+  <link rel="stylesheet" href="assets/css/tokens.css?v=22">
+  <link rel="stylesheet" href="assets/css/site.css?v=22">
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("skolnicek-theme");
+        var dark = stored === "dark" || (stored !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      } catch (_) {}
+    })();
+  </script>
+</head>
+<body class="site-body">
+  <main class="wrap" style="min-height:100vh;display:grid;place-items:center;padding-block:48px">
+    <div class="md-card" style="max-width:620px;text-align:center">
+      <span class="eyebrow">404</span>
+      <h1 class="md-display-small" style="margin-top:16px">Tady nic není.</h1>
+      <p class="md-body-large md-muted" style="margin-top:12px">Stránka se přesunula nebo neexistuje. Zkus se vrátit na úvod nebo otevřít demo.</p>
+      <p class="md-body-medium md-muted" lang="en" style="margin-top:8px">This page has moved or does not exist. Go back to the homepage or open the demo.</p>
+      <div class="md-row" style="justify-content:center;margin-top:24px">
+        <a class="md-button md-button--filled" href="index.html">Úvod / Home</a>
+        <a class="md-button md-button--tonal" href="demo.html">Demo</a>
+        <a class="md-button md-button--text" href="https://github.com/nekam13/skolni-planovac-md3/releases/latest">APK</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

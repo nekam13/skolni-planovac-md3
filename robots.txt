@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nekam13.github.io/skolni-planovac-md3/sitemap.xml

@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="cs" data-theme="light" data-device="desktop" data-title-key="meta.title" data-description-key="meta.description">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Školníček – klidný školní rok v kapse</title>
+  <meta name="description" content="Offline-first studentský plánovač pro Android a iOS. Rozvrh se suplováním, známky, písemky, úkoly a docházka. Bez účtu, bez reklam a bez cloudu.">
+  <meta name="theme-color" content="#f5faf9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1514" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="https://nekam13.github.io/skolni-planovac-md3/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Školníček">
+  <meta property="og:url" content="https://nekam13.github.io/skolni-planovac-md3/">
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:title" content="Školníček – klidný školní rok v kapse">
+  <meta property="og:description" content="Rozvrh se suplováním, známky, písemky, úkoly a docházka. Offline, bez účtu a bez reklam.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/nekam13/skolni-planovac-md3/main/assets/feature-graphic.png">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="500">
+  <meta property="og:image:alt" content="Školníček – studentský plánovač">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Školníček – klidný školní rok v kapse">
+  <meta name="twitter:description" content="Offline-first studentský plánovač pro Android a iOS.">
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/nekam13/skolni-planovac-md3/main/assets/feature-graphic.png">
+  <link rel="icon" href="assets/img/icons/icon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/img/icons/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="assets/img/screens/01-rozvrh.webp" as="image">
+  <link rel="stylesheet" href="assets/css/tokens.css?v=22">
+  <link rel="stylesheet" href="assets/css/site.css?v=22">
+  <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("skolnicek-theme");
+        var dark = stored === "dark" || (stored !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.dataset.device = window.matchMedia("(min-width: 900px)").matches ? "desktop" : "mobile";
+      } catch (_) {}
+    })();
+  </script>
+</head>
+<body class="site-body">
+  <a class="md-skip-link" href="#main" data-i18n="common.skip">Přeskočit na obsah</a>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="index.html" aria-label="Školníček">
+        <span class="brand__mark" aria-hidden="true"><svg class="icon"><use href="assets/icons.svg#i-school"></use></svg></span>
+        <span class="brand__text">
+          <span class="brand__name">Školníček</span>
+          <span class="brand__tagline" data-i18n="brand.tagline">Klidný školní rok v kapse</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Hlavní navigace" data-i18n-aria="common.mainNav">
+        <a href="#why" data-nav-link data-i18n="nav.why">Proč jinak</a>
+        <a href="#features" data-nav-link data-i18n="nav.features">Co umí</a>
+        <a href="#screens" data-nav-link data-i18n="nav.screens">Ukázky</a>
+        <a href="#download" data-nav-link data-i18n="nav.download">Stažení</a>
+        <a href="#faq" data-nav-link data-i18n="nav.faq">Otázky</a>
+        <a href="demo.html" data-demo-link data-i18n="nav.demo">Demo</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="md-icon-button lang-toggle" type="button" data-lang-toggle data-i18n-aria="common.language" aria-label="Přepnout jazyk"><span data-lang-label>EN</span></button>
+        <button class="md-icon-button" type="button" data-theme-toggle data-i18n-aria="common.theme" aria-label="Přepnout světlý a tmavý režim"><svg class="icon"><use href="assets/icons.svg#i-moon"></use></svg></button>
+        <a class="md-button md-button--filled md-button--small" href="https://github.com/nekam13/skolni-planovac-md3/releases/latest" data-apk-link>
+          <svg class="icon icon--sm"><use href="assets/icons.svg#i-download"></use></svg>
+          <span data-i18n="nav.downloadApk">Stáhnout APK</span>
+        </a>
+        <button class="md-icon-button menu-toggle" type="button" id="menu-toggle" aria-expanded="false" aria-controls="site-nav" data-i18n-aria="nav.openMenu" aria-label="Otevřít menu">
+          <svg class="icon"><use href="assets/icons.svg#i-menu"></use></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="site-main" id="main">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero__grid">
+          <div class="hero__copy">
+            <span class="eyebrow"><svg class="icon"><use href="assets/icons.svg#i-wifi-off"></use></svg><span data-i18n="hero.eyebrow">Offline-first · bez účtu · Android + iOS</span></span>
+            <h1 class="md-display-large" data-i18n="hero.title">Školní rok, který drží pohromadě.</h1>
+            <p class="hero__lead" data-i18n="hero.lead">Rozvrh se suplováním, známky, písemky, úkoly i docházka. Všechno na jednom místě, bez reklam a bez cloudu. Školníček je studentský plánovač, který funguje i tam, kde není signál.</p>
+            <div class="hero__actions">
+              <a class="md-button md-button--filled md-button--large" href="https://github.com/nekam13/skolni-planovac-md3/releases/latest" data-apk-link>
+                <svg class="icon"><use href="assets/icons.svg#i-download"></use></svg>
+                <span data-i18n="hero.ctaDownload">Stáhnout APK</span>
+              </a>
+              <a class="md-button md-button--tonal md-button--large" href="demo.html" data-demo-link>
+                <svg class="icon"><use href="assets/icons.svg#i-play"></use></svg>
+                <span data-i18n="hero.ctaDemo">Vyzkoušet demo</span>
+              </a>
+              <a class="md-button md-button--text md-button--large" href="#screens" data-i18n="hero.ctaScreens">Prohlédnout ukázky</a>
+            </div>
+            <p class="hero__note hero__note--desktop"><svg class="icon"><use href="assets/icons.svg#i-monitor"></use></svg><span data-i18n="hero.desktopNote">Jsi na počítači. Aplikaci si stáhni do telefonu, demo si můžeš vyzkoušet tady v prohlížeči.</span></p>
+            <p class="hero__note hero__note--mobile"><svg class="icon"><use href="assets/icons.svg#i-phone"></use></svg><span data-i18n="hero.mobileNote">Nejlepší zážitek máš v nativní aplikaci. Demo si prohlédni na počítači nebo si rovnou stáhni APK.</span></p>
+          </div>
+
+          <div class="hero__visual" aria-hidden="true">
+            <div class="phone">
+              <img src="assets/img/screens/01-rozvrh.webp" width="860" height="1865" alt="Ukázka obrazovky Rozvrh v aplikaci Školníček" data-i18n-alt="hero.mockupAlt" fetchpriority="high">
+            </div>
+            <div class="hero-float hero-float--average">
+              <span class="hero-float__icon"><svg class="icon"><use href="assets/icons.svg#i-chart"></use></svg></span>
+              <span><span class="hero-float__label" data-i18n="hero.card.average">Vážený průměr</span><span class="hero-float__value" data-i18n="hero.card.averageValue">2,00</span></span>
+            </div>
+            <div class="hero-float hero-float--exam">
+              <span class="hero-float__icon"><svg class="icon"><use href="assets/icons.svg#i-edit-note"></use></svg></span>
+              <span><span class="hero-float__label" data-i18n="hero.card.exam">Písemka z matematiky</span><span class="hero-float__value" data-i18n="hero.card.examMeta">23. 12. · 10:00</span></span>
+            </div>
+            <div class="hero-float hero-float--quote">
+              <span class="hero-float__icon"><svg class="icon"><use href="assets/icons.svg#i-sparkles"></use></svg></span>
+              <span><span class="hero-float__value" data-i18n="hero.card.quote">„Tajemství, jak se posouvat dál, je začít.“</span><span class="hero-float__label" data-i18n="hero.card.quoteAuthor">— Mark Twain</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="trust-strip" aria-label="Vlastnosti aplikace" data-i18n-aria="hero.trustLabel">
+          <span class="trust-pill"><svg class="icon"><use href="assets/icons.svg#i-lock"></use></svg><span data-i18n="hero.trust1">Bez účtu</span></span>
+          <span class="trust-pill"><svg class="icon"><use href="assets/icons.svg#i-shield"></use></svg><span data-i18n="hero.trust2">Bez trackerů</span></span>
+          <span class="trust-pill"><svg class="icon"><use href="assets/icons.svg#i-wifi-off"></use></svg><span data-i18n="hero.trust3">Funguje offline</span></span>
+          <span class="trust-pill"><svg class="icon"><use href="assets/icons.svg#i-phone"></use></svg><span data-i18n="hero.trust4">Data v telefonu</span></span>
+          <span class="trust-pill"><svg class="icon"><use href="assets/icons.svg#i-globe"></use></svg><span data-i18n="hero.trust5">Čeština i angličtina</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHY -->
+    <section class="section section--tinted" id="why">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow"><svg class="icon"><use href="assets/icons.svg#i-sparkles"></use></svg><span data-i18n="why.eyebrow">Proč Školníček</span></span>
+          <h2 class="md-display-small" data-i18n="why.title">Míň hledání. Víc klidu.</h2>
+          <p class="section-head__lead" data-i18n="why.lead">Školní den se skládá z desítek malých rozhodnutí. Co mám teď? Změnil se rozvrh? Kdy je písemka? Kolik mi chybí do průměru? Školníček je navržený tak, aby odpovědi byly vidět na první pohled – ráno, o přestávce i večer před testem.</p>
+        </div>
+        <div class="why-grid">
+          <article class="why-card reveal">
+            <span class="why-card__icon"><svg class="icon"><use href="assets/icons.svg#i-calendar"></use></svg></span>
+            <h3 data-i18n="why.card1.title">Ráno bez překvapení</h3>
+            <p data-i18n="why.card1.text">Suplování, odpadlé hodiny a praktika se zobrazí přímo v denním rozvrhu. Výchozí rozvrh se přitom nikdy nepřepíše, takže se v něm neztratíš.</p>
+          </article>
+          <article class="why-card reveal">
+            <span class="why-card__icon"><svg class="icon"><use href="assets/icons.svg#i-chart"></use></svg></span>
+            <h3 data-i18n="why.card2.title">Známky bez počítání</h3>
+            <p data-i18n="why.card2.text">Vážený průměr se počítá sám. Mínus, hvězdička i váha mají jasná pravidla a předvídač ukáže, co by se stalo s průměrem.</p>
+          </article>
+          <article class="why-card reveal">
+            <span class="why-card__icon"><svg class="icon"><use href="assets/icons.svg#i-users"></use></svg></span>
+            <h3 data-i18n="why.card3.title">Absence bez tabulek</h3>
+            <p data-i18n="why.card3.text">Docházka vychází z reálného rozvrhu. Respektuje volno, suplování i školní akce a ukáže, kolik hodin ti zbývá do zvoleného prahu.</p>
+          </article>
+          <article class="why-card reveal">
+            <span class="why-card__icon"><svg class="icon"><use href="assets/icons.svg#i-lock"></use></svg></span>
+            <h3 data-i18n="why.card4.title">Data zůstávají u tebe</h3>
+            <p data-i18n="why.card4.text">Žádný účet, žádný cloud, žádné reklamy. Android verze vůbec nemá oprávnění k internetu. Zálohu si uložíš do souboru, který si sám spravuješ.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <!-- FEATURES -->
+    <section class="section" id="features">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow"><svg class="icon"><use href="assets/icons.svg#i-grid"></use></svg><span data-i18n="features.eyebrow">Co aplikace umí</span></span>
+          <h2 class="md-display-small" data-i18n="features.title">Jedna aplikace pro celý školní den.</h2>
+          <p class="section-head__lead" data-i18n="features.lead">Od prvního zvonění po vysvědčení. Školníček spojuje to, co studenti skutečně řeší každý den – a nic z toho neposílá na server.</p>
+        </div>
+
+        <article class="feature-row reveal">
+          <div class="feature-copy">
+            <span class="eyebrow"><svg class="icon"><use href="assets/icons.svg#i-calendar"></use></svg><span data-i18n="feature.schedule.lead">Dvě vrstvy: výchozí týden a skutečnost pro konkrétní den.</span></span>
+            <h3 class="md-headline-large" data-i18n="feature.schedule.title">Rozvrh, který se neplete</h3>
+            <p class="feature-copy__body" data-i18n="feature.schedule.body">Výchozí rozvrh platí pro celý školní rok. Suplování, změny učitele nebo místnosti a odpadlé hodiny se ukládají jako výjimka pro dané datum, takže se původní rozvrh nikdy nerozbije. Dvojhodinovky se spojí jen při stejné trojici předmět, učitel a místnost. Právě probíhající hodina má tonální okraj a popisek. Po poslední hodině potvrdíš celý den jedním klepnutím.</p>
+            <ul class="feature-list">
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.schedule.b1">Suplování a praktika v detailu hodiny</span></li>
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.schedule.b2">Automatické dvojhodinovky a nultá hodina</span></li>
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.schedule.b3">Kroužky a aktivity vedle vyučování</span></li>
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.schedule.b4">Rychlé značení docházky přímo v hodině</span></li>
+            </ul>
+          </div>
+          <div class="feature-media feature-media--primary">
+            <img src="assets/img/screens/01-rozvrh.webp" width="860" height="1865" loading="lazy" decoding="async" alt="Rozvrh dne" data-i18n-alt="gallery.caption.1">
+            <p class="feature-media__caption" data-i18n="feature.schedule.caption">Rozvrh s aktuální hodinou, suplováním a rychlým značením docházky.</p>
+          </div>
+        </article>
+
+        <article class="feature-row feature-row--reverse reveal">
+          <div class="feature-copy">
+            <span class="eyebrow"><svg class="icon"><use href="assets/icons.svg#i-chart"></use></svg><span data-i18n="feature.grades.lead">Vážený průměr bez kalkulačky.</span></span>
+            <h3 class="md-headline-large" data-i18n="feature.grades.title">Známky, kterým rozumíš</h3>
+            <p class="feature-copy__body" data-i18n="feature.grades.body">Známky 1 až 5 včetně mínus, kde 1- znamená 1,5. Hvězdička se zobrazí, ale do průměru nevstoupí. Váha 1 až 10 určí, jak moc známka průměr ovlivní. Detail předmětu ukáže vývoj, výsledné známky z vysvědčení a předvídač, co by se stalo s průměrem po další známce.</p>
+            <ul class="feature-list">
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.grades.b1">Mínus jako půl stupně, hvězdička mimo průměr</span></li>
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.grades.b2">Váhy 1–10 a vážený průměr</span></li>
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.grades.b3">Graf vývoje za týden, měsíc nebo pololetí</span></li>
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.grades.b4">Předvídač průměru a archiv pololetí</span></li>
+            </ul>
+          </div>
+          <div class="feature-media feature-media--secondary">
+            <img src="assets/img/screens/03-predmety.webp" width="860" height="1865" loading="lazy" decoding="async" alt="Přehled předmětů" data-i18n-alt="gallery.caption.3">
+            <p class="feature-media__caption" data-i18n="feature.grades.caption">Přehled předmětů s průměrem, vývojem známek a absencí.</p>
+          </div>
+        </article>
+
+        <article class="feature-row reveal">
+          <div class="feature-copy">
+            <span class="eyebrow"><svg class="icon"><use href="assets/icons.svg#i-edit-note"></use></svg><span data-i18n="feature.exams.lead">Připomenutí, která se přizpůsobí rozvrhu.</span></span>
+            <h3 class="md-headline-large" data-i18n="feature.exams.title">Písemky a úkoly v pravý čas</h3>
+            <p class="feature-copy__body" data-i18n="feature.exams.body">Písemka i domácí úkol se vážou k předmětu a datu. Aplikace je sama přichytí k hodině daného předmětu. Když se rozvrh změní, vazba se přepočítá. Po zadání známky se písemka přesune mezi dokončené a úkol zmizí z aktivních. Připomenutí tě upozorní před písemkou i před začátkem hodiny.</p>
+            <ul class="feature-list">
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.exams.b1">Automatické přichycení k hodině</span></li>
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.exams.b2">Výběr konkrétní hodiny u vícehodinových dnů</span></li>
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.exams.b3">Odškrtnutí úkolu přímo v rozvrhu</span></li>
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.exams.b4">Připomenutí písemky i začátku hodiny</span></li>
+            </ul>
+          </div>
+          <div class="feature-media feature-media--tertiary">
+            <img src="assets/img/screens/02-pisemky.webp" width="860" height="1865" loading="lazy" decoding="async" alt="Písemky a domácí úkoly" data-i18n-alt="gallery.caption.2">
+            <p class="feature-media__caption" data-i18n="feature.exams.caption">Písemky a domácí úkoly navázané na skutečné hodiny.</p>
+          </div>
+        </article>
+
+        <article class="feature-row feature-row--reverse reveal">
+          <div class="feature-copy">
+            <span class="eyebrow"><svg class="icon"><use href="assets/icons.svg#i-users"></use></svg><span data-i18n="feature.attendance.lead">Počítá se z rozvrhu, ne z tabulky.</span></span>
+            <h3 class="md-headline-large" data-i18n="feature.attendance.title">Docházka bez počítání</h3>
+            <p class="feature-copy__body" data-i18n="feature.attendance.body">Školníček ví, které hodiny se skutečně učily. Volno, suplování, odpadlé hodiny i školní akce proto vstupují do výpočtu správně. Plánovanou absenci zapíšeš dopředu a po daném dni se sama započítá. Mapa posledních 30 dní ukáže, kde se něco děje.</p>
+            <ul class="feature-list">
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.attendance.b1">Přítomnost, absence, pozdní příchod i brzký odchod</span></li>
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.attendance.b2">Plánovaná absence a školní akce</span></li>
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.attendance.b3">Práh absence v procentech</span></li>
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.attendance.b4">Mapa posledních 30 dní</span></li>
+            </ul>
+          </div>
+          <div class="feature-media feature-media--primary">
+            <img src="assets/img/screens/09-predmety-absence.webp" width="860" height="1865" loading="lazy" decoding="async" alt="Přehled absence" data-i18n-alt="gallery.caption.7">
+            <p class="feature-media__caption" data-i18n="feature.attendance.caption">Přehled absence s odučenými hodinami a 30denní mapou.</p>
+          </div>
+        </article>
+
+        <article class="feature-row reveal" id="privacy">
+          <div class="feature-copy">
+            <span class="eyebrow"><svg class="icon"><use href="assets/icons.svg#i-lock"></use></svg><span data-i18n="feature.privacy.lead">Žádný účet. Žádný cloud. Žádné reklamy.</span></span>
+            <h3 class="md-headline-large" data-i18n="feature.privacy.title">Soukromí není nastavení. Je to základ.</h3>
+            <p class="feature-copy__body" data-i18n="feature.privacy.body">Data jsou v místní databázi v telefonu. Android aplikace neobsahuje oprávnění k internetu, takže data nemá kam odeslat. Zálohu vytvoříš jako čitelný JSON. Synchronizaci mezi zařízeními řeší soubor ve složce SyncUp nebo Syncthing – ty rozhoduješ, kam se data dostanou.</p>
+            <ul class="feature-list">
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.privacy.b1">Bez registrace a bez přihlašování</span></li>
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.privacy.b2">Bez trackerů a reklamních SDK</span></li>
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.privacy.b3">JSON záloha a import rozvrhu</span></li>
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.privacy.b4">Synchronizace přes vlastní soubor</span></li>
+            </ul>
+          </div>
+          <div class="feature-media feature-media--secondary">
+            <img src="assets/img/screens/04-nastaveni.webp" width="860" height="1865" loading="lazy" decoding="async" alt="Nastavení aplikace" data-i18n-alt="gallery.caption.4">
+            <p class="feature-media__caption" data-i18n="feature.privacy.caption">Data zůstávají v telefonu. Zálohu máš pod kontrolou.</p>
+          </div>
+        </article>
+
+        <article class="feature-row feature-row--reverse reveal">
+          <div class="feature-copy">
+            <span class="eyebrow"><svg class="icon"><use href="assets/icons.svg#i-palette"></use></svg><span data-i18n="feature.design.lead">Barva, tvar a pohyb pomáhají orientaci.</span></span>
+            <h3 class="md-headline-large" data-i18n="feature.design.title">Material 3 Expressive, který má smysl</h3>
+            <p class="feature-copy__body" data-i18n="feature.design.body">Na Androidu 12 a novějším se barvy berou z tapety. Na starších zařízeních nastoupí modrozelená paleta. Každý předmět má stabilní barvu a tvar odvozený z názvu, takže ho poznáš dřív, než přečteš text. Tonální plochy nahrazují zbytečné rámečky, pohyb je jemný a respektuje systémové nastavení.</p>
+            <ul class="feature-list">
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.design.b1">Dynamické barvy Material You</span></li>
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.design.b2">Expresivní tvary a tonální plochy</span></li>
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.design.b3">Světlý, tmavý a systémový režim</span></li>
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.design.b4">Bez emoji, pouze ikony s popisem</span></li>
+            </ul>
+          </div>
+          <div class="feature-media feature-media--tertiary">
+            <img src="assets/img/screens/16-nastaveni-vzhled.webp" width="860" height="1865" loading="lazy" decoding="async" alt="Vzhled a zvonění" data-i18n-alt="gallery.caption.10">
+            <p class="feature-media__caption" data-i18n="feature.design.caption">Nastavení s rychlými přepínači a přehlednými podstránkami.</p>
+          </div>
+        </article>
+
+        <article class="feature-row reveal">
+          <div class="feature-copy">
+            <span class="eyebrow"><svg class="icon"><use href="assets/icons.svg#i-grid"></use></svg><span data-i18n="feature.widgets.lead">Škola na domovské obrazovce i na papíře.</span></span>
+            <h3 class="md-headline-large" data-i18n="feature.widgets.title">Widgety a PDF pro rychlý přehled</h3>
+            <p class="feature-copy__body" data-i18n="feature.widgets.body">Dva widgety přes Jetpack Glance: kompaktní ukáže aktuální nebo následující hodinu, denní ukáže celý rozvrh včetně písemek, úkolů a kroužků. Obnovují se při změně dat, v 15minutovém intervalu a na hranicích hodin. Týdenní PDF se uloží nebo sdílí jako jednostránkové A4 na šířku s mřížkou Po–Pá, suplováním a legendou.</p>
+            <ul class="feature-list">
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.widgets.b1">Kompaktní a denní widget</span></li>
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.widgets.b2">Obnova i bez otevřené aplikace</span></li>
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.widgets.b3">Týdenní PDF s legendou</span></li>
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.widgets.b4">Sdílení přes FileProvider</span></li>
+            </ul>
+          </div>
+          <div class="feature-media feature-media--primary">
+            <img src="assets/img/screens/17-nastaveni-pdf.webp" width="860" height="1865" loading="lazy" decoding="async" alt="Synchronizace, záloha a PDF export" data-i18n-alt="feature.widgets.caption">
+            <p class="feature-media__caption" data-i18n="feature.widgets.caption">Synchronizace, záloha a PDF export v jednom nastavení.</p>
+          </div>
+        </article>
+
+        <div class="bento">
+          <article class="bento-card bento-card--wide bento-card--primary reveal">
+            <svg class="icon icon--lg"><use href="assets/icons.svg#i-beach"></use></svg>
+            <h3 data-i18n="feature.calendar.title">Volno, svátky a jarní prázdniny</h3>
+            <p data-i18n="feature.calendar.body">Státní svátky a školní prázdniny se načtou podle zvolené země a kraje. Pro Česko jsou data shodná s vestavěným kalendářem, včetně turnusů jarních prázdnin. Ruční volno zůstává oddělené, takže aktualizace kalendáře nepřepíše tvoje úpravy.</p>
+            <ul class="feature-list">
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.calendar.b1">Česko, Slovensko, Polsko, Německo, Rakousko, USA a Velká Británie</span></li>
+              <li><svg class="icon"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="feature.calendar.b2">Kraje a turnusy jarních prázdnin</span></li>
+            </ul>
+          </article>
+          <article class="bento-card reveal">
+            <svg class="icon icon--lg"><use href="assets/icons.svg#i-globe"></use></svg>
+            <h3 data-i18n="feature.language.title">Česky i anglicky</h3>
+            <p data-i18n="feature.language.body">Rozhraní, formát data, času i čísel se řídí zvoleným jazykem. Chybějící překlad se bezpečně vrátí k češtině.</p>
+          </article>
+          <article class="bento-card bento-card--tertiary reveal">
+            <svg class="icon icon--lg"><use href="assets/icons.svg#i-users"></use></svg>
+            <h3 data-i18n="feature.activities.title">Kroužky a aktivity</h3>
+            <p data-i18n="feature.activities.body">Mimoškolní aktivity se zobrazí v denním přehledu, ale do vyučování ani do absence nevstupují.</p>
+          </article>
+          <article class="bento-card bento-card--wide reveal">
+            <svg class="icon icon--lg"><use href="assets/icons.svg#i-event"></use></svg>
+            <h3 data-i18n="feature.actions.title">Školní akce a výlety</h3>
+            <p data-i18n="feature.actions.body">Výlet, exkurze nebo projektový den označí dotčené hodiny jako omluvené. Rozvrh zůstane nedotčený a absence se počítá správně.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- JOURNEY -->
+    <section class="section section--tinted" id="start">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow"><svg class="icon"><use href="assets/icons.svg#i-arrow-right"></use></svg><span data-i18n="journey.eyebrow">Jak začít</span></span>
+          <h2 class="md-display-small" data-i18n="journey.title">Od stažení k prvnímu klidnému ránu.</h2>
+          <p class="section-head__lead" data-i18n="journey.lead">Tři kroky. Bez registrace, bez čekání na schválení.</p>
+        </div>
+        <div class="journey">
+          <article class="journey-step reveal">
+            <h3 data-i18n="journey.step1.title">Stáhni a nainstaluj</h3>
+            <p data-i18n="journey.step1.text">APK z GitHub Releases. Android 8.0 a novější. iOS verze je dostupná jako IPA pro ruční instalaci.</p>
+          </article>
+          <article class="journey-step reveal">
+            <h3 data-i18n="journey.step2.title">Nastav si rozvrh</h3>
+            <p data-i18n="journey.step2.text">Vlož výchozí rozvrh, zvonění a kraj. Můžeš začít se vzorovými daty a ta pak smazat jedním tlačítkem.</p>
+          </article>
+          <article class="journey-step reveal">
+            <h3 data-i18n="journey.step3.title">Zapni widgety a připomenutí</h3>
+            <p data-i18n="journey.step3.text">Přidej widget na domovskou obrazovku, povol oznámení a nech si připomenout písemky i začátek hodiny.</p>
+          </article>
+        </div>
+        <p class="journey-note"><svg class="icon"><use href="assets/icons.svg#i-info"></use></svg><span data-i18n="journey.note">Žádný účet, žádná platba, žádné reklamy. Když aplikaci přestaneš používat, data zůstanou v telefonu a můžeš si je kdykoli exportovat.</span></p>
+      </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section class="section" id="screens">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow"><svg class="icon"><use href="assets/icons.svg#i-phone"></use></svg><span data-i18n="gallery.eyebrow">Ukázky</span></span>
+          <h2 class="md-display-small" data-i18n="gallery.title">Podívej se, jak to vypadá.</h2>
+          <p class="section-head__lead" data-i18n="gallery.lead">Skutečné snímky obrazovky z aplikace. Bez maket a bez retuše.</p>
+          <p class="section-head__note" data-i18n="gallery.languageNote">Ukázky jsou z české verze aplikace; rozhraní přepneš i do angličtiny.</p>
+        </div>
+        <div class="gallery">
+          <button class="gallery-item reveal" type="button" data-gallery-item data-src="assets/img/screens/01-rozvrh.webp" data-caption="gallery.caption.1" data-alt="Rozvrh" data-i18n-aria="gallery.open">
+            <img src="assets/img/screens/01-rozvrh.webp" width="860" height="1865" loading="lazy" decoding="async" alt="Rozvrh" data-i18n-alt="gallery.caption.1">
+            <span class="gallery-item__zoom" aria-hidden="true"><svg class="icon"><use href="assets/icons.svg#i-plus"></use></svg></span>
+            <span class="gallery-item__caption"><svg class="icon"><use href="assets/icons.svg#i-calendar"></use></svg><span data-i18n="gallery.caption.1">Rozvrh dne s aktuální hodinou a rychlým značením docházky.</span></span>
+          </button>
+          <button class="gallery-item reveal" type="button" data-gallery-item data-src="assets/img/screens/02-pisemky.webp" data-caption="gallery.caption.2" data-alt="Písemky" data-i18n-aria="gallery.open">
+            <img src="assets/img/screens/02-pisemky.webp" width="860" height="1865" loading="lazy" decoding="async" alt="Písemky" data-i18n-alt="gallery.caption.2">
+            <span class="gallery-item__zoom" aria-hidden="true"><svg class="icon"><use href="assets/icons.svg#i-plus"></use></svg></span>
+            <span class="gallery-item__caption"><svg class="icon"><use href="assets/icons.svg#i-edit-note"></use></svg><span data-i18n="gallery.caption.2">Písemky a domácí úkoly navázané na hodiny.</span></span>
+          </button>
+          <button class="gallery-item reveal" type="button" data-gallery-item data-src="assets/img/screens/03-predmety.webp" data-caption="gallery.caption.3" data-alt="Předměty" data-i18n-aria="gallery.open">
+            <img src="assets/img/screens/03-predmety.webp" width="860" height="1865" loading="lazy" decoding="async" alt="Předměty" data-i18n-alt="gallery.caption.3">
+            <span class="gallery-item__zoom" aria-hidden="true"><svg class="icon"><use href="assets/icons.svg#i-plus"></use></svg></span>
+            <span class="gallery-item__caption"><svg class="icon"><use href="assets/icons.svg#i-book"></use></svg><span data-i18n="gallery.caption.3">Přehled předmětů s průměrem a vývojem známek.</span></span>
+          </button>
+          <button class="gallery-item reveal" type="button" data-gallery-item data-src="assets/img/screens/04-nastaveni.webp" data-caption="gallery.caption.4" data-alt="Nastavení" data-i18n-aria="gallery.open">
+            <img src="assets/img/screens/04-nastaveni.webp" width="860" height="1865" loading="lazy" decoding="async" alt="Nastavení" data-i18n-alt="gallery.caption.4">
+            <span class="gallery-item__zoom" aria-hidden="true"><svg class="icon"><use href="assets/icons.svg#i-plus"></use></svg></span>
+            <span class="gallery-item__caption"><svg class="icon"><use href="assets/icons.svg#i-settings"></use></svg><span data-i18n="gallery.caption.4">Nastavení rozdělené na přehled a podstránky.</span></span>
+          </button>
+          <button class="gallery-item reveal" type="button" data-gallery-item data-src="assets/img/screens/05-uvitani.webp" data-caption="gallery.caption.5" data-alt="Uvítání" data-i18n-aria="gallery.open">
+            <img src="assets/img/screens/05-uvitani.webp" width="860" height="1865" loading="lazy" decoding="async" alt="Uvítání" data-i18n-alt="gallery.caption.5">
+            <span class="gallery-item__zoom" aria-hidden="true"><svg class="icon"><use href="assets/icons.svg#i-plus"></use></svg></span>
+            <span class="gallery-item__caption"><svg class="icon"><use href="assets/icons.svg#i-sparkles"></use></svg><span data-i18n="gallery.caption.5">Průvodce nastavením ve třech krocích.</span></span>
+          </button>
+          <button class="gallery-item reveal" type="button" data-gallery-item data-src="assets/img/screens/06-predmet.webp" data-caption="gallery.caption.6" data-alt="Detail předmětu" data-i18n-aria="gallery.open">
+            <img src="assets/img/screens/06-predmet.webp" width="860" height="1865" loading="lazy" decoding="async" alt="Detail předmětu" data-i18n-alt="gallery.caption.6">
+            <span class="gallery-item__zoom" aria-hidden="true"><svg class="icon"><use href="assets/icons.svg#i-plus"></use></svg></span>
+            <span class="gallery-item__caption"><svg class="icon"><use href="assets/icons.svg#i-star"></use></svg><span data-i18n="gallery.caption.6">Detail předmětu se známkami a předvídačem průměru.</span></span>
+          </button>
+          <button class="gallery-item reveal" type="button" data-gallery-item data-src="assets/img/screens/09-predmety-absence.webp" data-caption="gallery.caption.7" data-alt="Přehled absence" data-i18n-aria="gallery.open">
+            <img src="assets/img/screens/09-predmety-absence.webp" width="860" height="1865" loading="lazy" decoding="async" alt="Přehled absence" data-i18n-alt="gallery.caption.7">
+            <span class="gallery-item__zoom" aria-hidden="true"><svg class="icon"><use href="assets/icons.svg#i-plus"></use></svg></span>
+            <span class="gallery-item__caption"><svg class="icon"><use href="assets/icons.svg#i-users"></use></svg><span data-i18n="gallery.caption.7">Přehled absence s 30denní mapou.</span></span>
+          </button>
+          <button class="gallery-item reveal" type="button" data-gallery-item data-src="assets/img/screens/11-rozvrh-aktivity.webp" data-caption="gallery.caption.8" data-alt="Kroužky v rozvrhu" data-i18n-aria="gallery.open">
+            <img src="assets/img/screens/11-rozvrh-aktivity.webp" width="860" height="1865" loading="lazy" decoding="async" alt="Kroužky v rozvrhu" data-i18n-alt="gallery.caption.8">
+            <span class="gallery-item__zoom" aria-hidden="true"><svg class="icon"><use href="assets/icons.svg#i-plus"></use></svg></span>
+            <span class="gallery-item__caption"><svg class="icon"><use href="assets/icons.svg#i-users"></use></svg><span data-i18n="gallery.caption.8">Kroužky a aktivity vedle školního rozvrhu.</span></span>
+          </button>
+          <button class="gallery-item reveal" type="button" data-gallery-item data-src="assets/img/screens/15-citat-dne.webp" data-caption="gallery.caption.9" data-alt="Citát dne" data-i18n-aria="gallery.open">
+            <img src="assets/img/screens/15-citat-dne.webp" width="860" height="1865" loading="lazy" decoding="async" alt="Citát dne" data-i18n-alt="gallery.caption.9">
+            <span class="gallery-item__zoom" aria-hidden="true"><svg class="icon"><use href="assets/icons.svg#i-plus"></use></svg></span>
+            <span class="gallery-item__caption"><svg class="icon"><use href="assets/icons.svg#i-sparkles"></use></svg><span data-i18n="gallery.caption.9">Citát dne, který se mění podle dne a svátků.</span></span>
+          </button>
+          <button class="gallery-item reveal" type="button" data-gallery-item data-src="assets/img/screens/16-nastaveni-vzhled.webp" data-caption="gallery.caption.10" data-alt="Vzhled a zvonění" data-i18n-aria="gallery.open">
+            <img src="assets/img/screens/16-nastaveni-vzhled.webp" width="860" height="1865" loading="lazy" decoding="async" alt="Vzhled a zvonění" data-i18n-alt="gallery.caption.10">
+            <span class="gallery-item__zoom" aria-hidden="true"><svg class="icon"><use href="assets/icons.svg#i-plus"></use></svg></span>
+            <span class="gallery-item__caption"><svg class="icon"><use href="assets/icons.svg#i-palette"></use></svg><span data-i18n="gallery.caption.10">Vzhled, motiv a akcent.</span></span>
+          </button>
+          <button class="gallery-item reveal" type="button" data-gallery-item data-src="assets/img/screens/17-nastaveni-pdf.webp" data-caption="gallery.caption.11" data-alt="Synchronizace, záloha a PDF export" data-i18n-aria="gallery.open">
+            <img src="assets/img/screens/17-nastaveni-pdf.webp" width="860" height="1865" loading="lazy" decoding="async" alt="Synchronizace, záloha a PDF export" data-i18n-alt="gallery.caption.11">
+            <span class="gallery-item__zoom" aria-hidden="true"><svg class="icon"><use href="assets/icons.svg#i-plus"></use></svg></span>
+            <span class="gallery-item__caption"><svg class="icon"><use href="assets/icons.svg#i-print"></use></svg><span data-i18n="gallery.caption.11">Synchronizace, záloha a PDF export.</span></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEMO -->
+    <section class="section section--tinted" id="demo">
+      <div class="wrap">
+        <div class="demo-card reveal">
+          <div>
+            <span class="eyebrow"><svg class="icon"><use href="assets/icons.svg#i-monitor"></use></svg><span data-i18n="demo.eyebrow">Demo</span></span>
+            <h2 class="md-display-small" data-i18n="demo.title">Vyzkoušej si to na vlastní oči.</h2>
+            <p class="demo-card__text" data-i18n="demo.lead">Webové demo je zjednodušená verze aplikace. Ukazuje rozvrh, známky, písemky i docházku na ukázkových datech.</p>
+            <p class="demo-card__text demo-desktop-only" data-i18n="demo.desktopText">Otevři demo v tomto prohlížeči. Uvidíš rozvrh, známky i docházku v rozvržení, které se přizpůsobí obrazovce. Data zůstanou jen v tomto prohlížeči.</p>
+            <p class="demo-card__text demo-mobile-only" data-i18n="demo.mobileText">Na malé obrazovce najdeš ukázky a odkaz na nativní aplikaci. Plná webová aplikace je připravená pro počítač.</p>
+            <div class="demo-card__note">
+              <strong data-i18n="demo.limitationsTitle">Co demo neumí</strong><br>
+              <span data-i18n="demo.limitationsText">Demo je poctivá ukázka, ne náhrada aplikace.</span>
+            </div>
+          </div>
+          <div class="demo-card__side">
+            <a class="md-button md-button--filled" href="demo.html" data-demo-link>
+              <svg class="icon"><use href="assets/icons.svg#i-play"></use></svg>
+              <span data-i18n="demo.open">Otevřít webové demo</span>
+            </a>
+            <a class="md-button md-button--tonal" href="https://github.com/nekam13/skolni-planovac-md3/releases/latest" data-apk-link>
+              <svg class="icon"><use href="assets/icons.svg#i-download"></use></svg>
+              <span data-i18n="app.download">Stáhnout do telefonu</span>
+            </a>
+            <div class="demo-limit"><svg class="icon"><use href="assets/icons.svg#i-x"></use></svg><span data-i18n="demo.limit1">Neukládá data do nativní aplikace ani je nesynchronizuje.</span></div>
+            <div class="demo-limit"><svg class="icon"><use href="assets/icons.svg#i-x"></use></svg><span data-i18n="demo.limit2">Nemá widgety, oznámení ani PDF export.</span></div>
+            <div class="demo-limit"><svg class="icon"><use href="assets/icons.svg#i-x"></use></svg><span data-i18n="demo.limit3">Nepracuje s reálným kalendářem svátků.</span></div>
+            <div class="demo-limit"><svg class="icon"><use href="assets/icons.svg#i-x"></use></svg><span data-i18n="demo.limit4">Neposkytuje zálohu ani obnovu dat.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOWNLOAD -->
+    <section class="section" id="download">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow"><svg class="icon"><use href="assets/icons.svg#i-download"></use></svg><span data-i18n="download.eyebrow">Stažení</span></span>
+          <h2 class="md-display-small" data-i18n="download.title">Nainstaluj si Školníček do telefonu.</h2>
+          <p class="section-head__lead" data-i18n="download.lead">Nejnovější release obsahuje Android APK a iOS IPA. Android je primární platforma, iOS verze používá stejný datový model.</p>
+        </div>
+        <div class="download-grid">
+          <div class="release-card reveal">
+            <div class="release-card__top">
+              <span class="release-card__icon"><svg class="icon"><use href="assets/icons.svg#i-android"></use></svg></span>
+              <div>
+                <p class="md-label-medium md-muted" data-i18n="download.latest">Nejnovější release</p>
+                <p class="release-card__version"><span data-release-version>v1.1.0</span><span class="md-tag md-tag--primary" data-i18n="common.new">Nové</span></p>
+                <p class="md-body-small md-muted" data-i18n="download.android">Android 8.0 a novější</p>
+              </div>
+            </div>
+            <div class="release-card__meta">
+              <div class="meta-tile"><p class="meta-tile__label" data-i18n="download.version">Verze</p><p class="meta-tile__value" data-release-version>v1.1.0</p></div>
+              <div class="meta-tile"><p class="meta-tile__label" data-i18n="download.size">Velikost</p><p class="meta-tile__value" data-release-size>3,4 MB</p></div>
+              <div class="meta-tile"><p class="meta-tile__label" data-i18n="download.updated">Vydáno</p><p class="meta-tile__value" data-release-date>22. prosince 2026</p></div>
+            </div>
+            <div class="release-actions">
+              <a class="md-button md-button--filled md-button--large" href="https://github.com/nekam13/skolni-planovac-md3/releases/latest" data-apk-link>
+                <svg class="icon"><use href="assets/icons.svg#i-download"></use></svg>
+                <span data-i18n="download.apk">Stáhnout APK</span>
+              </a>
+              <a class="md-button md-button--tonal md-button--large" href="https://github.com/nekam13/skolni-planovac-md3/releases/latest" data-ipa-link>
+                <svg class="icon"><use href="assets/icons.svg#i-phone"></use></svg>
+                <span data-i18n="download.ipa">Stáhnout iOS IPA</span>
+              </a>
+            </div>
+            <div class="release-links">
+              <a href="https://github.com/nekam13/skolni-planovac-md3/releases/latest" data-release-notes target="_blank" rel="noopener">
+                <svg class="icon"><use href="assets/icons.svg#i-file"></use></svg><span data-i18n="download.releaseNotes">Poznámky k vydání</span>
+              </a>
+              <a href="https://github.com/nekam13/skolni-planovac-md3" target="_blank" rel="noopener">
+                <svg class="icon"><use href="assets/icons.svg#i-github"></use></svg><span data-i18n="download.github">Zdrojový kód</span>
+              </a>
+              <a href="https://rookieenough.github.io/Orion-Data/app/?id=orbit%3Agithub.com%2Fnekam13%2Fskolni-planovac-md3" target="_blank" rel="noopener">
+                <svg class="icon"><use href="assets/icons.svg#i-external"></use></svg><span data-i18n="download.orion">Orion Store</span>
+              </a>
+            </div>
+            <p class="md-body-small md-muted" style="margin-top:18px" data-i18n="download.note">APK není v Google Play. Instalace je na tvém rozhodnutí. Zdrojový kód i release jsou veřejné na GitHubu.</p>
+          </div>
+
+          <div class="reveal">
+            <div class="side-card">
+              <h3><svg class="icon"><use href="assets/icons.svg#i-monitor"></use></svg><span data-i18n="download.desktopTitle">Jsi na počítači?</span></h3>
+              <p data-i18n="download.desktopText">Otevři odkaz v telefonu, nebo si ho zkopíruj a pošli do zařízení. APK se instaluje přímo, není potřeba Google Play.</p>
+              <div class="copy-row">
+                <button class="md-button md-button--tonal md-button--small" type="button" data-copy-link="https://github.com/nekam13/skolni-planovac-md3/releases/latest">
+                  <svg class="icon icon--sm"><use href="assets/icons.svg#i-copy"></use></svg><span data-copy-label data-i18n="download.copy">Kopírovat odkaz</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="side-card">
+              <h3><svg class="icon"><use href="assets/icons.svg#i-info"></use></svg><span data-i18n="download.installTitle">Jak APK nainstalovat</span></h3>
+              <ol class="install-steps">
+                <li data-i18n="download.install1">Stáhni soubor skolnicek-&lt;verze&gt;.apk do telefonu.</li>
+                <li data-i18n="download.install2">Otevři ho a povol instalaci z tohoto zdroje, pokud to Android nabídne.</li>
+                <li data-i18n="download.install3">Potvrď instalaci a otevři Školníček.</li>
+                <li data-i18n="download.install4">Povol oznámení, přidej widget a nastav si rozvrh.</li>
+              </ol>
+              <p class="md-body-small" style="margin-top:14px" data-i18n="download.iosNote">iOS IPA není z App Store. Instaluje se ručně přes nástroj pro sideloading a vyžaduje vlastní podpis. Pro většinu uživatelů doporučujeme Android verzi.</p>
+            </div>
+
+            <div class="side-card">
+              <h3><svg class="icon"><use href="assets/icons.svg#i-shield"></use></svg><span data-i18n="download.safetyTitle">Bezpečnost a soukromí</span></h3>
+              <p data-i18n="download.safetyText">Release APK sestavuje a podepisuje GitHub Actions. Aplikace neobsahuje reklamy ani trackery. Android verze nemá oprávnění k internetu, takže data nemůže odeslat pryč.</p>
+              <div class="safety-badges">
+                <span class="md-tag"><svg class="icon icon--sm"><use href="assets/icons.svg#i-wifi-off"></use></svg><span data-i18n="download.noInternet">Bez oprávnění k internetu</span></span>
+                <span class="md-tag"><svg class="icon icon--sm"><use href="assets/icons.svg#i-check"></use></svg><span data-i18n="download.signed">Podepsané release APK</span></span>
+              </div>
+              <p class="md-body-small" style="margin-top:14px"><a href="https://github.com/nekam13/skolni-planovac-md3/blob/main/.github/workflows/release.yml" target="_blank" rel="noopener" data-i18n="download.verify">Ověřit release workflow</a></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section section--tinted" id="faq">
+      <div class="wrap">
+        <div class="faq-grid">
+          <div class="section-head reveal">
+            <span class="eyebrow"><svg class="icon"><use href="assets/icons.svg#i-info"></use></svg><span data-i18n="faq.eyebrow">Časté otázky</span></span>
+            <h2 class="md-display-small" data-i18n="faq.title">Co se lidé ptají.</h2>
+            <p class="section-head__lead" data-i18n="footer.contactText">Chyby a nápady posílej přes GitHub Issues.</p>
+          </div>
+          <div class="faq-list reveal">
+            <details class="md-expand"><summary><span data-i18n="faq.q1">Je Školníček zdarma?</span><svg class="icon"><use href="assets/icons.svg#i-chevron-down"></use></svg></summary><div class="md-expand__body"><p data-i18n="faq.a1">Ano. Aplikace je ke stažení zdarma a bez reklam. Zdrojový kód je veřejný na GitHubu pro kontrolu a transparentnost.</p></div></details>
+            <details class="md-expand"><summary><span data-i18n="faq.q2">Potřebuji účet nebo připojení k internetu?</span><svg class="icon"><use href="assets/icons.svg#i-chevron-down"></use></svg></summary><div class="md-expand__body"><p data-i18n="faq.a2">Ne. Aplikace funguje offline. Android verze nemá oprávnění k internetu. Synchronizace mezi zařízeními jde přes soubor, který přenáší SyncUp nebo Syncthing.</p></div></details>
+            <details class="md-expand"><summary><span data-i18n="faq.q3">Kde jsou moje data?</span><svg class="icon"><use href="assets/icons.svg#i-chevron-down"></use></svg></summary><div class="md-expand__body"><p data-i18n="faq.a3">V místní databázi v telefonu. Můžeš si vytvořit čitelnou JSON zálohu a kdykoli ji obnovit. Žádná data se neposílají na server.</p></div></details>
+            <details class="md-expand"><summary><span data-i18n="faq.q4">Proč není aplikace v Google Play?</span><svg class="icon"><use href="assets/icons.svg#i-chevron-down"></use></svg></summary><div class="md-expand__body"><p data-i18n="faq.a4">Školníček je nezávislý projekt. Release APK se podepisuje v GitHub Actions a distribuuje přes GitHub Releases. Nemusíš tedy čekat na schválení obchodu a aplikace nepotřebuje žádné reklamní SDK.</p></div></details>
+            <details class="md-expand"><summary><span data-i18n="faq.q5">Je APK bezpečné?</span><svg class="icon"><use href="assets/icons.svg#i-chevron-down"></use></svg></summary><div class="md-expand__body"><p data-i18n="faq.a5">APK se sestavuje z veřejného zdrojového kódu a podepisuje release klíčem v GitHub Actions. Před instalací zkontroluj, že odkaz vede na oficiální repozitář nekam13/skolni-planovac-md3. Nikdy neinstaluj APK z neznámého zdroje.</p></div></details>
+            <details class="md-expand"><summary><span data-i18n="faq.q6">Funguje na iPhonu a iPadu?</span><svg class="icon"><use href="assets/icons.svg#i-chevron-down"></use></svg></summary><div class="md-expand__body"><p data-i18n="faq.a6">Ano, v repozitáři je nativní SwiftUI aplikace pro iOS 17 a novější. Distribuuje se jako nepodepsaná IPA, kterou je potřeba ručně podepsat a nainstalovat. Oznámení umí i iOS; widgety a PDF jsou zatím jen na Androidu.</p></div></details>
+            <details class="md-expand"><summary><span data-i18n="faq.q7">Jak funguje suplování?</span><svg class="icon"><use href="assets/icons.svg#i-chevron-down"></use></svg></summary><div class="md-expand__body"><p data-i18n="faq.a7">Výchozí rozvrh zůstává beze změny. Suplování je výjimka vázaná na konkrétní datum. Aplikace ji zobrazí v denním rozvrhu, ale původní týden nepřepíše. Díky tomu se změny dají kdykoli vrátit.</p></div></details>
+            <details class="md-expand"><summary><span data-i18n="faq.q8">Jak se počítá průměr?</span><svg class="icon"><use href="assets/icons.svg#i-chevron-down"></use></svg></summary><div class="md-expand__body"><p data-i18n="faq.a8">Známka 1- má hodnotu 1,5. Hvězdička se do průměru nepočítá. Každá známka má váhu 1 až 10 a průměr je vážený. Předvídač ukáže, co by se stalo po přidání další známky, ale nic neuloží, dokud to nepotvrdíš.</p></div></details>
+            <details class="md-expand"><summary><span data-i18n="faq.q9">Co je v demu jinak?</span><svg class="icon"><use href="assets/icons.svg#i-chevron-down"></use></svg></summary><div class="md-expand__body"><p data-i18n="faq.a9">Demo je webová zjednodušená verze. Data jsou ukázková, ukládají se jen v prohlížeči a chybí widgety, oznámení, PDF a synchronizace. Nativní aplikace má plnou funkcionalitu.</p></div></details>
+            <details class="md-expand"><summary><span data-i18n="faq.q10">Jak aplikaci aktualizuji?</span><svg class="icon"><use href="assets/icons.svg#i-chevron-down"></use></svg></summary><div class="md-expand__body"><p data-i18n="faq.a10">Stáhni novější APK z GitHub Releases a nainstaluj ho přes stávající verzi. Data zůstanou zachovaná. Aplikace se neaktualizuje sama, protože nemá přístup k internetu.</p></div></details>
+            <details class="md-expand"><summary><span data-i18n="faq.q11">Můžu přenést data z jiné aplikace?</span><svg class="icon"><use href="assets/icons.svg#i-chevron-down"></use></svg></summary><div class="md-expand__body"><p data-i18n="faq.a11">Ano, pokud umí exportovat JSON ve stejném formátu. Aplikace umí importovat zálohu i samostatný rozvrh. Starší zálohy bez novějších polí se načtou s prázdnými seznamy.</p></div></details>
+            <details class="md-expand"><summary><span data-i18n="faq.q12">Kdo za aplikací stojí?</span><svg class="icon"><use href="assets/icons.svg#i-chevron-down"></use></svg></summary><div class="md-expand__body"><p data-i18n="faq.a12">Nezávislý vývojář a veřejný repozitář. Aplikace není spojená se školou, Googlem ani žádným vydavatelem. Zpětnou vazbu a chyby můžeš hlásit v GitHub Issues.</p></div></details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer__grid">
+        <div class="footer__brand">
+          <a class="brand" href="index.html" aria-label="Školníček">
+            <span class="brand__mark" aria-hidden="true"><svg class="icon"><use href="assets/icons.svg#i-school"></use></svg></span>
+            <span class="brand__text"><span class="brand__name">Školníček</span><span class="brand__tagline" data-i18n="footer.tagline">Studentský plánovač, který respektuje tvoje soukromí.</span></span>
+          </a>
+          <p data-i18n="footer.privacyText">Bez účtu, bez trackerů, bez cloudu. Data zůstávají v zařízení.</p>
+          <p class="footer__note" data-i18n="footer.note">Školníček je nezávislý studentský projekt. Není spojen se školou ani s Google.</p>
+        </div>
+        <div>
+          <h3 data-i18n="footer.product">Produkt</h3>
+          <ul>
+            <li><a href="#features" data-i18n="nav.features">Co umí</a></li>
+            <li><a href="#screens" data-i18n="nav.screens">Ukázky</a></li>
+            <li><a href="demo.html" data-demo-link data-i18n="nav.demo">Demo</a></li>
+            <li><a href="#download" data-i18n="nav.download">Stažení</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 data-i18n="footer.resources">Zdroje</h3>
+          <ul>
+            <li><a href="https://github.com/nekam13/skolni-planovac-md3" target="_blank" rel="noopener" data-i18n="footer.source">GitHub</a></li>
+            <li><a href="https://github.com/nekam13/skolni-planovac-md3/releases/latest" target="_blank" rel="noopener" data-i18n="footer.release">Release</a></li>
+            <li><a href="https://github.com/nekam13/skolni-planovac-md3/issues" target="_blank" rel="noopener" data-i18n="footer.issues">Nahlásit problém</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 data-i18n="footer.legal">Informace</h3>
+          <ul>
+            <li><a href="#privacy" data-i18n="footer.privacy">Soukromí</a></li>
+            <li><a href="#accessibility-note" data-i18n="footer.accessibility">Přístupnost</a></li>
+            <li><a href="https://github.com/nekam13/skolni-planovac-md3/issues" target="_blank" rel="noopener" data-i18n="footer.contact">Kontakt</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <span>© <span data-year>2026</span> Školníček</span>
+        <span class="md-spacer"></span>
+        <span id="accessibility-note" data-i18n="footer.accessibilityText">Ovládání klávesnicí, dostatečné cíle, kontrastní barvy a respekt k systémovému nastavení pohybu.</span>
+        <a class="to-top" href="#main"><svg class="icon"><use href="assets/icons.svg#i-arrow-right"></use></svg><span data-i18n="footer.backTop">Nahoru</span></a>
+      </div>
+    </div>
+  </footer>
+
+  <dialog class="md-dialog lightbox" id="lightbox" aria-labelledby="lightbox-caption">
+    <div class="lightbox__head">
+      <p id="lightbox-caption"></p>
+      <button class="md-icon-button" type="button" id="lightbox-close" data-i18n-aria="gallery.close" aria-label="Zavřít ukázku"><svg class="icon"><use href="assets/icons.svg#i-x"></use></svg></button>
+    </div>
+    <div class="lightbox__stage">
+      <button class="md-icon-button" type="button" id="lightbox-prev" data-i18n-aria="gallery.prev" aria-label="Předchozí"><svg class="icon"><use href="assets/icons.svg#i-chevron-left"></use></svg></button>
+      <img id="lightbox-image" src="assets/img/screens/01-rozvrh.webp" alt="">
+      <button class="md-icon-button" type="button" id="lightbox-next" data-i18n-aria="gallery.next" aria-label="Další"><svg class="icon"><use href="assets/icons.svg#i-chevron-right"></use></svg></button>
+    </div>
+    <p class="lightbox__counter" id="lightbox-counter"></p>
+  </dialog>
+
+  <script type="application/ld+json" id="software-jsonld">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Školníček",
+    "operatingSystem": "Android 8.0+, iOS 17+",
+    "applicationCategory": "EducationalApplication",
+    "softwareVersion": "1.1.0",
+    "downloadUrl": "https://github.com/nekam13/skolni-planovac-md3/releases/latest",
+    "datePublished": "2026-12-22",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CZK" },
+    "author": { "@type": "Person", "name": "nekam13" },
+    "inLanguage": ["cs", "en"]
+  }
+  </script>
+
+  <script src="assets/js/lang-cs.js?v=22"></script>
+  <script src="assets/js/lang-en.js?v=22"></script>
+  <script src="assets/js/i18n.js?v=22"></script>
+  <script src="assets/js/site.js?v=22"></script>
+</body>
+</html>

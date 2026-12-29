@@ -1,0 +1,80 @@
+{
+  "id": "./",
+  "name": "Školníček – webové demo",
+  "short_name": "Školníček",
+  "description": "Interaktivní webové demo studentského plánovače Školníček. Rozvrh, známky, písemky a docházka na ukázkových datech.",
+  "lang": "cs",
+  "dir": "ltr",
+  "start_url": "app.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f5faf9",
+  "theme_color": "#00696d",
+  "categories": ["education", "productivity"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "assets/img/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/img/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/img/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "assets/img/screens/01-rozvrh.webp",
+      "sizes": "860x1865",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Rozvrh dne"
+    },
+    {
+      "src": "assets/img/screens/03-predmety.webp",
+      "sizes": "860x1865",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Předměty a průměry"
+    },
+    {
+      "src": "assets/img/screens/09-predmety-absence.webp",
+      "sizes": "860x1865",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Přehled absence"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Rozvrh",
+      "short_name": "Rozvrh",
+      "url": "app.html?screen=schedule",
+      "icons": [{ "src": "assets/img/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Písemky",
+      "short_name": "Písemky",
+      "url": "app.html?screen=exams",
+      "icons": [{ "src": "assets/img/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Předměty",
+      "short_name": "Předměty",
+      "url": "app.html?screen=subjects",
+      "icons": [{ "src": "assets/img/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

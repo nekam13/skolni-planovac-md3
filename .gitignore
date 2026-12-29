@@ -1,0 +1,7 @@
+.DS_Store
+Thumbs.db
+*.log
+.agent_tmp/
+*.keystore
+*.jks
+keystore.properties
